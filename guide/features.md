@@ -350,7 +350,7 @@
 | `list_collections` | 可注册 | 可注册 | 可注册 | `collections.inbox` |
 | `decode_blob` | 可注册 | 可注册 | 可注册 | `setting:database-manager` |
 | `decode_db_blob` | — | — | 可注册 | `setting:database-manager` |
-| `execute_sql` | — | — | 可注册 | `setting:database-manager` |
+| `execute_sql` | 可注册 | — | 可注册 | `setting:database-manager` |
 | `list_databases` | 可注册 | 可注册 | 可注册 | `setting:database-manager` |
 | `list_db_tables` | 可注册 | 可注册 | 可注册 | `setting:database-manager` |
 | `sample_db_table` | 授权后按需 | — | 可注册 | `setting:database-manager` |
