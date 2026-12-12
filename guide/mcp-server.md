@@ -121,15 +121,15 @@ OneBot 来源需要当前在线账号已经启用 [OneBot](./onebot-cc-connect.m
 
 ## 7. 群资源与本地搜索
 
-- 先用 `find_contact` 确认群号；`exactGroups: true` 只查精确群名、备注或群号，同名时用群号区分。`list_group_files` 从根目录开始，传 `folderId` 浏览子目录，传 `nextOffset` 读同一目录的下一页。
-- `find_contact` 的模糊查询以及 `search_buddies`、`search_groups` 支持按全拼或首字母搜索本地候选。
+- 先用 `find_contact` 确认群号或私聊 `uid`；`find_contact` 同时扫描最近会话、全量好友录、本地资料缓存与全部群聊（不受最近 200 会话或 500 好友截断限制）。`exactGroups: true` 只查精确群名、备注或群号，同名时用群号区分。`list_group_files` 从根目录开始，传 `folderId` 浏览子目录，传 `nextOffset` 读同一目录的下一页。
+- `find_contact` 的模糊查询以及 `search_buddies`、`search_groups` 支持按全拼、首字母、备注或号码搜索全量本地候选；`list_conversations` 支持 `kind="c2c"|"group"` 过滤与 `offset` 翻页。
 - 用 `list_group_files` 返回的 `groupCode`、`folderId` 和文件的 `fileId` 调用 `download_group_file`。该工具需要 QQ 在线，不依赖 OneBot；下载方法见下一节。
 - `get_group_albums` 返回相册 ID。以同一 `groupId` 和相册 `albumId` 调用 `get_group_album_photos`，用 `nextCursor` 分页读取照片和视频。群目录与相册媒体需要 QQ 在线；离线及服务端失败不会作为空列表返回。
 - `search_local_resources` 一次搜索一种来源：`chatAttachment`（聊天附件）、`groupFile`（已观察到的群文件）、`collection`（本地收藏）。同时返回结构化数据与 JSON 文本；`status: unavailable` 表示该来源未覆盖，`coverage.limited` 表示存在候选上限。`nextOffset` 仅延续相同关键词与来源的本地查询。
 - 聊天附件的 `target` 可交给 `get_message_details`；群文件按 `target.groupCode`、`target.folderId` 浏览并用 `target.fileId` 区分同名文件；收藏的 `cid` 可交给 `get_local_collection`。本地查询不联网补历史。
-- `search_messages` 和 `search_in_conversation` 查询 QQ 本地消息索引。用返回的 `kind`、`conv` 和命中的 `msgId` 调用 `get_message_details`。刚收到或未进入索引的消息可按会话读取。
+- `search_messages` 和 `search_in_conversation` 查询 QQ 本地消息索引，支持 `mineOnly`、`sender`、`startDate` / `endDate`、`extraKeywords`（多词 AND）、`convs`（限定会话）及 `sort="recent"` 下的 `before` 游标无漏翻页。用返回的 `kind`、`conv` 和命中的 `msgId` 可调用 `get_message_details`，或直接用 `get_messages` 的 `aroundMsgId` + `context` 跳转并读取前后对话上下文。`find_people_who_mentioned` 支持 `mineOnly`、`startDate`/`endDate`、`samplesPerPerson` 并附带 `sampleConv`/`sampleMsgId`。刚收到或未进入索引的消息可按会话读取。
 - `get_messages_by_date` 直接查询某个北京时间日期的本地消息。`hasMore` 为 `true` 时，保持同一会话和 `date`，把 `nextBefore` 传给 `before` 继续向前翻页。
-- `get_daily_digest` 按同一日期口径统计近期会话中的活动。`coverage` 说明已扫描的会话数，以及候选会话或单会话消息是否触及上限。
+- `get_daily_digest` 默认通过全量本地 SQL 聚合统计当天全部群聊与私聊消息及北京小时分布（并为前列会话附带最新一条摘要），`coverage` 如实说明覆盖范围。
 
 ## 8. 聊天媒体与转发
 
