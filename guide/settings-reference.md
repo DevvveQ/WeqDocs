@@ -146,6 +146,7 @@
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
+| 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
 | 显示消息序号（seq） | `message-seq` | 消息序号 | 消息序号（全局） |
 | 显示发送日期 | `message-date` | 消息日期 yyyy-mm-dd | 消息日期（全局） |
 | 显示发送时间 | `message-time` | 显示发送时间（精确到秒）、消息时间 精确到秒 | 消息时间（全局） |
