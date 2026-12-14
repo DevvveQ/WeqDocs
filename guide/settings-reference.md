@@ -59,6 +59,7 @@
 | 功能受限或运行异常 | `restricted-mode-banner` |  |  |
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
 | 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回通知会话选择（当前账号） |
+| 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒 | 输入状态通知（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
 
 ### 资源加载
