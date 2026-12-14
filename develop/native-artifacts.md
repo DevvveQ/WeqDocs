@@ -10,7 +10,7 @@ native 从 [`weq-devs/nt_helper_release`](https://github.com/weq-devs/nt_helper_
 这两类文件每次 native 构建都会变：`.node` 是 5 个平台各十几 MB 的 Rust cdylib，
 `*.dat` 是重新 AES 加密过的几十 MB 的包。历史上每次构建都往主仓 PR 一次，
 把 `.git` 顶到 538 MB —— 其中 1204 MB（未压缩内容）是 `native/**`、222 MB 是 `dress/*.dat`。
-清洗后仓库降到 **61 MB**（见文末清洗记录）。
+清洗后仓库降到 **61 MB**。
 
 ## 目录与来源
 
@@ -24,7 +24,7 @@ native 从 [`weq-devs/nt_helper_release`](https://github.com/weq-devs/nt_helper_
 | `resources/dress/*_resources` | 否 | `scripts/fetch_dress_resources.ts` 抓取 | 本地生成，喂给 native 构建 |
 
 NineBird 注入链、`packages/ninebird` 与旧 `native/**/ninebird` 已移除，不再手工同步或执行
-`build:ninebird`。文末的 2026-09-16 清洗记录描述当时的保留范围，不是当前目录清单。
+`build:ninebird`。
 
 ## 两条硬约束
 
@@ -222,102 +222,6 @@ CI 的 Web 构建冒烟仍执行 `--require-fresh --verify`，不等同于桌面
 `native/pinned.json`；WeQ 的 Release 说明就取这两个值（不再单独跑构建去问）。
 
 需要跑最新的 native 构建前，先把锚点升级（见上一节），否则 CI 打出来的仍是旧的那份。
-
-## 历史清洗记录（2026-09-16，一次性，已完成）
-
-| 指标 | 清洗前 | 清洗后 |
-| --- | --- | --- |
-| 本地 `.git` | 538 MB（pack 534.49 MiB） | **63 MB**（pack 62.20 MiB） |
-| 从 GitHub 全新 clone | — | **65 MB / 6 秒** |
-| commit 数 | 777 | 777（除下述 8 个文件外逐字节不变） |
-| 全历史 `nt_helper.node` / `dress/*.dat` | 108 / 24 个 blob | 0 / 0 |
-
-> GitHub 页面上的 "Repository size" 是异步重算的，强推之后一段时间里仍会显示旧值
-> （当时看到的就是 539 MB 没变）—— 以 `git clone` 的实际体积为准。
-
-清洗范围（**代码与素材的当前版本全部保留**）：
-
-- `native/**/nt_helper.node`，含历史里两种旧命名 `native/darwin/arm|intel/`；
-- `resources/dress/{bubble,widget,font}.dat`；
-- `resources/emoji/<数字>/**` 与 `resources/emoji.zip`（早已不在追踪的历史垃圾；
-  `market.csv` / `emoji_config.json` 保留）；
-- `native/**/ninebird/*` **不动** —— 当前版本继续入库，历史也一并保留。
-
-最终 HEAD 树相对清洗前只少 8 个文件（5 个 `nt_helper.node` + 3 个 `.dat`），其余提交
-逐字节不变；47 个 tag（含只在远端存在的 `v1.0.0`）全部重指到重写后的等价提交。
-
-### 实际执行的命令
-
-```bash
-# 0) 留档：重写会把二进制从工作区一起删掉；另外先在别处镜像一份远端作为回退点
-mkdir -p /tmp/weq-native-keep
-cp -a native /tmp/weq-native-keep/native
-cp -a resources/dress/bubble.dat resources/dress/widget.dat resources/dress/font.dat /tmp/weq-native-keep/
-git clone --mirror https://github.com/weq-devs/WeQ /tmp/weq-remote-backup.git
-
-# 1) 重写（filter-branch，777 commits 实测 34 秒；没装 filter-repo 也够用）
-FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch --force \
-  --index-filter "git rm -r --cached --ignore-unmatch -q ':(glob)native/**/nt_helper.node' \
-    resources/dress/bubble.dat resources/dress/widget.dat resources/dress/font.dat \
-    resources/emoji.zip 'resources/emoji/[0-9]*'" \
-  --tag-name-filter cat -- --all
-rm -rf .git/refs/original && git reflog expire --expire=now --all
-
-# 2) 放回留档的二进制（此时它们已是 ignored 的本地文件），然后重打包
-cp -a /tmp/weq-native-keep/native/. native/
-cp -a /tmp/weq-native-keep/bubble.dat /tmp/weq-native-keep/widget.dat \
-      /tmp/weq-native-keep/font.dat resources/dress/
-rm -f .git/ORIG_HEAD .git/FETCH_HEAD
-git repack -adf --window=250 --depth=50 && git gc --prune=now
-git count-objects -vH          # 期望 62 MB 上下
-
-# 3) 强推（分支 + tag）
-git push --force origin main dev
-git push --force origin --tags
-```
-
-注意 pathspec 用的是 `:(glob)native/**/nt_helper.node`：默认 pathspec 的 `*` 会跨 `/`，
-不用 glob magic 容易误伤同名前缀的其它文件。
-
-验证（在**全新 clone** 里做，才是别人实际拿到的结果）：
-
-```bash
-git clone https://github.com/weq-devs/WeQ /tmp/weq-fresh && cd /tmp/weq-fresh
-du -sh .git                                               # 65 MB
-git rev-list --count --all                                # 768（本地另有 9 个私有分支的提交）
-git tag | wc -l                                           # 47
-git rev-list --objects --all | grep -c nt_helper.node     # 0
-git rev-list --objects --all | grep -c 'resources/dress/.*\.dat'   # 0
-git fsck
-node scripts/fetch-native.mjs --verify                    # 取最新产物并当场跑 getInitStatus()
-```
-
-### 这次踩到的坑
-
-1. **对象被"看不见的地方"吊住**，`gc` 之后 `.git` 只瘦了一半：
-   - `.git/ORIG_HEAD` / `.git/FETCH_HEAD` 里还记着重写前的 tip；
-   - **其它 worktree 的 index**（`.git/worktrees/<name>/index`）里缓存着旧 tree ——
-     本仓库有个挂在 `dev2` 上的 `WeQ2` worktree，它的 index 里那 8 个文件还是 staged 状态。
-   这些都会让 git 认为旧的大 blob 仍然可达（`repack -a` 会原样带上）。清掉这两个文件、
-   并把对应 worktree 的 index 刷新（`git -C <worktree> reset`）之后，再
-   `repack -adf` 才能回到 62 MB。
-2. **远端独有的 tag**：`v1.0.0` 只存在于 GitHub（本地没有），强推 tag 不会动它，它会
-   继续指向旧提交、把整条旧历史留在服务端。要按「author/committer 时间戳 + 提交信息」
-   找到等价提交再 `git tag -f` 重指。
-3. **PR refs**：GitHub 的 `refs/pull/*` 不受强推影响（当时 71 个），旧对象还会被它们
-   引用着。想让 GitHub 侧的体积真正降下来，得等它自己 GC，必要时找 Support 清 dangling。
-4. 老 clone 只 `git fetch` 不会回收本地 pack，要么**重新 clone**，要么
-   `git fetch --prune --tags --force && git reflog expire --expire=now --all && git gc --prune=now`。
-
-### 其它提醒
-
-- 重写改掉了所有 commit sha，47 个 tag 全部强推。GitHub Release 的 tag 名不变、
-  资产与下载链接照旧，但 Release 指向的 commit 变了。
-- fork 与已关闭 PR 里的副本清不掉；已开的 PR 会失效（动手前确认 `gh pr list` 为空）。
-- 本地 `dev2` / `docs/history` / `feat/qzone` / `tmp` 等私有分支和 stash 会被一起重写：
-  废弃的先删，要留的（stash）先导成 patch。
-- `LICENSE` 一个字节都别改：它的 sha256 烘在 `.node` 里，改了所有构建都会报
-  「组件已损坏或被篡改」。
 
 ## 增强包专用引擎
 

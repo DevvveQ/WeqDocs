@@ -37,14 +37,13 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 
 ### QQ 空间
 
-- [未接入项](qzone-todo.md)
 - [分页限流](qzone-pagination-rate-limit.md)
 
 ### 基础能力与贡献
 
 - [开发控制台日志](development-console-logging.md)：终端开关、模块过滤、关联 ID、媒体汇总与慢等待诊断。
 
-- [原生二进制与装扮资源的分发](native-artifacts.md) — `pnpm native:fetch`、发布链路、历史清洗记录
+- [原生二进制与装扮资源的分发](native-artifacts.md) — `pnpm native:fetch`、发布链路
 - [一行命令开发启动](dev-startup.md) — 自动补依赖、构建与启动，发布版／本地 native 来源配置
 - [测试约定](testing.md) — `@weq/testkit`
 - [发布说明与更新日志](https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md#更新日志) — 测试版累计正文、正式版归档与比较基线。
@@ -56,7 +55,6 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 - [发消息](send-message.md) — `MessageSvc.PbSendMsg` + 富媒体上传（NTV2/highway）+ 文件（群/私聊，老 OIDB + highway）、元素类型表、MCP 工具与已知缺口
 - [本地文字识别模型](ocr-models.md)：模型选型背景；当前识别与筛图配置见[设置](../guide/settings.md#ai-功能)。
 - [群扩展资料读取](group-profile-extensions.md) — 服务端 grade、活跃成员数、冻结状态及头像元数据，按账号缓存与按需读取。
-- [群内单成员消息提醒研究（暂未提供功能）](group-member-notify.md) — Android 三态协议、实际读取失败及暂时撤下结论，非当前可用接口。
 - [贡献指南](https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md)
 
 ---
