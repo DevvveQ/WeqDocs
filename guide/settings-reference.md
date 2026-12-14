@@ -133,6 +133,7 @@
 | 克隆会话 | `clone-unread-badge` |  | 克隆会话（全局） |
 | WeQ 助手会话 | `assistant-aggregate-badge` |  | WeQ 助手会话（全局） |
 | 会话互动红点 | `conversation-interaction-badge` | 戳一戳红点、撤回红点 | 会话互动红点（全局） |
+| 正在输入红点 | `conversation-typing-badge` | 输入提醒、对方正在输入、输入状态红点 | 正在输入红点（全局） |
 | 显示会话预览 | `show-conversation-preview` | 消息摘要、草稿预览 | 显示会话预览（全局） |
 | 重要消息标记 | `important-message-markers` | @我、@全体成员、回复我、特别关心、群提醒词、新文件、红包、群公告 | 重要消息标记（全局） |
 | 包含已隐藏会话 | `all-conversations-include-hidden` | 全部会话隐藏范围 | 包含已隐藏会话（全局） |
