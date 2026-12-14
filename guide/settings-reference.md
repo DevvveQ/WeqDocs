@@ -491,6 +491,7 @@
 | --- | --- | --- | --- |
 | 启用 MCP 服务器 | `mcp-enabled` |  | MCP 服务（全局，可能停用服务） |
 | MCP 端口 | `mcp-port` |  |  |
+| 令牌可访问的账号 | `mcp-account-access` | 默认令牌尚未授权任何账号、只读授权当前账号、MCP 账号权限 |  |
 | 连接信息 | `mcp-connection` | MCP 客户端配置、复制客户端配置、MCP 令牌 |  |
 | 安装到本机 AI 客户端 | `mcp-install` | 安装 MCP、MCP 自动配置 |  |
 
