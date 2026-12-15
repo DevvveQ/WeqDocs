@@ -229,11 +229,11 @@
 | 主题与布局 | `settings.page.appearance` | 桌面、Web、Remote | 设置 / 外观 / 主题与布局 | — |
 | 通知与提醒 | `settings.page.global` | 桌面、Web、Remote | 设置 / 通用 / 通知与提醒 | — |
 | 主导航 | `settings.page.main-navigation` | 桌面、Web、Remote | 设置 / 外观 / 主导航 | — |
-| 联系人 | `settings.page.contacts` | 桌面、Web、Remote | 设置 / 外观 / 联系人 | — |
+| 联系人页 | `settings.page.contacts` | 桌面、Web、Remote | 设置 / 外观 / 联系人页 | — |
 | 启动与退出 | `settings.page.startup` | 桌面、Web、Remote | 设置 / 通用 / 启动与退出 | — |
 | 主页 | `settings.page.home` | 桌面、Web、Remote | 设置 / 外观 / 主页 | — |
 | WeQ 存储管理 | `settings.page.weq-storage` | 桌面、Web | 设置 / 应用 / WeQ 存储管理 | — |
-| 消息 | `settings.page.chat-messages` | 桌面、Web、Remote | 设置 / 外观 / 消息 | — |
+| 会话列表 | `settings.page.chat-messages` | 桌面、Web、Remote | 设置 / 外观 / 会话列表 | — |
 | 会话浏览 | `settings.page.message-display` | 桌面、Web、Remote | 设置 / 聊天 / 会话浏览 | — |
 | 消息显示 | `settings.page.message-content` | 桌面、Web、Remote | 设置 / 外观 / 消息显示 | — |
 | 消息发送 | `settings.page.chat-interaction` | 桌面、Web、Remote | 设置 / 聊天 / 消息发送 | — |
