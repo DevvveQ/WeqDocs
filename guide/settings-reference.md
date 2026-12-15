@@ -39,8 +39,6 @@
 | 群友回复 | `notification-replyMe` |  | 群友回复提醒会话（当前账号） |
 | 红包消息 | `notification-redPacket` |  | 红包消息提醒会话（当前账号） |
 | 群关键词 | `notification-keyword` |  | 群关键词提醒会话（当前账号） |
-| 拍一拍 | `notification-poke` |  | 拍一拍提醒会话（当前账号） |
-| 输入状态通知 | `notification-inputStatus` |  | 输入状态通知提醒会话（当前账号） |
 | 联系人与群通知 | `notification-contact` |  |  |
 | 任务或操作进行中 | `notification-progress` |  |  |
 | 后台任务完成 | `notification-taskComplete` |  |  |
@@ -61,8 +59,8 @@
 | 功能受限或运行异常 | `restricted-mode-banner` |  |  |
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
 | 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回通知会话选择（当前账号） |
-| 拍一拍通知 | `poke-notifications` | 拍一拍、戳一戳、notification-poke |  |
-| 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus |  |
+| 拍一拍通知 | `poke-notifications` | 拍一拍、戳一戳、notification-poke | 拍一拍提醒会话（当前账号） |
+| 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
 
 ### 资源加载
