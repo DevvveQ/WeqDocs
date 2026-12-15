@@ -59,7 +59,7 @@
 | 功能受限或运行异常 | `restricted-mode-banner` |  |  |
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
 | 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回通知会话选择（当前账号） |
-| 拍一拍通知 | `poke-notifications` | 拍一拍、戳一戳、notification-poke | 拍一拍提醒会话（当前账号） |
+| 戳一戳通知 | `poke-notifications` | 戳一戳、拍一拍、拍一拍通知、notification-poke | 戳一戳提醒会话（当前账号） |
 | 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
 
