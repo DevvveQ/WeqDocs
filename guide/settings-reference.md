@@ -53,12 +53,13 @@
 | 成功通知停留时长 | `toast-success` | 通知时间 | 成功通知停留时长（全局） |
 | 失败通知停留时长 | `toast-failure` | 通知时间 | 失败通知停留时长（全局） |
 | 消息通知停留时长 | `toast-message` | 通知时间、重要消息横幅、消息横幅常驻 | 消息通知停留时长（全局） |
+| 横幅排列方向 | `toast-direction` | 横幅方向、通知位置、堆叠顺序、从上到下、从下到上、右下角 | 横幅排列方向（全局） |
 | 新邮件 | `mail-banner` | 新邮件提醒、收到新邮件时横幅提醒、邮件通知设置 |  |
 | 普通私聊消息 | `message-system-notifications` | 新消息系统通知、消息弹窗提醒 |  |
 | 应用图标未读角标 | `application-unread-badge` | Dock 任务栏 Badge、系统应用图标 | 应用图标未读角标（全局） |
 | 功能受限或运行异常 | `restricted-mode-banner` |  |  |
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
-| 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回通知会话选择（当前账号） |
+| 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回提醒提醒会话（当前账号）；撤回通知会话选择（当前账号） |
 | 戳一戳通知 | `poke-notifications` | 戳一戳、拍一拍、拍一拍通知、notification-poke | 戳一戳提醒会话（当前账号） |
 | 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
