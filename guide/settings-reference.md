@@ -40,14 +40,14 @@
 | 红包消息 | `notification-redPacket` |  | 红包消息提醒会话（当前账号） |
 | 群关键词 | `notification-keyword` |  | 群关键词提醒会话（当前账号） |
 | 联系人与群通知 | `notification-contact` |  |  |
+| 重要官方公告 | `notification-officialAnnouncement` |  |  |
+| 有请求等待处理 | `notification-request` |  |  |
+| 连接中断或恢复 | `notification-connection` |  |  |
+| 发现新版本或增强包更新 | `notification-update` |  |  |
+| 省流量模式自动开启或关闭 | `notification-dataSaver` |  |  |
+| 后台任务失败或部分失败 | `notification-taskFailure` |  |  |
 | 任务或操作进行中 | `notification-progress` |  |  |
 | 后台任务完成 | `notification-taskComplete` |  |  |
-| 后台任务失败或部分失败 | `notification-taskFailure` |  |  |
-| 发现新版本或增强包更新 | `notification-update` |  |  |
-| 重要官方公告 | `notification-officialAnnouncement` |  |  |
-| 连接中断或恢复 | `notification-connection` |  |  |
-| 有请求等待处理 | `notification-request` |  |  |
-| 省流量模式自动开启或关闭 | `notification-dataSaver` |  |  |
 | 操作成功与普通提示 | `notification-success` |  |  |
 | 操作失败或结果未确认 | `notification-failure` |  |  |
 | 成功通知停留时长 | `toast-success` | 通知时间 | 成功通知停留时长（全局） |
