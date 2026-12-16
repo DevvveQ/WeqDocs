@@ -55,6 +55,11 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 - 勾选后点安装，WeQ 会把自身写入选中的客户端（会**自动启用服务，不重复安装**）；
 - 安装完成提示「重启 AI 客户端后即可在对话中调用 WeQ 工具」；
 - 支持重新扫描。
+- DeepSeek Harness 写入 home 级 `cordis.patch.yml`（默认 `~/.dsh/cordis.patch.yml`，遵循 `DSH_HOME`）中一个独立的 `insert` 块，不改动其它 patch 条目、注释或 `!!js` 表达式。
+
+### 连接排障
+
+401 响应的 JSON-RPC `error.data.reason` 会说明具体原因：`auth_header_missing` 表示请求缺少或为空的 `Authorization` 请求头，`auth_header_invalid` 表示它不是 `Bearer <令牌>` 形式，`token_unknown` 表示令牌不匹配或已重新生成。按原因修正后，再从 **设置 → 服务 → MCP 服务器 → 连接信息** 复制当前令牌并更新客户端配置。401 同时带有 `WWW-Authenticate: Bearer`。
 
 ::: info
 
@@ -118,7 +123,7 @@ OneBot 来源需要当前在线账号已经启用 [OneBot](./onebot-cc-connect.m
 ## 6. QQ 邮箱
 
 - `list_mail_folders` 列出文件夹。`list_mail_messages` 按文件夹从第 0 页起查询；传 `keyword` 时走 QQ 邮箱在线搜索，不限于该文件夹。
-- `get_mail_message` 默认 `allowMarkRead: false` 仅预览邮件详情并保留未读状态；若简要详情返回 `bodyAvailable: false` 且需要完整正文，可显式传 `allowMarkRead: true` 调用完整正文接口（QQ 邮箱服务端可能将未读邮件标为已读）。会话邮件先返回子邮件列表。可用的附件会附下载 ID。提供正文时，传 `linkHosts: ["example.com"]` 可提取指定主机的 HTTPS 链接。
+- `get_mail_message` 对已读邮件直接返回完整正文。未读邮件默认只做只读预览并保留未读状态，正文不可用时会返回 `bodyAvailable: false`、`bodyUnavailableReason: "unreadPreview"`、`hint` 与 `nextAction`；需要正文时按 `nextAction` 传 `allowMarkRead: true` 重试（QQ 邮箱服务端可能将该邮件标为已读）。会话邮件的 `thread` 返回子邮件列表（`bodyUnavailableReason: "thread"`），按子邮件 id 逐封读取。可用的附件会附下载 ID。提供正文时，传 `linkHosts: ["example.com"]` 可提取指定主机的 HTTPS 链接。
 - `download_mail_attachment` 按附件 `id` 返回 `downloadPath`，客户端对同一个 MCP 服务地址发起 `GET`，并在请求头携带同一个 Bearer 令牌。支持已知大小且不超过 64 MiB 的文件；工具不写客户端磁盘，其他附件可在 QQ 邮箱界面下载。
 
 邮件工具复用当前账号的 WeQ 邮箱连接，无法访问时报告实际错误，不从聊天里的邮箱提醒猜正文。切换账号后，旧附件 ID 不再可用。
