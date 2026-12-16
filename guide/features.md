@@ -241,7 +241,8 @@
 | 通话与录音 | `settings.page.call-recording` | 桌面、Web、Remote | 设置 / 聊天 / 通话与录音 | — |
 | QQ 空间 | `settings.page.qzone` | 桌面、Web、Remote | QQ 空间 / 设置 | — |
 | QQ 邮箱 | `settings.page.mail` | 桌面、Web、Remote | QQ 邮箱 / 设置 | — |
-| API 配置 | `settings.page.agentlab` | 桌面、Web、Remote | 设置 / AI / API 配置 | — |
+| API 供应商 | `settings.page.api-providers` | 桌面、Web、Remote | 设置 / AI / API 供应商 | — |
+| API 模型 | `settings.page.api-models` | 桌面、Web、Remote | 设置 / AI / API 模型 | — |
 | API 用量 | `settings.page.model-usage` | 桌面、Web、Remote | 设置 / AI / API 用量 | — |
 | 意图感知 | `settings.page.intent-sense` | 桌面、Web、Remote | 设置 / AI / 意图感知 | — |
 | 互动画像 | `settings.page.interaction-profile` | 桌面、Web、Remote | 设置 / AI / 互动画像 | — |

@@ -364,17 +364,23 @@
 
 ## AI
 
-### API 配置
+### API 供应商
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 已保存的服务商 | `llm-providers` | 已保存的 provider、API Key、Base URL、服务商 |  |
+| 已保存的服务商 | `llm-providers` | 已保存的 provider、API 供应商、API Key、Base URL、服务商 |  |
+| TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
+
+### API 模型
+
+| 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
+| --- | --- | --- | --- |
+| 模型 | `llm-models` | 已保存的模型、API 模型 |  |
 | 默认聊天模型 | `llm-default-model` | LLM 默认聊天模型、默认模型、LLM 默认模型、默认聊天模型在哪里设置 | 默认聊天模型（全局） |
 | 默认上下文窗口 | `llm-default-context-window` | 上下文预算、上下文长度 | 默认上下文窗口（全局） |
 | 默认最大输出 | `llm-default-max-output` | 输出上限、最大输出 Token | 默认最大输出（全局） |
 | 默认视觉模型 | `llm-default-vision-model` | 图片分析模型 | 默认视觉模型（全局） |
 | 默认向量模型 | `llm-default-embedding-model` | 嵌入模型、Embedding 模型 | 默认向量模型（全局） |
-| TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
 
 ### API 用量
 
