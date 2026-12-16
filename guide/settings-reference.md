@@ -61,6 +61,7 @@
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
 | 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回提醒提醒会话（当前账号）；撤回通知会话选择（当前账号） |
 | 戳一戳通知 | `poke-notifications` | 戳一戳、拍一拍、拍一拍通知、notification-poke | 戳一戳提醒会话（当前账号） |
+| 表情回应通知 | `reaction-notifications` | 表情回应、贴表情、贴表情通知、回应通知、notification-reaction | 表情回应提醒会话（当前账号） |
 | 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
 
@@ -151,6 +152,7 @@
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
 | 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
+| 显示表情回应 | `show-reaction-events` | 贴表情、表情回应灰条、回应动态 | 显示表情回应（全局） |
 | 播放小表情动画 | `animate-inline-faces` | 系统表情、动图、静态图、APNG | 播放小表情动画（全局） |
 | 显示消息序号（seq） | `message-seq` | 消息序号 | 消息序号（全局） |
 | 显示发送日期 | `message-date` | 消息日期 yyyy-mm-dd | 消息日期（全局） |
