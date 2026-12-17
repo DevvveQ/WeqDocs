@@ -245,6 +245,7 @@
 | API 模型 | `settings.page.api-models` | 桌面、Web、Remote | 设置 / AI / API 模型 | — |
 | API 用量 | `settings.page.model-usage` | 桌面、Web、Remote | 设置 / AI / API 用量 | — |
 | 意图感知 | `settings.page.intent-sense` | 桌面、Web、Remote | 设置 / AI / 意图感知 | — |
+| 群聊事件 | `settings.page.group-events` | 桌面、Web、Remote | 设置 / AI / 群聊事件 | — |
 | 互动画像 | `settings.page.interaction-profile` | 桌面、Web、Remote | 设置 / AI / 互动画像 | — |
 | WeQ 助手 | `settings.page.weq-assistant` | 桌面、Web、Remote | 设置 / AI / WeQ 助手 | — |
 | 推荐回复 | `settings.page.reply-suggestions` | 桌面、Web、Remote | 设置 / AI / 推荐回复 | — |

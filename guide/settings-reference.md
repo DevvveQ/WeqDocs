@@ -438,6 +438,15 @@
 | 常驻显示 | `intent-persistent-display` |  | 常驻显示（全局） |
 | 悬停显示 | `intent-hover-display` |  | 悬停显示（全局） |
 
+### 群聊事件
+
+| 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
+| --- | --- | --- | --- |
+| 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 |  |
+| 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 |  |
+| 默认漫画风格 | `group-events-style` | 漫画风格 |  |
+| 自定义漫画风格描述 | `group-events-custom-style` |  |  |
+
 ### 互动画像
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
