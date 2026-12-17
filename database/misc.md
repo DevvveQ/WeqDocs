@@ -68,9 +68,10 @@ SELECT "48902" FROM online_status_kv_table WHERE "48901" = ?;
 | 60 | Q我吧 |
 | 70 | 勿扰 |
 
-`subType` 是「趣味状态」id（听歌中 / 搬砖中 / 追剧中……，约 35 种，
-完整映射表见 `SUB_TYPE_NAMES`）。关键规则：**只在 `type = 10`（在线）时翻译 subType**，
-其它主状态下 subType 没有意义。
+`subType` 是「趣味状态」id（听歌中 / 搬砖中 / 追剧中……）。名称与图标的完整映射来自
+本机 QQ 的在线状态目录（`nt_data/UnitedConfig/<uin>/100952/<version>`，缺失或解析失败时
+回退到随包 `resources/onlinestatus/catalog.json`，见 `OnlineStatusService`）。关键规则：
+**只在 `type = 10`（在线）时翻译 subType**，其它主状态下 subType 没有意义。
 
 ## 四、展示逻辑
 
