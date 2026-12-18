@@ -149,7 +149,7 @@ OneBot 来源需要当前在线账号已经启用 [OneBot](./onebot-cc-connect.m
 - 读取私聊或群聊消息时设 `includeIds: true`，把同一个 `kind`、`conv` 和 `msgId` 传给 `download_chat_file`（普通附件）、`download_chat_voice`（WAV）或 `download_chat_video`（视频原片）。同一消息有多个同类元素时，用从 0 开始的 `fileIndex`、`voiceIndex` 或 `videoIndex`，默认取第一个。本地缺文件时复用 WeQ 已有的在线链路。
 - 用同一个 MCP 服务地址和 Bearer 令牌对返回的 `downloadPath` 发起 `GET`。路径在 5 分钟内有效，切换账号后失效。每个文件上限 64 MiB；视频不可用时不会用封面代替原片。
 - `transcribe_voice_message` 用 WeQ 已安装的本地模型转写已缓存的聊天语音。结果只返回本次调用，不写回 QQ 聊天记录。
-- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（在线优先、本地 PP-OCR 兜底，复用识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
+- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（普通图片在线优先、本地 PP-OCR 兜底；文件图片仅用已验证的本机缩略图走本地 OCR，复用独立识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
 - `get_forward_messages` 优先读取本地合并转发缓存。传入 `kind`、`msgId` 和对应的 `conv` 后，在没有缓存时可从该消息在线补拉；只传 `kind` 和 `msgId` 仍只查本地。
 
 ---
