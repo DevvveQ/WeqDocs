@@ -369,6 +369,7 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 已保存的服务商 | `llm-providers` | 已保存的 provider、API 供应商、API Key、Base URL、服务商 |  |
+| 生图模型 | `image-providers` | 生图、生图模型、图片生成、绘图模型、漫画模型、images/generations、服务地址 (Base URL) |  |
 | TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
 
 ### API 模型
