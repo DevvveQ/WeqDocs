@@ -86,7 +86,7 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 `get_messages` 在 `includeIds: true` 时附带 `elementCount` 与存在的 `deletedKind`、`recall` 标记。群消息原生 `@全体` 以 `mentionAll` 标出，`only` 表示除了全体提醒、空白文本和回复引用之外没有其他元素，`with_content` 表示同时有其他内容；键入同样的字样不生成该字段。`get_message_details` 也返回 `mentionAll`。
 
-`get_chat_image_file` 用 `kind`、`conv`、`msgId`、`imageIndex`（从 0 数图片元素）读取本机图片路径。缺少原图时沿 WeQ 已配置的下载链路尝试补图，失败可返回已缓存的缩略图。`variant` 区分 `original` 与 `thumbnail`，找不到返回 `found: false`。文件消息中的图片若已有 QQ 本机缩略图，也占同一图片序号；优先返回已验证可读的缩略图；QQ 声明的路径已失效时，按原消息的私聊或群文件场景补取缩略图，标为 `sourceKind: file`，不会用文件 token 走图片 CDN。路径在 WeQ 主机上；该工具不调用 OCR 或视觉模型。
+`get_chat_image_file` 用 `kind`、`conv`、`msgId`、`imageIndex`（从 0 数图片元素）读取本机图片路径。缺少原图时沿 WeQ 已配置的下载链路尝试补图，失败可返回已缓存的缩略图。`variant` 区分 `original` 与 `thumbnail`，找不到返回 `found: false`。文件消息中的图片若有 QQ 本机缩略图或可取图的文件 token，也占同一图片序号；优先返回已验证可读的缩略图；QQ 未声明路径或声明路径已失效时，按原消息的私聊或群文件场景补取缩略图，标为 `sourceKind: file`，不会用文件 token 走图片 CDN。路径在 WeQ 主机上；该工具不调用 OCR 或视觉模型。
 
 `get_message_details` 的文件图片元素在 `includePayload: true` 时以 `thumbnailDeclared: true` 标明 QQ 声明了本机缩略图，不返回未校验路径；`includeMedia: true` 的媒体详情只返回已验证可读的缩略图。该工具也可回查回复引用，并对常见 Ark 卡片提取标题、来源与摘要。若在同一会话的本地记录中唯一定位到原消息，回复元素的 `payload.original` 返回 `msgId`、`msgSeq`、`sendTime`（Unix 秒），均为字符串。用同一个 `kind`、`conv` 和 `original.msgId` 读取原消息；`payload.origMsgId` 是 QQ 的引用字段，不能当作消息主键。没有 `original` 时，`quoteText` 只是引文预览，不会联网补拉。
 
@@ -149,7 +149,7 @@ OneBot 来源需要当前在线账号已经启用 [OneBot](./onebot-cc-connect.m
 - 读取私聊或群聊消息时设 `includeIds: true`，把同一个 `kind`、`conv` 和 `msgId` 传给 `download_chat_file`（普通附件）、`download_chat_voice`（WAV）或 `download_chat_video`（视频原片）。同一消息有多个同类元素时，用从 0 开始的 `fileIndex`、`voiceIndex` 或 `videoIndex`，默认取第一个。本地缺文件时复用 WeQ 已有的在线链路。
 - 用同一个 MCP 服务地址和 Bearer 令牌对返回的 `downloadPath` 发起 `GET`。路径在 5 分钟内有效，切换账号后失效。每个文件上限 64 MiB；视频不可用时不会用封面代替原片。
 - `transcribe_voice_message` 用 WeQ 已安装的本地模型转写已缓存的聊天语音。结果只返回本次调用，不写回 QQ 聊天记录。
-- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（普通图片在线优先、本地 PP-OCR 兜底；文件图片仅用已验证的本机缩略图走本地 OCR，复用独立识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
+- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（普通图片在线优先、本地 PP-OCR 兜底；文件图片仅用已验证的缩略图走本地 OCR，缺失时可按原消息场景补取，复用独立识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
 - `get_forward_messages` 优先读取本地合并转发缓存。传入 `kind`、`msgId` 和对应的 `conv` 后，在没有缓存时可从该消息在线补拉；只传 `kind` 和 `msgId` 仍只查本地。
 
 ---
