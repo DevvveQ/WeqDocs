@@ -139,9 +139,10 @@ WeQ 仅显式诊断调用内存路径，不接管数据库小表角标；来源�
 执行一次 Web 跳转并缓存全局 `skey`。该跳转落在 QZone，只缓存 QZone 专属 CookieJar。
 跳转过程中拿到的 `p_skey` 不作为业务凭据返回。
 
-各域 `p_skey` 按需通过 OIDB `0x102a_0` 单独获取，在线模式没有 pt_login 回退。邮箱
-登录仍使用 QQ 客户端专用 delegateCode 换取 `sid`，`mail.qq.com` 提醒票据也只通过
-OIDB 获取，不回退到 pt_login。
+各域 `p_skey` 按需单独获取：在线和完整模式默认通过 OIDB `0x102a_0`，显式声明为
+pt_login 来源的域（当前为 `ti.qq.com`）直接走 pt_login，不会先发 OIDB；其他域的
+OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 delegateCode 换取 `sid`，
+`mail.qq.com` 提醒票据也只通过 OIDB 获取，不回退到 pt_login。
 
 只读 / 本地档位可在「QQ 能力档位」中显式开启默认关闭的本地 pt_login 选项。只有在
 低于在线档位且开关已开启时，才探测端口并直接请求 skey 或目标域 p_skey。客户端
@@ -165,8 +166,9 @@ OIDB 获取，不回退到 pt_login。
 
 `ptFetchWebSkey.cookie` 只属于 QZone；`ptFetchPskey.cookie` 只属于所请求的域，
 不得跨域复用。`panelPskey` 是邮箱面板提醒专用票据，独立使用 `mail.qq.com` p_skey。
-`ptFetchSkey(port, uin)` / `ptFetchPskey(port, uin, domain)` 只用于低档位显式启用的
-pt_login 路径。
+`ptFetchPskey(port, uin, domain)` 支持 `qun.qq.com` / `qzone.qq.com` / `pd.qq.com` /
+`vip.qq.com` / `ti.qq.com`。`ptFetchSkey(port, uin)` / `ptFetchPskey(port, uin, domain)`
+用于低档位显式启用的 pt_login 路径，以及在线模式下声明为 pt_login 来源的域。
 
 ---
 
