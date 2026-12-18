@@ -86,9 +86,9 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 `get_messages` 在 `includeIds: true` 时附带 `elementCount` 与存在的 `deletedKind`、`recall` 标记。群消息原生 `@全体` 以 `mentionAll` 标出，`only` 表示除了全体提醒、空白文本和回复引用之外没有其他元素，`with_content` 表示同时有其他内容；键入同样的字样不生成该字段。`get_message_details` 也返回 `mentionAll`。
 
-`get_chat_image_file` 用 `kind`、`conv`、`msgId`、`imageIndex`（从 0 数图片元素）读取本机图片路径。缺少原图时沿 WeQ 已配置的下载链路尝试补图，失败可返回已缓存的缩略图。`variant` 区分 `original` 与 `thumbnail`，找不到返回 `found: false`。路径在 WeQ 主机上；该工具不调用 OCR 或视觉模型。
+`get_chat_image_file` 用 `kind`、`conv`、`msgId`、`imageIndex`（从 0 数图片元素）读取本机图片路径。缺少原图时沿 WeQ 已配置的下载链路尝试补图，失败可返回已缓存的缩略图。`variant` 区分 `original` 与 `thumbnail`，找不到返回 `found: false`。文件消息中的图片若已有 QQ 本机缩略图，也占同一图片序号；只返回已验证可读的缩略图，标为 `sourceKind: file`，不会用文件 token 走图片 CDN。路径在 WeQ 主机上；该工具不调用 OCR 或视觉模型。
 
-`get_message_details` 在 `includePayload: true` 时可回查回复引用，并对常见 Ark 卡片提取标题、来源与摘要。若在同一会话的本地记录中唯一定位到原消息，回复元素的 `payload.original` 返回 `msgId`、`msgSeq`、`sendTime`（Unix 秒），均为字符串。用同一个 `kind`、`conv` 和 `original.msgId` 读取原消息；`payload.origMsgId` 是 QQ 的引用字段，不能当作消息主键。没有 `original` 时，`quoteText` 只是引文预览，不会联网补拉。
+`get_message_details` 的文件图片元素在 `includePayload: true` 时以 `thumbnailDeclared: true` 标明 QQ 声明了本机缩略图，不返回未校验路径；`includeMedia: true` 的媒体详情只返回已验证可读的缩略图。该工具也可回查回复引用，并对常见 Ark 卡片提取标题、来源与摘要。若在同一会话的本地记录中唯一定位到原消息，回复元素的 `payload.original` 返回 `msgId`、`msgSeq`、`sendTime`（Unix 秒），均为字符串。用同一个 `kind`、`conv` 和 `original.msgId` 读取原消息；`payload.origMsgId` 是 QQ 的引用字段，不能当作消息主键。没有 `original` 时，`quoteText` 只是引文预览，不会联网补拉。
 
 `get_message_details` 默认 `includeDecoration: true` 附带该消息在本地列 `40801` 记录的装扮信息（气泡、字体、挂件、字体原始值与字号特效），并在 `reactions` 中保留贴表情类型（`emojiType` / `emojiTypeLabel`）。
 
