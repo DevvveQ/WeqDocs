@@ -74,8 +74,8 @@
 
 | 列 | 字段名 | 类型 | 填充率 | 含义 | 置信度 |
 | -- | ------ | ---- | ------ | ---- | ------ |
-| 20070 | `intimacy` | INTEGER | 4.8% | **密友值**（QQ 内部字段 `kU64FriendScore`，由 `buddy_ext_mutual_mark_codec.cc` 解码写入）。WeQ 资料卡与亲密度排行读取这一列 | 已验证 |
-| 20083 | — | INTEGER | 4.8% | **亲密度分**（QQ 内部字段 `kU64IntimacyScore`，由 `buddy_ext_intimacy_codec.cpp` 解码写入，NTQQ 搜索排序使用此列）。WeQ 暂未读取 | 已验证 |
+| 20070 | `intimacy` | INTEGER | 4.8% | **密友值**（QQ 内部字段 `kU64FriendScore`，由 `buddy_ext_mutual_mark_codec.cc` 解码写入，与亲密关系相关）。WeQ 资料卡、密友值排行、导出及关系图使用这一列 | 已验证 |
+| 20083 | `intimacyScore` | INTEGER | 4.8% | **亲密度**（QQ 内部字段 `kU64IntimacyScore`，由 `buddy_ext_intimacy_codec.cpp` 解码写入，NTQQ 用作搜索排序权重）。WeQ 资料卡可按需开启，默认关闭 | 已验证 |
 | 20072 | `extRelation` | BLOB | 3.3% | **密友关系**，见 [第六节](#六20072--密友关系) | 已验证 |
 | 20057 | `customStatus` | BLOB | 0.02% | **自定义在线状态**，见 [第五节](#五20057--自定义状态) | 已验证 |
 | 24104 | `sigUpdateTime` | INTEGER | 4.8% | 签名更新时间（unix 秒） | 观测一致 |

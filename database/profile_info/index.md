@@ -57,10 +57,10 @@
 SELECT b."1000", b."1002", p."20002", p."20009", p."20070"
 FROM buddy_list b
 LEFT JOIN profile_info_v6 p ON b."1000" = p."1000"
-ORDER BY COALESCE(p."20070", 0) DESC   -- 按亲密度排
+ORDER BY COALESCE(p."20070", 0) DESC   -- 按密友值排
 ```
 
-这正是 WeQ「好友亲密度排行」用的查询（`listFriendsByIntimacy`）。用 `LEFT JOIN` 而非
+这正是 WeQ「好友密友值排行」用的查询（`listFriendsByIntimacy`）。用 `LEFT JOIN` 而非
 `INNER JOIN` 是因为**存在有好友关系但资料行缺失的情况**，用内连接会悄悄少人。
 
 ## category_list_v2 — 好友分组

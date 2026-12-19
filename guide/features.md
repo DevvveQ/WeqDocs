@@ -73,7 +73,7 @@
 | 礼物墙 · [说明](./self-profile.md) | `contacts.self-gift-wall` | 桌面、Web、Remote | 全局搜索 | — |
 | 搜索联系人与群 · 按备注、昵称或号码查找好友和群聊。 · [说明](./contact-directory.md) | `contacts.directory.search` | — | 需要账号与数据源 | `search_buddies`、`search_groups` |
 | 联系人排序与分组 · 分别调整好友和群聊列表的分组及排序。 · [说明](./contact-directory.md#feature-contacts.directory.order) | `contacts.directory.order` | — | 从对应工作区打开；需要账号与数据源 | — |
-| 好友亲密度排行 · 查看 QQ 资料中的好友亲密度排行；未知分值排在最后。 | `contacts.intimacy-ranking` | — | 从对应工作区打开；需要账号与数据源 | `list_friends_by_intimacy` |
+| 好友密友值排行 · 查看 QQ 资料中的好友密友值排行；未知分值排在最后。 | `contacts.intimacy-ranking` | — | 从对应工作区打开；需要账号与数据源 | `list_friends_by_intimacy` |
 | 联系人名片与资料 · 先显示本地资料，沿用设置中的名片内容及顺序。 · [说明](./contact-card.md#feature-contacts.profile) | `contacts.profile` | — | 从对应工作区打开；需要账号与数据源、联系人 | `get_user_profile`、`get_peer_stats`、`get_friend_mutual_mark`、`get_friend_dress`、`get_qq_show_url` |
 | 共同好友 · 查看共同好友与本地共同属性的好友计数。 · [说明](./contact-card.md) | `contacts.shared-friends` | — | 从对应工作区打开；需要账号与数据源、联系人 | — |
 | 共同群 · 查看与指定联系人共同加入的群。 | `contacts.shared-groups` | — | 从对应工作区打开；需要账号与数据源、联系人 | `list_user_groups` |

@@ -213,6 +213,7 @@
 | 今日步数 | `contact-card-sports` |  |  |
 | 共同关系 | `contact-card-common` |  |  |
 | 密友值 | `contact-card-intimacy` |  |  |
+| 亲密度 | `contact-card-intimacyScore` |  |  |
 | 关系标签 | `contact-card-relations` |  |  |
 | 互动标识摘要 | `contact-card-marks` |  |  |
 | 已开通特权 | `contact-card-privileges` |  |  |
