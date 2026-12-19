@@ -59,11 +59,11 @@
 | 应用图标未读角标 | `application-unread-badge` | Dock 任务栏 Badge、系统应用图标 | 应用图标未读角标（全局） |
 | 功能受限或运行异常 | `restricted-mode-banner` |  |  |
 | 数据库异常提醒 | `damage-reminder` | 数据库异常时弹窗提醒、损坏提醒、notification-databaseDamage |  |
-| 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回提醒提醒会话（当前账号）；撤回通知会话选择（当前账号） |
+| 撤回提醒 | `recall-notifications` | 撤回时通知我、通知会话、撤回提醒设置 | 撤回提醒会话范围（当前账号） |
 | 戳一戳通知 | `poke-notifications` | 戳一戳、拍一拍、拍一拍通知、notification-poke | 戳一戳提醒会话（当前账号） |
 | 表情回应通知 | `reaction-notifications` | 表情回应、贴表情、贴表情通知、回应通知、notification-reaction | 表情回应提醒会话（当前账号） |
 | 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
-| 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 网页通知（全局） |
+| 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 浏览器通知授权（全局） |
 
 ### 资源加载
 
@@ -76,13 +76,13 @@
 | Remote 缺少资源时优先直取 | `prefer-remote-cdn` | Remote 缺图时优先直取、手机直接加载图片、手机 CDN | Remote 缺少资源时优先直取（全局） |
 | 预览时自动获取原图 | `auto-download-preview-original` | 自动下载原图、聊天图片预览 | 预览时自动获取原图（全局） |
 | 外部安卓图片缓存 | `external-chatpic` | 允许使用外部安卓图片缓存、Android 图片 | 外部安卓图片缓存（全局）；外部安卓图片目录（全局，目录需选择） |
-| 外部 rKey 服务器 | `external-rkey` | 外部 rKey、外部 RKEY、已导入的服务器、HTTP 服务器地址、rKey access_token | 外部 RKEY 启用目标（全局） |
+| 外部 rKey 服务器 | `external-rkey` | 外部 rKey、外部 RKEY、已导入的服务器、HTTP 服务器地址、rKey access_token | 外部 rKey 服务器（全局） |
 
 ### 省流量模式
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 启用方式与行为 | `data-saver` | 省流量模式、低数据模式、计费网络、节省流量、暂停自动联网 AI | 临时省流量设置（全局）；省流量模式与行为（全局） |
+| 启用方式与行为 | `data-saver` | 省流量模式、低数据模式、计费网络、节省流量、暂停自动联网 AI、使用流量时自动启用、聊天图片自动加载、自动加载未缓存的头像、自动下载表情图片、自动下载个性装扮、自动加载视频封面、预加载屏幕外媒体、自动获取链接预览、暂停联网批量任务、暂停大文件下载、大文件暂停阈值、限制解除后自动继续任务 | 临时省流量设置（全局）；省流量模式与行为（全局） |
 
 ## 外观
 
@@ -118,7 +118,7 @@
 | 进行中任务 | `task-running-badge` |  | 进行中任务（全局） |
 | 已完成任务 | `task-result-badge` |  | 已完成任务（全局） |
 | 官方公告 | `official-announcement-badge` |  | 官方公告（全局） |
-| 邮箱导航未读角标 | `mail-unread-badge` | 显示未读邮件数、在邮箱图标上显示红点、邮箱红点 | 邮箱导航未读角标（全局）；邮箱导航未读角标（全局） |
+| 邮箱导航未读角标 | `mail-unread-badge` | 显示未读邮件数、在邮箱图标上显示红点、邮箱红点 | 邮箱导航未读角标（全局） |
 | 消息导航未读角标 | `message-unread-badge` | 消息图标红点、显示消息汇总红点、未读红点 | 消息导航未读角标（全局） |
 | 联系人导航未读角标 | `contact-navigation-badge` | 联系人红点 | 联系人导航未读角标（全局） |
 
@@ -157,7 +157,7 @@
 | 显示消息序号（seq） | `message-seq` | 消息序号 | 消息序号（全局） |
 | 显示发送日期 | `message-date` | 消息日期 yyyy-mm-dd | 消息日期（全局） |
 | 显示发送时间 | `message-time` | 显示发送时间（精确到秒）、消息时间 精确到秒 | 消息时间（全局） |
-| 昵称或备注 | `group-message-name` | 显示群消息发送者名称、显示群成员昵称、群消息发送者 | 显示群消息发送者名称（全局） |
+| 发送者名称 | `group-message-name` | 昵称或备注、显示群消息发送者名称、显示群成员昵称、群消息发送者 | 显示群消息发送者名称（全局） |
 | 显示群成员等级 | `group-message-level` |  | 显示群成员等级（全局） |
 | 显示群成员头衔与身份 | `group-message-title` | 群主、管理员 | 显示群成员头衔与身份（全局） |
 | 聊天头像挂件 | `avatar-pendant` |  | 头像挂件（全局） |
@@ -279,8 +279,8 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 录音来源 | `call-mode` | 录制内容、录音模式、双方混合、仅本端、仅对方 | 录制内容（全局） |
-| 同时录电脑声音 | `call-system-audio` | 系统音频 | 电脑声音（全局） |
+| 录音来源 | `call-mode` | 录制内容、录音模式、双方混合、仅本端、仅对方 | 录音来源（全局） |
+| 同时录电脑声音 | `call-system-audio` | 系统音频 | 同时录电脑声音（全局） |
 | 保存位置 | `call-directory` | 录音目录 | 通话录音目录（全局，目录需选择） |
 | 禁用 P2P 直连 | `call-p2p` | 连接方式、通话中转 | 禁用 P2P（全局） |
 
@@ -292,7 +292,7 @@
 | 图片文字识别优先使用 | `ocr-recognition-priority` |  | 图片文字识别优先使用（全局） |
 | 语音转写优先使用 | `voice-recognition-priority` |  | 语音转写优先使用（全局） |
 | 识别并发 | `ocr-online-concurrency` |  | 识别并发（全局） |
-| 转录并发 | `voice-online-concurrency` |  | 转录并发（全局） |
+| 转写并发 | `voice-online-concurrency` | 转录并发 | 转写并发（全局） |
 | OCR 前先筛图 | `ocr-prefilter-enabled` | 筛图开关、自动 OCR 筛图 | OCR 前先筛图（全局） |
 | OCR 时自动获取原图 | `ocr-auto-download-original` | 识别原图、OCR 下载原图 | OCR 时自动获取原图（全局） |
 | 图片消息自动 OCR | `ocr-auto-mode` | 自动 OCR、图片自动识别、自动识别缓存、MCP OCR 缓存 | 图片消息自动 OCR（全局） |
@@ -345,7 +345,7 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 启用数据库监听 | `realtime-enabled` | 自动刷新消息 | 数据库监听（全局） |
+| 启用数据库监听 | `realtime-enabled` | 自动刷新消息 | 启用数据库监听（全局） |
 | 数据库读取并发上限 | `database-read-concurrency` | 连接池、并行读取、查询排队、读取性能 | 数据库读取并发上限（全局） |
 | 监听与读取 | `database-listening` | 接入与监听、实时监听 |  |
 | 数据库检查与修复 | `database-repair` | 数据库修复、损坏与修复、数据库容错、修复数据库 |  |
@@ -381,6 +381,7 @@
 | 默认上下文窗口 | `llm-default-context-window` | 上下文预算、上下文长度 | 默认上下文窗口（全局） |
 | 默认最大输出 | `llm-default-max-output` | 输出上限、最大输出 Token | 默认最大输出（全局） |
 | 默认视觉模型 | `llm-default-vision-model` | 图片分析模型 | 默认视觉模型（全局） |
+| 图片解读思考强度 | `llm-default-vision-effort` | 视觉思考强度、图片思考强度 | 图片解读思考强度（全局） |
 | 默认向量模型 | `llm-default-embedding-model` | 嵌入模型、Embedding 模型 | 默认向量模型（全局） |
 
 ### API 用量
@@ -402,10 +403,10 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 启用推荐回复 | `suggestions-enabled` |  | 启用推荐回复（全局） |
-| 推荐回复模式 | `suggestions-mode` | 自动、手动 | 推荐模式（全局） |
-| 推荐回复 API 模型 | `suggestions-model` |  | 推荐模型（全局） |
-| 推荐回复思考强度 | `suggestions-effort` | 思考强度、reasoning_effort | 推荐思考强度（全局） |
-| 自己发送后推荐回复 | `suggestions-after-self` |  | 自己发送后推荐（全局） |
+| 推荐回复模式 | `suggestions-mode` | 自动、手动 | 推荐回复模式（全局） |
+| 推荐回复 API 模型 | `suggestions-model` |  | 推荐回复 API 模型（全局） |
+| 推荐回复思考强度 | `suggestions-effort` | 思考强度、reasoning_effort | 推荐回复思考强度（全局） |
+| 自己发送后推荐回复 | `suggestions-after-self` |  | 自己发送后推荐回复（全局） |
 | 启用回退内容 | `suggestions-fallback-enabled` |  | 启用回退内容（全局） |
 | 回退内容列表 | `suggestions-fallback-texts` |  | 回退内容列表（全局） |
 | 推荐回复触发方式 | `suggestions-advanced` | 推荐回复高级设置 |  |
@@ -426,10 +427,10 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 启用意图感知 | `intent-enabled` |  | 启用意图感知（全局） |
-| 意图感知模式 | `intent-mode` | 自动、手动 | 分析模式（全局） |
-| 意图感知运行方式 | `intent-engine` | 本地意图模型、运行方式 | 分析引擎（全局） |
-| 意图感知 API 模型 | `intent-api-model` | 服务商与模型、API 模型 | 分析模型（全局） |
-| 意图感知思考强度 | `intent-api-effort` | 思考强度、reasoning_effort | 分析思考强度（全局） |
+| 意图感知模式 | `intent-mode` | 自动、手动 | 意图感知模式（全局） |
+| 意图感知运行方式 | `intent-engine` | 本地意图模型、运行方式 | 意图感知运行方式（全局） |
+| 意图感知 API 模型 | `intent-api-model` | 服务商与模型、API 模型 | 意图感知 API 模型（全局） |
+| 意图感知思考强度 | `intent-api-effort` | 思考强度、reasoning_effort | 意图感知思考强度（全局） |
 | 自己发送后分析 | `intent-after-self` |  | 自己发送后分析（全局） |
 | 分析缓存 | `intent-cache` | 清空并重算 |  |
 | 意图感知显示方式 | `intent-advanced` | 意图感知高级设置 |  |
@@ -441,10 +442,10 @@
 | 上文相邻间隔上限（分钟） | `intent-tuning-contextGapMinutes` |  | 上文相邻间隔上限（分钟）（全局） |
 | 上文追溯跨度（分钟） | `intent-tuning-contextSpanMinutes` |  | 上文追溯跨度（分钟）（全局） |
 | 每会话分析缓存上限（条） | `intent-tuning-cacheEntries` |  | 每会话分析缓存上限（条）（全局） |
-| API 请求超时（秒） | `intent-tuning-apiTimeoutSeconds` |  | API 请求超时（秒）（全局） |
-| API 失败冷却（秒） | `intent-tuning-apiCooldownSeconds` |  | API 失败冷却（秒）（全局） |
+| 意图感知 API 请求超时（秒） | `intent-tuning-apiTimeoutSeconds` |  | 意图感知 API 请求超时（秒）（全局） |
+| 意图感知 API 失败冷却（秒） | `intent-tuning-apiCooldownSeconds` |  | 意图感知 API 失败冷却（秒）（全局） |
 | 图片处理偏好 | `ai-images-intent` | 意图感知图片、意图 OCR | 图片处理偏好（全局） |
-| 意图模型资源 | `intent-model-resources` | 意图模型资源（全局）、使用下载镜像、hf-mirror.com 镜像 | 本地意图模型资源（全局） |
+| 意图模型资源 | `intent-model-resources` | 意图模型资源（全局）、使用下载镜像、hf-mirror.com 镜像 | 意图模型资源（全局） |
 | 常驻显示 | `intent-persistent-display` |  | 常驻显示（全局） |
 | 悬停显示 | `intent-hover-display` |  | 悬停显示（全局） |
 
@@ -452,21 +453,21 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 |  |
-| 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 |  |
-| 默认漫画风格 | `group-events-style` | 漫画风格 |  |
-| 自定义漫画风格描述 | `group-events-custom-style` |  |  |
+| 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
+| 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 | 群聊事件生图模型（全局） |
+| 默认漫画风格 | `group-events-style` | 漫画风格 | 默认漫画风格（全局） |
+| 自定义漫画风格描述 | `group-events-custom-style` |  | 自定义漫画风格描述（全局） |
 
 ### 互动画像
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 启用互动画像 | `profile-enabled` |  | 启用互动画像（全局） |
-| 互动画像模式 | `profile-mode` | 自动、手动 | 画像模式（全局） |
-| 互动画像运行方式 | `profile-engine` | 运行方式 | 画像引擎（全局） |
-| 互动画像 API 模型 | `profile-api-model` | API 模型 | 画像模型（全局） |
-| 互动画像思考强度 | `profile-api-effort` | 思考强度、reasoning_effort | 画像思考强度（全局） |
-| 互动画像本地模型资源 | `profile-local-model` |  | 画像本地模型（全局） |
+| 互动画像模式 | `profile-mode` | 自动、手动 | 互动画像模式（全局） |
+| 互动画像运行方式 | `profile-engine` | 运行方式 | 互动画像运行方式（全局） |
+| 互动画像 API 模型 | `profile-api-model` | API 模型 | 互动画像 API 模型（全局） |
+| 互动画像思考强度 | `profile-api-effort` | 思考强度、reasoning_effort | 互动画像思考强度（全局） |
+| 互动画像本地模型资源 | `profile-local-model` |  | 互动画像本地模型资源（全局） |
 | 互动画像统计范围 | `profile-advanced` | 互动画像高级设置 |  |
 | 画像推断温度 | `intent-tuning-profileTemperature` |  | 画像推断温度（全局） |
 | 画像 API 请求超时（秒） | `intent-tuning-profileApiTimeoutSeconds` |  | 画像 API 请求超时（秒）（全局） |
@@ -642,8 +643,8 @@
 | 在线翻页限速 | `qzone-pagination` | 空间翻页频率 | 在线翻页限速（全局） |
 | 空友爱看自动刷新冷却期 | `qzone-public-refresh` |  | 自动刷新冷却期（全局） |
 | 人物名称显示 | `qzone-name-priority` | 备注优先、昵称优先 | 人物名称显示（全局） |
-| 点击他人昵称或头像时 | `qzone-person-click` | 人物入口 | 人物入口（全局） |
-| 转发时引用上一人文案 | `qzone-forward` | 转发、引用转发文案 | 引用上一人文案（全局） |
+| 点击他人昵称或头像时 | `qzone-person-click` | 人物入口 | 点击他人昵称或头像时（全局） |
+| 转发时引用上一人文案 | `qzone-forward` | 转发、引用转发文案 | 转发时引用上一人文案（全局） |
 | 不让 ta 看我的空间 | `qzone-blocked` | 空间黑名单 |  |
 | 不看 ta 的空间 | `qzone-hidden` | 屏蔽好友空间 |  |
 
@@ -651,4 +652,4 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 邮件查询间隔 | `mail-poll-interval` | 邮件查询间隔（分钟）、邮箱同步频率、邮件轮询、自动收信 | 邮箱查询间隔（全局） |
+| 邮件查询间隔 | `mail-poll-interval` | 邮件查询间隔（分钟）、邮箱同步频率、邮件轮询、自动收信 | 邮件查询间隔（全局） |
