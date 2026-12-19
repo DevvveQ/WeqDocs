@@ -212,7 +212,7 @@
 | 精选图片 | `contact-card-photos` |  |  |
 | 今日步数 | `contact-card-sports` |  |  |
 | 共同关系 | `contact-card-common` |  |  |
-| QQ 亲密度 | `contact-card-intimacy` |  |  |
+| 密友值 | `contact-card-intimacy` |  |  |
 | 关系标签 | `contact-card-relations` |  |  |
 | 互动标识摘要 | `contact-card-marks` |  |  |
 | 已开通特权 | `contact-card-privileges` |  |  |
