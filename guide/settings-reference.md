@@ -362,7 +362,7 @@
 | 签名器（wrapper.node） | `signer-status` |  |  |
 | QQNT 抓包 | `qqnt-capture` | ntqq 抓包 |  |
 
-## AI
+## AI 配置
 
 ### API 供应商
 
@@ -394,6 +394,8 @@
 | --- | --- | --- | --- |
 | 人物称呼 | `ai-privacy-names` | 群名片优先、QQ 昵称优先、好友备注、发送备注、AI 隐私、昵称优先级 | AI 隐私（全局） |
 | 匿名与脱敏 | `ai-privacy-anonymize` | 默认匿名、匿名漫画、替换称呼、群聊事件脱敏、脱敏 |  |
+
+## AI 功能
 
 ### 推荐回复
 
