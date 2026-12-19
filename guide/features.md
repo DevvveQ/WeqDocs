@@ -244,6 +244,7 @@
 | API 供应商 | `settings.page.api-providers` | 桌面、Web、Remote | 设置 / AI / API 供应商 | — |
 | API 模型 | `settings.page.api-models` | 桌面、Web、Remote | 设置 / AI / API 模型 | — |
 | API 用量 | `settings.page.model-usage` | 桌面、Web、Remote | 设置 / AI / API 用量 | — |
+| AI 隐私 | `settings.page.ai-privacy` | 桌面、Web、Remote | 设置 / AI / AI 隐私 | — |
 | 意图感知 | `settings.page.intent-sense` | 桌面、Web、Remote | 设置 / AI / 意图感知 | — |
 | 群聊事件 | `settings.page.group-events` | 桌面、Web、Remote | 设置 / AI / 群聊事件 | — |
 | 互动画像 | `settings.page.interaction-profile` | 桌面、Web、Remote | 设置 / AI / 互动画像 | — |
