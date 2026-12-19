@@ -75,6 +75,7 @@
 | 优先直连 QQ 加载图片 | `prefer-cdn` | 优先使用 CDN、下载加速 | 优先 CDN（全局） |
 | Remote 缺少资源时优先直取 | `prefer-remote-cdn` | Remote 缺图时优先直取、手机直接加载图片、手机 CDN | Remote 缺少资源时优先直取（全局） |
 | 预览时自动获取原图 | `auto-download-preview-original` | 自动下载原图、聊天图片预览 | 预览时自动获取原图（全局） |
+| 自动获取原图大小上限 | `auto-download-preview-original-max-mib` | 原图大小上限、预览原图大小、自动下载原图阈值 | 自动获取原图大小上限（全局） |
 | 外部安卓图片缓存 | `external-chatpic` | 允许使用外部安卓图片缓存、Android 图片 | 外部安卓图片缓存（全局）；外部安卓图片目录（全局，目录需选择） |
 | 外部 rKey 服务器 | `external-rkey` | 外部 rKey、外部 RKEY、已导入的服务器、HTTP 服务器地址、rKey access_token | 外部 rKey 服务器（全局） |
 
