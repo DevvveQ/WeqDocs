@@ -153,6 +153,7 @@
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
 | 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
 | 显示他人表情回应动态 | `show-reaction-events` | 显示表情回应、贴表情、表情回应灰条、回应动态 | 显示他人表情回应动态（全局） |
+| 显示私聊输入状态动态 | `show-input-status-events` | 输入状态动态、输入状态灰条、输入状态记录、本地记录、对方曾输入 | 显示私聊输入状态动态（全局） |
 | 播放小表情动画 | `animate-inline-faces` | 系统表情、动图、静态图、APNG | 播放小表情动画（全局） |
 | 显示消息序号（seq） | `message-seq` | 消息序号 | 消息序号（全局） |
 | 显示发送日期 | `message-date` | 消息日期 yyyy-mm-dd | 消息日期（全局） |
