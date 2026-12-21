@@ -47,15 +47,19 @@ uid → sortNo 翻译一次，再按 `40027` 查（详见 [index.md · nt_uid_ma
 | 40010 | `chatType` | INTEGER | 聊天类型（1 私聊 / 2 群聊 / 8 数据线 / 100+ 临时会话…），全表见 [enums.ts](https://github.com/weq-devs/WeQ/blob/dev/packages/codec/src/domain/msg/enums.ts) 的 `ChatType` | 已验证 |
 | 40011 | `msgType` | INTEGER | 消息大类（2 混排 / 5 灰条 / 8 合并转发 / 9 引用回复…），见 `MsgType` | 已验证 |
 | 40012 | `subMsgType` | INTEGER | 子类型，语义跟随 40011。**删除 / 撤回签名的一半**（见第五节）；`40011 = 2` 时是**位标志**而非枚举（闪照 = `& 0x2000`，见 [pic.md](elements/pic.md#行级-40012位标志不是枚举闪照)） | 已验证 |
-| 40013 | `sendType` | INTEGER | 发送来源：0 别人发的 / 1 本机 / 2 本账号其它端 / 5 转发，见 `SendType` | 已验证 |
+| 40013 | `sendType` | INTEGER | 发送来源：0 收到 / 1 本机 / 2 本账号其它端 / 3 本地生成 / 4 自己转发 / 5 自己合并转发；6 静态声明为丢弃，当前样本未观察 | 已验证（6 仅静态） |
 | 40020 | `senderUid` | TEXT | 发送者 uid。私聊里自己发的行此值 = 本账号 uid（≠ 40021） | 已验证 |
 | 40021 | `targetUid` | TEXT | 对端 uid（私聊恒为对端；群聊行为群号体系，此列存群 code） | 已验证 |
 | 40027 | 分区键 | TEXT/INTEGER | 见第一节：c2c = sortNo，群 = 群号 | 已验证 |
 | 40030 | `targetUin` | INTEGER | 对端 QQ 号 | 观测一致 |
 | 40033 | `senderUin` | INTEGER | 发送者 QQ 号 | 已验证 |
 | 40035 | `appId` | INTEGER | 数字服务 id；`service_assistant_msg_table` 复用本布局时以它做分区（那边 40020/40021 恒为本账号 uid） | 观测一致 |
-| 40040 | `sentSource` | INTEGER | **1 = 本机真实发出**（按下发送键）；0 = 同步副本（含自己转发自己的行）。判「我发的」比 40020 更可靠 | 已验证 |
+| 40040 | `sentSource` | INTEGER | 账号发送标记。1 不等于当前设备按下发送键；本账号 `40013=2` 行可为 1 或 0，不能单凭本列区分设备。0 也不只指同步副本 | 观测一致 |
 | 40041 | `sendStatus` | INTEGER | 发送状态：0 被阻止 / 1 未发出 / 2 成功 / 3 被封禁，见 `SendStatus` | 观测一致 |
+| 40009 | — | INTEGER | 群为 total_seq 有效标志；私聊样本的 1 只出现在本人转发行，不能沿用群语义 | 已验证（群），观测（私聊） |
+| 40850 | `sourceClientSeq` | INTEGER | 私聊引用源的发送方序号，群聊为群内序号 | 已验证 |
+| 40851 | `sourceSendTime` | INTEGER | 私聊引用源时间；群聊样本为 0 | 已验证（私聊），观测（群） |
+| 40722 | — | BLOB | 不透明扩展；私聊普通行中含目的 UID 的情况与空壳、缺省共存，群普通行样本不含 UID | 观测一致 |
 
 ### 时间
 
@@ -99,8 +103,8 @@ SELECT … FROM group_msg_table WHERE rowid > ? ORDER BY rowid ASC LIMIT ?;
 
 「我发的」判据按场景二选一：
 
-- 单方向统计（发 / 收）：`40040 = 1` 是 QQ 自证的本机发出标记，连「自己转发别人的消息」
-  都能排除；
+- 单方向统计（发 / 收）：`40040 = 1` 用于当前库的账号发送标记，可排除「自己转发别人的消息」；
+  不能据此判断是当前设备发出，或把 `0` 一概视为对方发送；
 - 逐行分析（年度报告等）：`40020 != 40021 AND 40020 != ''`（私聊自证），群聊优先
   `senderUid`（40020）匹配、退到 `senderUin`（40033）匹配。
 
