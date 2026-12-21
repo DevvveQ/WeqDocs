@@ -57,11 +57,12 @@ QQ 给两张消息表建的复合索引**全部以会话键打头**（`(40027,40
 
 | 索引名 | 表 | 列 | 服务于 |
 | ------ | -- | -- | ------ |
-| `weq_annual_sendtime_dir_group` | `group_msg_table` | `(40050,40040)` | 年度报告第一页 / 历史以来的方向计数 |
-| `weq_annual_sendtime_dir_c2c` | `c2c_msg_table` | `(40050,40040)` | 同上（私聊侧） |
+| `weq_annual_sendtime_src_group` | `group_msg_table` | `(40050,40013)` | 年度报告方向与作息统计（建新后删除旧 `weq_annual_sendtime_dir_group`） |
+| `weq_annual_sendtime_src_c2c` | `c2c_msg_table` | `(40050,40013)` | 同上（私聊侧，建新后删除旧 `weq_annual_sendtime_dir_c2c`） |
 
-过滤列（sendTime）与取值列（sentSource）都在索引里，查询退化成一次索引区间扫描，
-不再碰表本体（实测 200 万行 / 2GB：0.9s → 0.06s）。这与[搜索的 FTS 索引](../fts.md)
+过滤列（sendTime）与发送来源列（sendType）都在索引里，查询退化成一次索引区间扫描，
+不再碰表本体（群表 `countByDirection` 另行复用 QQ 既有 `group_msg_table_idx40011_40012_40027`
+扣除同步占位空壳，避免把过滤表达式塞进主扫描引发回表）。这与[搜索的 FTS 索引](../fts.md)
 **不是一回事**：那个是内容副本 + 倒排，只能落在 WeQ 自己的派生库里；这两个是就地
 `CREATE INDEX` 的普通 B-tree，**SQLite 自己维护**，QQ 写入时自动更新，WeQ 没有任何
 同步逻辑。
