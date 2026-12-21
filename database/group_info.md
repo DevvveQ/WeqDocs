@@ -155,8 +155,8 @@
 | 61003 | `verifyStatus` | INTEGER | 处理状态：`0` 无需处理 / `1` 待处理 / `2` 已同意 / `3` 已拒绝 | 已验证 |
 | 61004 | `groupInfo` | BLOB | protobuf：群号 + 群名 | 已验证 |
 | 61005 | `operatedUser` | BLOB | protobuf：被操作者 uid + 昵称（QQ 号列里没有，service 层查 profile 库补） | 已验证 |
-| 61006 | — | BLOB | **实测恒为 null**，操作人真身在 61007 | 已验证 |
-| 61007 | `operatorUser` | BLOB | protobuf：操作发起人 uid + 昵称（先 61007 后 61006 兜底） | 已验证 |
+| 61006 | `operatorUser` | BLOB | 处理人，撤管通知（类型 16）从这里读取 | 已验证 |
+| 61007 | `operatorUser` | BLOB | protobuf：操作发起人 uid + 昵称（优先读 61007，缺失时读 61006） | 已验证 |
 | 61008 | `opTime` | INTEGER | 操作时间（秒） | 观测一致 |
 | 61010 | `remark` | TEXT | 申请留言 | 观测一致 |
 | 61011 | `systemRemark` | TEXT | 系统附言 | 观测一致 |
@@ -171,6 +171,9 @@
 | 11 | 申请被拒绝 |
 | 13 | 退群 |
 | 15 | 被撤销管理员 |
+| 16 | 被撤销管理员（无需审批，处理人见 61006） |
+
+未列出的事件类型也会显示为「群通知」，保留群名、成员、时间和附言。
 
 ---
 
