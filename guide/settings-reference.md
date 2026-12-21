@@ -306,6 +306,7 @@
 | 图片消息自动 OCR | `ocr-auto-mode` | 自动 OCR、图片自动识别、自动识别缓存、MCP OCR 缓存 | 图片消息自动 OCR（全局） |
 | 指定会话收到时自动 OCR | `ocr-auto-received-targets` | 指定群自动 OCR、自动 OCR 范围、自动识别会话 | 指定会话收到时自动 OCR（当前账号） |
 | 包含图片表情 | `ocr-auto-include-stickers` | 表情自动 OCR、图片表情自动识别、sticker OCR | 包含图片表情（全局） |
+| 图片解读思考强度 | `llm-default-vision-effort` | 视觉思考强度、图片思考强度 | 图片解读思考强度（全局） |
 
 ## QQ
 
@@ -377,7 +378,6 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 已保存的服务商 | `llm-providers` | 已保存的 provider、API 供应商、API Key、Base URL、服务商 |  |
-| 生图模型 | `image-providers` | 生图服务、图片生成、生图模型服务、images/generations、生图、生图模型、绘图模型、漫画模型、服务地址 (Base URL) |  |
 | TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
 
 ### API 模型
@@ -389,8 +389,8 @@
 | 默认上下文窗口 | `llm-default-context-window` | 上下文预算、上下文长度 | 默认上下文窗口（全局） |
 | 默认最大输出 | `llm-default-max-output` | 输出上限、最大输出 Token | 默认最大输出（全局） |
 | 默认视觉模型 | `llm-default-vision-model` | 图片分析模型 | 默认视觉模型（全局） |
-| 图片解读思考强度 | `llm-default-vision-effort` | 视觉思考强度、图片思考强度 | 图片解读思考强度（全局） |
 | 默认向量模型 | `llm-default-embedding-model` | 嵌入模型、Embedding 模型 | 默认向量模型（全局） |
+| 生图模型 | `image-providers` | 生图服务、图片生成、生图模型服务、images/generations、生图、生图模型、绘图模型、漫画模型、生图能力 |  |
 
 ### API 用量
 
