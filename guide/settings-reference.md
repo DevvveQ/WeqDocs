@@ -373,24 +373,20 @@
 
 ## AI 配置
 
-### API 供应商
+### API 服务
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 已保存的服务商 | `llm-providers` | 已保存的 provider、API 供应商、API Key、Base URL、服务商 |  |
-| TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
-
-### API 模型
-
-| 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
-| --- | --- | --- | --- |
+| 服务商与模型 | `llm-providers` | 已保存的服务商、已保存的 provider、API 供应商、API 服务、API Key、Base URL、服务商 |  |
 | 模型 | `llm-models` | 已保存的模型、API 模型 |  |
 | 默认聊天模型 | `llm-default-model` | LLM 默认聊天模型、默认模型、LLM 默认模型、默认聊天模型在哪里设置 | 默认聊天模型（全局） |
 | 默认上下文窗口 | `llm-default-context-window` | 上下文预算、上下文长度 | 默认上下文窗口（全局） |
 | 默认最大输出 | `llm-default-max-output` | 输出上限、最大输出 Token | 默认最大输出（全局） |
 | 默认视觉模型 | `llm-default-vision-model` | 图片分析模型 | 默认视觉模型（全局） |
 | 默认向量模型 | `llm-default-embedding-model` | 嵌入模型、Embedding 模型 | 默认向量模型（全局） |
+| 默认生图模型 | `llm-default-image-model` | 生图默认模型、默认绘图模型、默认漫画模型 | 默认生图模型（全局） |
 | 生图模型 | `image-providers` | 生图服务、图片生成、生图模型服务、images/generations、生图、生图模型、绘图模型、漫画模型、生图能力 |  |
+| TTS 语音合成 | `tts-providers` | 语音合成、朗读、音色、默认音色、复刻模型、音频格式、语速、服务地址 (Base URL)、App ID、Resource ID |  |
 
 ### API 用量
 
