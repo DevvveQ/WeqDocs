@@ -206,6 +206,7 @@
 | 所在地 | `contact-card-region` |  |  |
 | 生肖 | `contact-card-zodiac` |  |  |
 | 血型 | `contact-card-bloodType` |  |  |
+| 感情状况 | `contact-card-relationshipStatus` |  |  |
 | 学校 | `contact-card-school` |  |  |
 | 职业 | `contact-card-occupation` |  |  |
 | 标签 | `contact-card-labels` |  |  |
@@ -221,11 +222,15 @@
 | QQ 能量值 | `contact-card-energy` |  |  |
 | 累计获赞 | `contact-card-likes` |  |  |
 | 公司 | `contact-card-company` |  |  |
+| 公司所在地 | `contact-card-companyRegion` |  |  |
+| 公司详细地址 | `contact-card-companyAddress` |  |  |
 | 邮箱 | `contact-card-email` |  |  |
 | 个人说明 | `contact-card-description` |  |  |
 | 好友添加信息 | `contact-card-friendClue` |  |  |
 | 机器人简介 | `contact-card-botDescription` |  |  |
 | 机器人功能 | `contact-card-botFeatures` |  |  |
+| 空间名称 | `contact-card-qzoneName` |  |  |
+| 空间说明 | `contact-card-qzoneDescription` |  |  |
 | 群昵称 | `contact-card-groupNickname` |  |  |
 | 专属头衔 | `contact-card-groupTitle` |  |  |
 | 群角色 | `contact-card-groupRole` |  |  |
