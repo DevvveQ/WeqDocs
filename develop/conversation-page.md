@@ -6,7 +6,7 @@
 
 共用部分包含标题栏、虚拟时间线、消息行与气泡外层、右键菜单、多选栏、输入区、滚动条、分页触发和定位。Markdown、工具过程、QQ 富消息及生成文件通过正文渲染器扩展。名片内预览、搜索结果、缺口消息和转发查看器仍保持各自的局部查看用途。
 
-源码入口：[ChatPane](https://github.com/weq-devs/WeQ/blob/dev/apps/desktop/src/renderer/src/im-template/template/chatPane.tsx)、[只读来源适配器](https://github.com/weq-devs/WeQ/blob/dev/apps/desktop/src/renderer/src/components/ReadonlyConversationPane.tsx)、[助手适配器](https://github.com/weq-devs/WeQ/blob/dev/apps/desktop/src/renderer/src/views/agentlab/AssistantPanel.tsx)。
+源码入口：[ChatPane](https://github.com/DevvveQ/WeQ/blob/dev/apps/desktop/src/renderer/src/im-template/template/chatPane.tsx)、[只读来源适配器](https://github.com/DevvveQ/WeQ/blob/dev/apps/desktop/src/renderer/src/components/ReadonlyConversationPane.tsx)、[助手适配器](https://github.com/DevvveQ/WeQ/blob/dev/apps/desktop/src/renderer/src/views/agentlab/AssistantPanel.tsx)。
 
 ### 来源能力
 

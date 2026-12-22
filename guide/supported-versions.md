@@ -97,11 +97,11 @@ const statusText = {
 
 ## 清单从哪来
 
-- 已验证清单：[`versions/supported.json`](https://github.com/weq-devs/WeQ/blob/main/versions/supported.json)
-- 官网最新版本：[`versions/latest.json`](https://github.com/weq-devs/WeQ/blob/main/versions/latest.json)
+- 已验证清单：[`versions/supported.json`](https://github.com/DevvveQ/WeQ/blob/main/versions/supported.json)
+- 官网最新版本：[`versions/latest.json`](https://github.com/DevvveQ/WeQ/blob/main/versions/latest.json)
 - 最近一次抓取时间：{{ data.fetchedAt ?? '未知' }}（北京时间）
 
-清单每晚自动更新；最近一次更新以仓库里这两个文件的提交记录为准。你的 QQ 版本不在列表里时，先升级到官网最新版再试；如果最新版也取不到密钥，请带上 QQ 版本号和系统信息到 [Issue](https://github.com/weq-devs/WeQ/issues) 反馈。
+清单每晚自动更新；最近一次更新以仓库里这两个文件的提交记录为准。你的 QQ 版本不在列表里时，先升级到官网最新版再试；如果最新版也取不到密钥，请带上 QQ 版本号和系统信息到 [Issue](https://github.com/DevvveQ/WeQ/issues) 反馈。
 
 <style scoped>
 .version-status {

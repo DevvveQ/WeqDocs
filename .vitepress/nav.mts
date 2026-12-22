@@ -10,15 +10,15 @@ export const nav = [
   { text: '开发', link: '/develop/', activeMatch: '/develop/' },
   {
     text: '下载',
-    link: 'https://github.com/weq-devs/WeQ/releases',
+    link: 'https://github.com/DevvveQ/WeQ/releases',
   },
   {
     text: '关于',
     items: [
       { text: '免责声明与使用说明', link: '/guide/disclaimer' },
-      { text: '贡献指南', link: 'https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md' },
-      { text: '更新记录', link: 'https://github.com/weq-devs/WeQ/blob/dev/CHANGELOG.md' },
-      { text: '问题反馈', link: 'https://github.com/weq-devs/WeQ/issues' },
+      { text: '贡献指南', link: 'https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md' },
+      { text: '更新记录', link: 'https://github.com/DevvveQ/WeQ/blob/dev/CHANGELOG.md' },
+      { text: '问题反馈', link: 'https://github.com/DevvveQ/WeQ/issues' },
     ],
   },
 ];
@@ -259,11 +259,11 @@ export const developSidebar = [
     items: [
       {
         text: '贡献指南',
-        link: 'https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md',
+        link: 'https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md',
       },
       {
         text: '更新记录',
-        link: 'https://github.com/weq-devs/WeQ/blob/dev/CHANGELOG.md',
+        link: 'https://github.com/DevvveQ/WeQ/blob/dev/CHANGELOG.md',
       },
     ],
   },

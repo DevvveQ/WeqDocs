@@ -8,7 +8,7 @@
 pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 ```
 
-仅使用根 `package.json` 的 `packageManager` 所锁定的 pnpm；环境与门禁按[贡献指南](https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md)。发布版模式不预下载大装扮索引，应用按需获取；本地源码模式准备自己的配套资源。配置见[一行命令开发启动](dev-startup.md)。以下按主题查阅，不必先读全部专题。
+仅使用根 `package.json` 的 `packageManager` 所锁定的 pnpm；环境与门禁按[贡献指南](https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md)。发布版模式不预下载大装扮索引，应用按需获取；本地源码模式准备自己的配套资源。配置见[一行命令开发启动](dev-startup.md)。以下按主题查阅，不必先读全部专题。
 
 本文按当前分支提供导航，不将待办或历史测试回执当成当前发布状态。用户操作路径以
 [使用手册](../guide/index.md)和[设置总览](../guide/settings.md)为准。
@@ -46,7 +46,7 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 - [原生二进制与装扮资源的分发](native-artifacts.md) — `pnpm native:fetch`、发布链路
 - [一行命令开发启动](dev-startup.md) — 自动补依赖、构建与启动，发布版／本地 native 来源配置
 - [测试约定](testing.md) — `@weq/testkit`
-- [发布说明与更新日志](https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md#更新日志) — 测试版累计正文、正式版归档与比较基线。
+- [发布说明与更新日志](https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md#更新日志) — 测试版累计正文、正式版归档与比较基线。
 - [WeQ 存储管理](storage-management.md)：统计范围、嵌套目录去重、只读数据与缓存清理白名单。
 - [图文 Ark 卡片发送](ark-send.md) — OIDB 0xdc2_34 的下发结果解析，以及 PC/Linux 端的已知实现缺口
 - [推荐联系人 / 推荐群卡片](contact-ark.md) — 0x12b6_0 / 0x8b7_5 取卡 + PbSendMsg 直接发送（两步合一）
@@ -55,7 +55,7 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 - [发消息](send-message.md) — `MessageSvc.PbSendMsg` + 富媒体上传（NTV2/highway）+ 文件（群/私聊，老 OIDB + highway）、元素类型表、MCP 工具与已知缺口
 - [本地文字识别模型](ocr-models.md)：模型选型背景；当前识别与筛图配置见[设置](../guide/settings.md#ai-功能)。
 - [群扩展资料读取](group-profile-extensions.md) — 服务端 grade、活跃成员数、冻结状态及头像元数据，按账号缓存与按需读取。
-- [贡献指南](https://github.com/weq-devs/WeQ/blob/dev/CONTRIBUTING.md)
+- [贡献指南](https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md)
 
 ---
 

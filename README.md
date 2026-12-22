@@ -1,6 +1,6 @@
 # WeQ 文档站
 
-[WeQ](https://github.com/weq-devs/WeQ) 的文档源文件，用 [VitePress](https://vitepress.dev/) 构建。
+[WeQ](https://github.com/DevvveQ/WeQ) 的文档源文件，用 [VitePress](https://vitepress.dev/) 构建。
 
 ## 内容
 

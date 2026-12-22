@@ -47,7 +47,7 @@ WeQ Release 按平台发布 `enhancement-packs-平台-架构.json`，描述文�
 
 引擎仍由现有脚本收集目标平台依赖、裁剪、签名、生成哈希及探针验证；上传器只向草稿 Release 上传并发布统一描述，不改写正式版本。可用 `node scripts/verify-enhancement-engines.mjs --models-root 模型目录` 复用本机模型验证真实 OCR、筛图、Laya 与 SenseVoice，测试不会复制模型原件或访问聊天数据库。
 
-相关实现：[更新控制器](https://github.com/weq-devs/WeQ/blob/dev/apps/desktop/src/main/enhancements/updates.ts)、[统一发布描述](https://github.com/weq-devs/WeQ/blob/dev/apps/desktop/src/shared/enhancement_release.ts)。
+相关实现：[更新控制器](https://github.com/DevvveQ/WeQ/blob/dev/apps/desktop/src/main/enhancements/updates.ts)、[统一发布描述](https://github.com/DevvveQ/WeQ/blob/dev/apps/desktop/src/shared/enhancement_release.ts)。
 
 ## 网络与签名索引
 

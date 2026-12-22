@@ -4,7 +4,7 @@
 **小型原生权限助手**注册成系统服务，按系统用户登记一次授权，之后由它代做这两类操作。
 
 这个助手不是第二个 Electron、也不是新的仓库：产物和 `.node` 一起发在
-`weq-devs/nt_helper_release`，源码在私有 `nt_helper` 仓的 `authorization-helper/`。
+`DevvveQ/nt_helper_release`，源码在私有 `nt_helper` 仓的 `authorization-helper/`。
 
 ## 一、它负责什么
 

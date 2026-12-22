@@ -85,7 +85,7 @@ curl -H 'Authorization: Bearer <令牌>' \
 
 ## 支持的 action
 
-完整列表见 [WeqBot 动作参考](https://weq-devs.github.io/WeqBotDocs/onebot/actions.html)。常用的：
+完整列表见 [WeqBot 动作参考](https://devvveq.github.io/WeqBotDocs/onebot/actions.html)。常用的：
 
 - **消息**：`send_msg` / `send_private_msg` / `send_group_msg`、撤回、已读上报、
   `get_msg`、历史消息、合并转发（发与收）、自定义表情。

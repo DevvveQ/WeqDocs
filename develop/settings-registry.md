@@ -1,6 +1,6 @@
 # 设置注册表
 
-设置前端、全局搜索、恢复默认、MCP 和[设置项参考](../guide/settings-reference.md)共用主仓的 [settings_catalog](https://github.com/weq-devs/WeQ/tree/dev/packages/service/src/common/settings_catalog)。它只保存公开定义，不读取账号、当前配置或宿主文件，浏览器可以直接导入。
+设置前端、全局搜索、恢复默认、MCP 和[设置项参考](../guide/settings-reference.md)共用主仓的 [settings_catalog](https://github.com/DevvveQ/WeQ/tree/dev/packages/service/src/common/settings_catalog)。它只保存公开定义，不读取账号、当前配置或宿主文件，浏览器可以直接导入。
 
 ## 定义与适配
 
@@ -34,7 +34,7 @@
 
 ## 功能目录与工具
 
-[功能参考和工具索引](../guide/features.md)由 [feature_catalog](https://github.com/weq-devs/WeQ/tree/dev/packages/service/src/common/feature_catalog)、搜索和导航绑定、助手工具及 MCP 注册规则生成。设置定义继续由设置注册表提供。
+[功能参考和工具索引](../guide/features.md)由 [feature_catalog](https://github.com/DevvveQ/WeQ/tree/dev/packages/service/src/common/feature_catalog)、搜索和导航绑定、助手工具及 MCP 注册规则生成。设置定义继续由设置注册表提供。
 标注已有教程时，在相应操作之前放置 `<a id="feature-稳定ID"></a>`，
 然后在功能定义中引用此锚点。既有教程标题可以独立调整。
 

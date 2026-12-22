@@ -2,8 +2,8 @@ name: Docs
 
 # 文档站构建与部署。
 #
-# 这个仓库（`weq-devs/WeqDocs`）只装文档内容；内容根就是仓库根。
-# 上游是 `weq-devs/WeQ` 的 `docs/` 目录 —— 本仓库以 submodule 形式挂在那边，
+# 这个仓库（`DevvveQ/WeqDocs`）只装文档内容；内容根就是仓库根。
+# 上游是 `DevvveQ/WeQ` 的 `docs/` 目录 —— 本仓库以 submodule 形式挂在那边，
 # 主仓里改文档会更新这里的提交指针。
 #
 # 为什么不把构建放主仓：文档站与产品代码的发布节奏无关，混在发版门禁里会让
@@ -56,7 +56,7 @@ jobs:
           mkdir -p versions
           for f in supported.json latest.json; do
             curl -fsSL \
-              "https://raw.githubusercontent.com/weq-devs/WeQ/main/versions/$f" \
+              "https://raw.githubusercontent.com/DevvveQ/WeQ/main/versions/$f" \
               -o "versions/$f"
           done
 
@@ -65,7 +65,7 @@ jobs:
       - name: Resolve site version
         id: version
         run: |
-          v=$(curl -fsSL https://raw.githubusercontent.com/weq-devs/WeQ/main/package.json \
+          v=$(curl -fsSL https://raw.githubusercontent.com/DevvveQ/WeQ/main/package.json \
               | node -e 'let s="";process.stdin.on("data",(c)=>s+=c).on("end",()=>console.log(JSON.parse(s).version))')
           echo "version=$v" >> "$GITHUB_OUTPUT"
 

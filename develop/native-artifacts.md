@@ -1,8 +1,8 @@
 # 原生二进制与装扮资源的分发
 
 `nt_helper.node`（5 个平台）和装扮离线索引分别分发，二进制与大索引不进入 WeQ 的 Git 历史。
-native 从 [`weq-devs/nt_helper_release`](https://github.com/weq-devs/nt_helper_release) 获取；
-装扮索引从 [`weq-devs/dress-resources`](https://github.com/weq-devs/dress-resources) 的明确版本 Release 获取。
+native 从 [`DevvveQ/nt_helper_release`](https://github.com/DevvveQ/nt_helper_release) 获取；
+装扮索引从 [`DevvveQ/dress-resources`](https://github.com/DevvveQ/dress-resources) 的明确版本 Release 获取。
 桌面与 Web 安装包只保留索引清单、排名及界面素材，不携带三份 `.dat`。
 
 ## 为什么要拆出去
@@ -16,10 +16,10 @@ native 从 [`weq-devs/nt_helper_release`](https://github.com/weq-devs/nt_helper_
 
 | 路径 | 是否入库 | 来源 | 更新方式 |
 | --- | --- | --- | --- |
-| `native/<platform>/<arch>/nt_helper.node` | 否 | `weq-devs/nt_helper` 的 Rust 构建 | `pnpm native:fetch` |
+| `native/<platform>/<arch>/nt_helper.node` | 否 | `DevvveQ/nt_helper` 的 Rust 构建 | `pnpm native:fetch` |
 | `native/<platform>/<arch>/weq-authorization-helper[.exe]` | 否 | 同一私有仓的独立 Rust target | 清单包含助手时由 `pnpm native:fetch` 获取 |
 | `resources/dress/index-manifest.json` | 是 | 已验证的独立资源 Release | 同步更新资源版本、native commit、体积及哈希 |
-| `cache/dress_shared/index/<资源 tag>/{bubble,widget,font}.dat` | 否 | `weq-devs/dress-resources` Release | 通过增强包显式准备，普通浏览不触发下载 |
+| `cache/dress_shared/index/<资源 tag>/{bubble,widget,font}.dat` | 否 | `DevvveQ/dress-resources` Release | 通过增强包显式准备，普通浏览不触发下载 |
 | `resources/dress/screen/**`、`ranking-*.json` | 是 | 手工整理的静态素材 | 正常提交 |
 | `resources/dress/*_resources` | 否 | `scripts/fetch_dress_resources.ts` 抓取 | 本地生成，喂给 native 构建 |
 
@@ -97,7 +97,7 @@ pnpm native:fetch --from-dir ./dist   # 从本地目录装（离线 / 镜像；�
 
 | 环境变量 | 作用 |
 | --- | --- |
-| `NT_HELPER_RELEASE_REPO` | 覆盖发布仓，默认 `weq-devs/nt_helper_release` |
+| `NT_HELPER_RELEASE_REPO` | 覆盖发布仓，默认 `DevvveQ/nt_helper_release` |
 | `NT_HELPER_RELEASE_BASE_URL` | 覆盖下载前缀（镜像 / 代理），默认 GitHub Releases |
 | `NT_HELPER_VERSION` | 钉死 tag，等价于 `--version`（CI 里临时试构建用） |
 | `NT_HELPER_RETRIES` | 单次请求最多尝试几次，默认 8（含第一次） |
@@ -131,14 +131,14 @@ QQ 在线协议与后台索引下载互不阻塞；QQ 不在线时，可通过�
 NTDR v2 的加密打包在 `dress-resources` 的 **Release resource enhancements** 中进行。维护者提供已提交三份采集产物的私有 `nt_helper` 完整 SHA，工作流按资源仓的活跃密钥加密，并发布到统一签名索引。应用按 `keyId` 选择已内置的密钥，数据更新可以独立发布。加密密钥须先随正式 native 提供给目标客户端。下方链路继续提供 2.7.x 的 NTDR v1 资产与初始兼容清单。
 
 ```
-weq-devs/nt_helper (私有源码)
+DevvveQ/nt_helper (私有源码)
   Release：将指定 ref 转发到公开构建仓
-    -> weq-devs/nt_helper_release / Release
+    -> DevvveQ/nt_helper_release / Release
        固定源码 commit，单次加工加密索引，五平台构建和配套读取验证
        -> nt_helper-<日期>-<短 SHA> Release
           .node × 5、权限助手 × 5、装扮 .dat × 3、manifest.json、SHA256SUMS
 
-weq-devs/dress-resources / Release dress indexes
+DevvveQ/dress-resources / Release dress indexes
   读取明确 native tag 的公开清单和三份 .dat，验证后原样分发
     -> dress-<短 SHA> Release
        .dat × 3、index-manifest.json、SHA256SUMS
@@ -157,9 +157,9 @@ native 发布工作流先由独立任务加工一套三类索引，保持 NTDR v
 明确版本的下载入口（不需要 API 或 token）：
 
 ```
-https://github.com/weq-devs/nt_helper_release/releases/download/<tag>/<asset>
-https://github.com/weq-devs/dress-resources/releases/download/<资源 tag>/index-manifest.json
-https://github.com/weq-devs/dress-resources/releases/download/<资源 tag>/dress-<类别>.dat
+https://github.com/DevvveQ/nt_helper_release/releases/download/<tag>/<asset>
+https://github.com/DevvveQ/dress-resources/releases/download/<资源 tag>/index-manifest.json
+https://github.com/DevvveQ/dress-resources/releases/download/<资源 tag>/dress-<类别>.dat
 ```
 
 native 仓的 `latest/download/manifest.json` 可用于发现新构建，不是 WeQ 默认获取来源。
@@ -171,7 +171,7 @@ native `manifest.json` 结构：
   "commit": "<nt_helper commit sha>",
   "builtAt": "2026-09-16T05:12:33Z",
   "runId": "1234567890",
-  "source": "weq-devs/nt_helper@<sha>",
+  "source": "DevvveQ/nt_helper@<sha>",
   "dressKeySeed": "<sha>",
   "platforms": {
     "linux-x64": { "asset": "nt_helper-linux-x64.node", "sha256": "…", "size": 13924216 }

@@ -115,7 +115,7 @@ QQ 空间的另一种入口和 QQ 邮箱。
 
 当前分支的导航与容器说明集中在[主界面](homepage.md)，不在各目录重复维护。
 文档描述源码能力，不表示已发布或安装；已发布变更查看
-[更新记录](https://github.com/weq-devs/WeQ/blob/dev/CHANGELOG.md)。
+[更新记录](https://github.com/DevvveQ/WeQ/blob/dev/CHANGELOG.md)。
 
 ::: info 同一账号的两条配置
 
@@ -130,4 +130,4 @@ QQ 空间的另一种入口和 QQ 邮箱。
 - [原理总览](/develop/principles/) —— 加密与派生公式的结论
 - [工具箱](/tools/) —— 头像路径、数据库密钥、表情解密等在线计算
 - [开发者入口](/develop/) —— 想改代码时的入口
-- [常见问题](https://github.com/weq-devs/WeQ/blob/dev/resources/help/faq.md)
+- [常见问题](https://github.com/DevvveQ/WeQ/blob/dev/resources/help/faq.md)

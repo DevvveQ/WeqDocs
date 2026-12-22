@@ -2,7 +2,7 @@
 
 桌面端的「设置 → 服务」下有「浏览器访问」和「手机连接」两个页面。两项服务默认关闭，可以各自开启。
 
-从 [WeQ Remote 最新正式版](https://github.com/weq-devs/WeQ-Remote/releases/latest)下载 Android arm64 APK 或 iOS arm64 未签名 IPA。iOS 安装前需正确签名 App 与内嵌 Framework。Web 页面、业务功能和电脑授权仍由桌面端 WeQ 提供；源码与版本说明见 [WeQ Remote 仓库](https://github.com/weq-devs/WeQ-Remote)。
+从 [WeQ Remote 最新正式版](https://github.com/DevvveQ/WeQ-Remote/releases/latest)下载 Android arm64 APK 或 iOS arm64 未签名 IPA。iOS 安装前需正确签名 App 与内嵌 Framework。Web 页面、业务功能和电脑授权仍由桌面端 WeQ 提供；源码与版本说明见 [WeQ Remote 仓库](https://github.com/DevvveQ/WeQ-Remote)。
 
 ## 本机浏览器访问
 

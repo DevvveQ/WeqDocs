@@ -13,7 +13,7 @@
  *
  * ## 为什么脚本住在文档目录里
  *
- * 文档站是独立仓库（`weq-devs/WeQDocs`），仓库根就是内容根；在主仓里它挂在 `docs/`。
+ * 文档站是独立仓库（`DevvveQ/WeQDocs`），仓库根就是内容根；在主仓里它挂在 `docs/`。
  * 脚本跟着内容走，两种 checkout 下都不需要知道「仓库根在哪」—— 以前它写死了
  * `../scripts/check-docs.mjs` + `join(ROOT, 'docs')`，拆仓后第一条路径就不存在了。
  */
@@ -78,7 +78,7 @@ if (escaped.length) {
   failed = true;
   console.error(`\n✖ ${escaped.length} 处相对链接逃出了内容根（VitePress 会当站内路由解析）：`);
   for (const x of escaped) console.error(`  ${x.file}\n    → ${x.link}   (${x.target})`);
-  console.error('  改用 GitHub 绝对 URL，例如 https://github.com/weq-devs/WeQ/blob/dev/<path>');
+  console.error('  改用 GitHub 绝对 URL，例如 https://github.com/DevvveQ/WeQ/blob/dev/<path>');
 }
 
 if (failed) process.exit(1);

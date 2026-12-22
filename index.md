@@ -20,7 +20,7 @@ hero:
       link: /tools/
     - theme: alt
       text: GitHub
-      link: https://github.com/weq-devs/WeQ
+      link: https://github.com/DevvveQ/WeQ
 
 features:
   - title: 自主取密钥
@@ -41,7 +41,7 @@ features:
     details: 头像路径、数据库密钥、商城表情解密、设备 guid 预测都能在文档站里直接算，纯前端、不上传。
 ---
 
-欢迎在 [Issue](https://github.com/weq-devs/WeQ/issues) 或
+欢迎在 [Issue](https://github.com/DevvveQ/WeQ/issues) 或
 [交流群](https://qm.qq.com/q/ysMZoAcC1a) 反馈。
 
 先从[快速上手](/guide/getting-started)进入，或者直接翻[功能总览](/guide/)。

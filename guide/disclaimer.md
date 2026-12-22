@@ -24,6 +24,6 @@ WeQ 不只是只读查看器。[消息编辑与删除](message-edit.md)、数据
 
 ## 功能与兼容性
 
-软件按现状提供。功能可用性会受操作系统、QQ 版本、凭据、网络及在线接口变化影响，不保证所有环境和版本均可使用。可先查看[支持的 QQ 版本](supported-versions.md)；源码与文档中的开发能力不代表已发布安装包已经包含，对应版本以 [Releases](https://github.com/weq-devs/WeQ/releases) 为准。
+软件按现状提供。功能可用性会受操作系统、QQ 版本、凭据、网络及在线接口变化影响，不保证所有环境和版本均可使用。可先查看[支持的 QQ 版本](supported-versions.md)；源码与文档中的开发能力不代表已发布安装包已经包含，对应版本以 [Releases](https://github.com/DevvveQ/WeQ/releases) 为准。
 
-遇到问题时，可在 [Issues](https://github.com/weq-devs/WeQ/issues) 提供版本、现象与必要的脱敏信息，不要公开数据库、密钥、Cookie、令牌或完整私人聊天记录。
+遇到问题时，可在 [Issues](https://github.com/DevvveQ/WeQ/issues) 提供版本、现象与必要的脱敏信息，不要公开数据库、密钥、Cookie、令牌或完整私人聊天记录。

@@ -5,7 +5,7 @@
 
 ## 1. 下载与安装
 
-前往 [Releases](https://github.com/weq-devs/WeQ/releases) 下载与系统匹配的安装包。
+前往 [Releases](https://github.com/DevvveQ/WeQ/releases) 下载与系统匹配的安装包。
 
 | 系统 | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ WSL），或想从别的设备访问。
 
 已有桌面版时，可从「设置 → 服务 → 浏览器访问」开启内置 Web，无需再启动另一份
 后端。手机配对与文件发送的边界见[Web 服务与手机连接](remote-web.md)；独立部署详见
-[apps/web/README.md](https://github.com/weq-devs/WeQ/blob/dev/apps/web/README.md)。
+[apps/web/README.md](https://github.com/DevvveQ/WeQ/blob/dev/apps/web/README.md)。
 
 Web／Remote 单次请求支持现有图片和附件分段上传，超出 16 MiB 的正文会拒绝接收。请求超过两分钟仍未完成时退出等待；写入操作显示结果暂未确认，先刷新核对结果再重试，不自动重复提交。
 

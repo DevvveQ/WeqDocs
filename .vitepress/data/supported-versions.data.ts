@@ -6,7 +6,7 @@
  *
  * ## 为什么不是写死的相对路径
  *
- * 文档站是独立仓库（`weq-devs/WeQDocs`），在主仓里则挂在 `docs/`。两种 checkout 下
+ * 文档站是独立仓库（`DevvveQ/WeQDocs`），在主仓里则挂在 `docs/`。两种 checkout 下
  * 「往上几级到版本文件」的答案不同：主仓里是 `docs/.vitepress/data` → 上三级 = 仓库根，
  * 而独立 checkout 时同样三级会**越过仓库根**，于是同一份代码在本地正常、在 CI 直接报
  * ENOENT。所以按下面的顺序探测，和 `actions.data.ts` 用同一套约定：

@@ -23,7 +23,7 @@ const nt = requireFn('native/linux/x64/nt_helper.node');
 ```
 
 > 仓库里**不带** `native/**/nt_helper.node`（历史太大，已拆到
-> [nt_helper_release](https://github.com/weq-devs/nt_helper_release) 分发）。
+> [nt_helper_release](https://github.com/DevvveQ/nt_helper_release) 分发）。
 > 新克隆运行 `pnpm dev` 自动准备锚定的发布版；独立维护时用 `pnpm native:fetch`，默认也取固定 tag，不是 latest。
 > 装扮索引另由应用按需获取，本地 native 源码模式仍使用自己的配套资源。细节见
 > [原生二进制与装扮资源的分发](native-artifacts.md)。
