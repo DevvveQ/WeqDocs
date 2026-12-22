@@ -151,7 +151,7 @@ OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 d
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `ptFetchOidbPskey(pid, domain)` | `pid` / 域 | `Promise<PtFetchPskeyResult>` | 只发 OIDB `0x102a_0`，不做 pt_login 回退。 |
-| `ptFetchWebSkey(uin, clientKey, keyIndex)` | 账号与 OIDB ClientKey | `Promise<PtFetchWebSkeyResult>` | 执行一次 QZone Web 跳转，返回全局 skey 与 QZone CookieJar，不返回跳转中的 p_skey。 |
+| `ptFetchWebSkey(uin, clientKey, keyIndex)` | 账号与 OIDB ClientKey | `Promise<PtFetchWebSkeyResult>` | 执行一次 QZone Web 跳转，返回全局 skey 与 QZone CookieJar，不返回跳转中的 p_skey。票据在 `/jump` 与 `check_sig` 下发后即生效，落地页 503 或网络失败不影响结果；跳转未下发完整票据时报 clientKey 失效或被拒。 |
 | `ptFetchClientKey(pid, uin)` | `pid` / `uin` | `Promise<PtClientKeyResult>` | 只发 OIDB `0x102a_1`。 |
 | `ptFetchJumpUrl(pid, uin, landingUrl)` | `pid` / `uin` / https 落地页 | `Promise<PtJumpUrlResult>` | 生成一次性免登录跳转地址；`clientKey` 只应在本次点击使用。 |
 | `ptFetchMailSession(pid, uin)` | `pid` / `uin` | `Promise<PtMailSessionResult>` | 邮箱登录仅使用客户端 delegateCode → `auth_type=7` → `sid`，并通过 OIDB 获取独立提醒票据 `panelPskey`。 |
