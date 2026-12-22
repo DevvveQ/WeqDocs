@@ -8,26 +8,28 @@
 
 ## 一、字段
 
-下列字段在 EMOJI_BOUNCE element 上都是必有的。
+下列字段常见于 EMOJI_BOUNCE element；其中 52138 / 52139 在新版样本中可能缺席，
+由解码层按 `emojiBounceCount` 与 `emojiBounceName` 合成摘要兜底。
 
 | tag | 字段名 | 类型 | 含义 |
 | --- | ------ | ---- | ---- |
-| 52132 | `emojiBounceId` | uint32 | 弹射表情 id |
-| 52133 | `emojiBounceFlag52133` | bool | 未知布尔标志 |
+| 52132 | `emojiBounceId` | uint32 | 外层 id / 类型标记；旧版曾直接写 faceId，新版样本恒为 13，仅作兼容回退 |
+| 52133 | `emojiBounceCount` | uint32 | 弹射个数（旧注释误作未知 bool 标志） |
 | 52134 | `emojiBounceName` | string | 弹射表情名称 |
 | 52137 | `emojiBounceDetail` | message | 嵌套详情，见下 |
-| 52138 | `emojiBounceTextSummary` | string | **文本总结（含弹射个数）** |
-| 52139 | `emojiBouncePcText` | string | 电脑端显示文本 |
+| 52138 | `emojiBounceTextSummary` | string | 文本总结（含弹射个数），新版样本可能缺席 |
+| 52139 | `emojiBouncePcText` | string | 电脑端显示文本，新版样本可能缺席 |
 
 ## 二、`emojiBounceDetail`（52137）
 
-冗余地重复了一份表情名称与文本摘要：
+新版 QQ 把真实表情 id 放在 52142，`name` 与 52143/52144 是名字冗余；
+52142 非零时优先于外层 52132 作为表情 id。
 
 | tag | 字段名 | 类型 | 含义 |
 | --- | ------ | ---- | ---- |
-| 52142 | `flag52142` | uint32 | 未知 |
+| 52142 | `flag52142` | uint32 | 真实表情 id（非零时覆盖外层 52132） |
 | 52143 | `name` | string | 名称（同 52134） |
-| 52144 | `textSummary` | string | 文本摘要（同 52138） |
+| 52144 | `textSummary` | string | 名字冗余副本（WeqBot `EMOJI_BOUNCE_DETAIL.name2`） |
 
 ---
 
