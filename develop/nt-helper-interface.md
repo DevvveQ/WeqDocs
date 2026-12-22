@@ -206,7 +206,7 @@ OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 d
 
 SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`，标准 SQLite 保留 `262145`。nt_helper 从文件头自动识别布局，同一进程可以同时打开两类库与解密产物，不再需要子进程。详见 QQ 数据库布局：按文件设置保留页。
 
-多连接入口的 `timing` 分别返回 `nativeQueueMs`（阻塞线程池等待）、`connectionWaitMs`（读取池等待）、`connectionOpenMs`（开库与解密初始化）和 `executionMs`（准备语句及读取行）。不能把 native Promise 总等待冒称 SQL 执行。`budgetMs` 为 1–50 毫秒，仅在 SQL 开始后计时；请求另有 120 秒期限。严格与宽容连接不混用，但共同计入同库上限；进程只读连接最多 32 条，空闲一分钟后由周期回收器释放。每次原生调用持有一个独占借用，分块扫描内的多步读取保持在该连接内，返回后清理查询钩子和遗留事务。JS 对旧 native 保持单路调度，写入与建索引继续独占协调。
+多连接入口的 `timing` 分别返回 `nativeQueueMs`（阻塞线程池等待）、`connectionWaitMs`（读取池等待）、`connectionOpenMs`（开库与解密初始化）和 `executionMs`（准备语句及读取行）。不能把 native Promise 总等待冒称 SQL 执行。`budgetMs` 为 1–50 毫秒，仅在 SQL 开始后计时；请求另有 120 秒期限。严格与宽容连接不混用，但共同计入同库上限；进程只读连接最多 32 条，空闲一分钟后由周期回收器释放。每次原生调用持有一个独占借用，分块扫描内的多步读取保持在该连接内，返回后清理查询钩子和遗留事务。JS 对旧 native 保持单路调度。普通写入独占同库队列。独立连接建索引时可并行处理新到的短读取，其他写入仍需等待。
 
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
@@ -216,7 +216,8 @@ SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`
 | `executeSql(dbPath, sql, params?, layout?)` | 路径 + SQL + 可选参数 + 可选布局 | `Promise<SqlValue[][]>` | 只读查询（offset VFS，无密钥）。注意：这只适用于无需 SQLCipher 密钥的库；带密钥的库首次需要用 `executeSqlWithKey` 领证，之后才能用 `executeSql` 复用。`layout`（`'qq'` / `'standard'`）缺省时按文件头自动识别。 |
 | `executeSqlBudgeted(dbPath, sql, params, budgetMs, key?, algo?)` | 路径 + SQL + 参数 + 毫秒预算 + 可选密钥 / 算法 | `Promise<SqlValue[][]>` | 带**时间预算**的查询：长查询到点就中止并报错，用来保护启动期 / UI 线程不被慢查询拖死。 |
 | `executeSqlWithKey(dbPath, sql, key, algo, params?, layout?)` | + `key` + `CipherAlgo` + 可选布局 | `Promise<SqlValue[][]>` | 带密钥查询。**密钥只消费一次**：首个调用驱动 PRAGMA cipher 舞步并缓存连接，之后可省略密钥用 `executeSql`。 |
-| `executeSqlWrite(dbPath, sql, params?)` | 同上（写） | `Promise<number>` | 写操作，返回受影响行数。带空闲检测 + BEGIN IMMEDIATE 重试。**谨慎使用**：写前注意备份。 |
+| `tryCreateIndex(dbPath, index, table, column, key?, algo?)`（可选） | 路径、索引名、表名、列名，可传密钥和算法 | `Promise<boolean>` | 宿主先等数据库空闲。独立短连接执行 `CREATE INDEX IF NOT EXISTS`，成功返回 `true`，遇锁直接返回 `false`，其他错误抛出。旧组件缺少此入口时跳过自动补建。 |
+| `executeSqlWrite(dbPath, sql, params?)` | 同上（写） | `Promise<number>` | 用 `BEGIN IMMEDIATE` 开启写事务，返回受影响行数。调用方负责选择时机并备份。 |
 | `executeSqlWriteWithKey(...)` | + `key` + `algo` | `Promise<number>` | 带密钥的写操作。 |
 | `closeDb(dbPath)` | 路径 | `number` | 关闭该路径所有缓存连接，返回关闭数。登出 / 释放文件句柄时调用。 |
 | `closeAllDb()` | — | `number` | 关闭全部缓存连接。 |
