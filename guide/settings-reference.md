@@ -73,7 +73,7 @@
 | 完整消息预热内存预算 | `chat-message-prewarm` | 聊天快滚、消息预热 | 完整消息预热内存预算（全局） |
 | QQ 秀缓存有效期 | `chat-qqshow-days` |  | QQ 秀缓存有效期（全局） |
 | 优先直连 QQ 加载图片 | `prefer-cdn` | 优先使用 CDN、下载加速 | 优先 CDN（全局） |
-| Remote 缺少资源时优先直取 | `prefer-remote-cdn` | Remote 缺图时优先直取、手机直接加载图片、手机 CDN | Remote 缺少资源时优先直取（全局） |
+| Remote 直连 QQ 服务器 | `prefer-remote-cdn` | Remote 缺少资源时优先直取、Remote 缺图时优先直取、手机直接加载图片、手机 CDN | Remote 直连 QQ 服务器（全局） |
 | 预览时自动获取原图 | `auto-download-preview-original` | 自动下载原图、聊天图片预览 | 预览时自动获取原图（全局） |
 | 自动获取原图大小上限 | `auto-download-preview-original-max-mib` | 原图大小上限、预览原图大小、自动下载原图阈值 | 自动获取原图大小上限（全局） |
 | 外部安卓图片缓存 | `external-chatpic` | 允许使用外部安卓图片缓存、Android 图片 | 外部安卓图片缓存（全局）；外部安卓图片目录（全局，目录需选择） |
