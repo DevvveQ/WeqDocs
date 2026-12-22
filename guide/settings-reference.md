@@ -152,6 +152,8 @@
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
+| 自动折叠连续灰条 | `collapse-consecutive-gray-tips` | 折叠灰条、合并灰条、折叠系统提示、连续灰条 | 自动折叠连续灰条（全局） |
+| 连续灰条折叠阈值 | `collapse-gray-tips-threshold` | 灰条阈值、折叠条数 | 连续灰条折叠阈值（全局） |
 | 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
 | 显示他人表情回应动态 | `show-reaction-events` | 显示表情回应、贴表情、表情回应灰条、回应动态 | 显示他人表情回应动态（全局） |
 | 显示私聊输入状态动态 | `show-input-status-events` | 输入状态动态、输入状态灰条、输入状态记录、本地记录、对方曾输入 | 显示私聊输入状态动态（全局） |
