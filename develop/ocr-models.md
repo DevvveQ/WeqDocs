@@ -26,7 +26,7 @@ Bot 的图片输入保留 OneBot `image` 消息段的 `file` 和 `url`，先尝�
 
 ## 一、为什么选 PP-OCR
 
-在线那条线（OIDB 0xe07_0，见 [`packages/protocol/src/oidb/misc/ocr-image.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/protocol/src/oidb/misc/ocr-image.ts)）
+在线那条线（OIDB 0xe07_0，见 [`packages/protocol/src/oidb/misc/ocr-image.ts`](https://github.com/DevvveQ/WeqBot/blob/main/packages/protocol/src/oidb/misc/ocr-image.ts)）
 的产物是：**逐行文字 + 4 个角点 + 外接矩形**，坐标就是喂进去那张图的像素坐标，另有一个
 段落标记。
 
