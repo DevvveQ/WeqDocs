@@ -233,6 +233,8 @@
 | 机器人功能 | `contact-card-botFeatures` |  |  |
 | 空间名称 | `contact-card-qzoneName` |  |  |
 | 空间说明 | `contact-card-qzoneDescription` |  |  |
+| 历史称呼 | `contact-card-senderNameHistory` |  |  |
+| 使用过的客户端 | `contact-card-clientHistory` |  |  |
 | 群昵称 | `contact-card-groupNickname` |  |  |
 | 专属头衔 | `contact-card-groupTitle` |  |  |
 | 群角色 | `contact-card-groupRole` |  |  |
@@ -241,7 +243,6 @@
 | 入群时间 | `contact-card-joinedAt` |  |  |
 | 最后群发言时间 | `contact-card-lastSpeakAt` |  |  |
 | 禁言截止 | `contact-card-muteUntil` |  |  |
-| 历史称呼 | `contact-card-senderNameHistory` |  |  |
 
 ## 聊天
 
