@@ -65,6 +65,13 @@
 | 输入状态通知 | `input-status-notifications` | 对方正在输入、私聊输入提醒、notification-inputStatus | 输入状态通知提醒会话（当前账号） |
 | 浏览器通知授权 | `web-notifications` | 网页通知、撤回、群关键词与邮件提醒 | 浏览器通知授权（全局） |
 
+### 文件保存
+
+| 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
+| --- | --- | --- | --- |
+| 默认保存方式 | `default-save-mode` | 导出保存方式、每次询问、自动保存、保存方式、导出方式、每次询问保存位置、自动保存到默认文件夹 | 默认保存方式（全局） |
+| 默认保存目录 | `default-save-dir` | 默认导出目录、保存位置、默认保存文件夹、导出目录、文件保存目录、下载目录 | 默认保存目录（全局，目录需选择） |
+
 ### 资源加载
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
@@ -373,6 +380,7 @@
 | Protobuf / JCE 逆向 | `protocol-reverse` |  |  |
 | 记录 UDP 流量 | `call-udp-trace` | udp 抓包、pcapng、通话抓包 | 记录 UDP 流量（全局） |
 | 导出账号 .env | `account-env-export` | 测试配置、数据库密钥导出 |  |
+| 清除 WeQ 已读记录 | `clear-local-read-records` | WeQ 已读记录、重置已读记录、清除已读标记、未读异常、阅读位置重置 |  |
 | 签名器（wrapper.node） | `signer-status` |  |  |
 | QQNT 抓包 | `qqnt-capture` | ntqq 抓包 |  |
 

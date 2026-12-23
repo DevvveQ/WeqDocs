@@ -228,6 +228,7 @@
 | 联系人名片 | `settings.page.contact-card` | 桌面、Web、Remote | 设置 / 外观 / 联系人名片 | — |
 | 主题与布局 | `settings.page.appearance` | 桌面、Web、Remote | 设置 / 外观 / 主题与布局 | — |
 | 通知与提醒 | `settings.page.global` | 桌面、Web、Remote | 设置 / 通用 / 通知与提醒 | — |
+| 文件保存 · 设置导出和文件另存的默认保存方式与默认保存目录。 · [说明](./settings.md) · [说明 2](./export.md) | `settings.page.saving` | 桌面、Web | 设置 / 通用 / 文件保存 | — |
 | 主导航 | `settings.page.main-navigation` | 桌面、Web、Remote | 设置 / 外观 / 主导航 | — |
 | 联系人页 | `settings.page.contacts` | 桌面、Web、Remote | 设置 / 外观 / 联系人页 | — |
 | 启动与退出 | `settings.page.startup` | 桌面、Web、Remote | 设置 / 通用 / 启动与退出 | — |
