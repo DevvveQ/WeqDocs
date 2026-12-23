@@ -434,7 +434,7 @@
 | 互动 (`interaction`) | 0 | 7 | 0 |
 | 群文件 (`group-file`) | 5 | 10 | 0 |
 | 扩展 (`extended`) | 17 | 13 | 4 |
-| 闪传 (`flash-transfer`) | 6 | 4 | 2 |
+| 闪传 (`flash-transfer`) | 7 | 4 | 2 |
 | 二级扩展 (`l2-extra`) | 6 | 0 | 2 |
 | 账号 (`account`) | 2 | 6 | 2 |
 | 群 Web (`group-web`) | 7 | 6 | 2 |
