@@ -603,13 +603,16 @@ listProcessesWithModule(moduleHint: string): ProcessScanEntry[]
 
 ## 8. 通话与媒体编解码
 
-私聊语音使用 QQ 安装目录的 Opus 实现。私聊和群聊的视频上行通过 WebCodecs 编码 H.264 Annex B，
+私聊语音使用 QQ 安装目录的 Opus 实现。桌面私聊摄像头支持 T265 编码 H.265 和 WebCodecs 编码 H.264。屏幕共享、Web 端和群聊上行使用 H.264。
 私聊接收支持 H.264 和 H.265。群聊音频通过 `silk-wasm` 收发 16 kHz 单声道 SILK 帧。
 
 `modulesDir` 传 QQ 的 `resources/app`（Linux 下的 `avsdk/libAVSDKPlugin.so` 也在这个目录树里）。
 每个编解码器**进程内只打开一次**，重复调用幂等；挂断时对应 `close*`。
 
-私聊的 `CallManager` 维护采集规格，渲染层打开摄像头或共享屏幕后创建 WebCodecs 编码器。
+桌面私聊按 GCS `bt=19` 的 `f2.f1.f1` 选择摄像头编码。值为 6 时，渲染层通过二进制 IPC 发送 I420，主进程调用 T265。值为 5 或 T265 初始化、编码失败时，使用 WebCodecs 发送 H.264。切换时更新采集标识并从关键帧开始发送。
+
+每两秒发送的 `bt=15` 在 `f61` 记录本周期最后发出的编码（5 或 6），`f62` 高 16 位记录高度、低 16 位记录宽度。未发帧时两项均为零。`f6` 和 `f7` 暂按本周期收到的视频分片数填写，两者在丢包时的区别待确认。
+
 编码帧通过二进制通道送往 `CallSession` 封包，Web 端使用 tRPC。采集标识随开关和切换来源更新，
 旧采集帧会被丢弃。摄像头使用 320×240、10 fps、200 kbps 的初始规格。
 
