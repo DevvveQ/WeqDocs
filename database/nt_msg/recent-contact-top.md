@@ -32,7 +32,7 @@ QQ 会话列表顶部那几个「钉在最前面」的会话就来自这里。
 | 列 | 字段名 | 类型 | 含义 | 置信度 |
 | -- | ------ | ---- | ---- | ------ |
 | 41145 | `id` | INTEGER | 行主键，一个 64 位大整数。**不是会话标识**，读取路径不关心 | 观测一致 |
-| 40010 | `chatType` | INTEGER | 会话类型，枚举同 [recent_contact · ChatType](recent-contact.md#四chattype会话类型) | 已验证 |
+| 40010 | `chatType` | INTEGER | 会话类型，枚举同 [recent_contact / ChatType](recent-contact.md#四chattype会话类型) | 已验证 |
 | 41103 | `topTime` | INTEGER | **置顶时间**，unix 秒。记录执行置顶的时刻，不是活动排序键 | 已验证 |
 | 1000 | `peerUid` | TEXT | **私聊**会话的对端 uid。群聊行为 `NULL` | 已验证 |
 | 60001 | `groupCode` | INTEGER | **群聊**会话的群号。私聊行为 `NULL` | 已验证 |

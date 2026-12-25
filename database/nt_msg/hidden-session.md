@@ -52,7 +52,7 @@ QQ 只是额外在这里登记一条记录。会话列表里看不见它，是�
 ```text
 43002 (BLOB)
 └── 43002  HiddenSessionEntry
-    ├── 40010  chatType    ← 会话类型，枚举同 recent_contact · ChatType
+    ├── 40010  chatType    ← 会话类型，枚举同 recent_contact / ChatType
     ├── 40020  targetUin   ← 对端 QQ 号（字符串形式）
     ├── 40021  targetUid   ← 会话标识：c2c 是对端 uid，群是群号
     ├── 49702  flag49702   ← 布尔标记，含义未定
@@ -95,7 +95,7 @@ SELECT "43001","43002" FROM hidden_session_storage_table_v1;
 ```
 
 `43002` 解码同样先过 `sanitizeBytes` 容错（原因见
-[40800 · 容错解码](40800.md#六容错解码sanitizebytes)），一行的 protobuf 烂掉不能拖垮整个面板。
+[40800 / 容错解码](40800.md#六容错解码sanitizebytes)），一行的 protobuf 烂掉不能拖垮整个面板。
 
 ## 五、最后消息时间 / 预览的解析
 

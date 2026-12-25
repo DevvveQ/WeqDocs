@@ -53,7 +53,7 @@ WeQ 实际读取的列（`SELECT` 见 `recent_contact.ts`），按用途分组�
 | -- | ------ | ---- | ---- | ------ |
 | 40001 | — | INTEGER | 最后一条消息的 msgId，指回消息表 | 观测一致 |
 | 40003 | `msgSeq` | INTEGER | 最后一条消息的序列号。**未读数就是拿它减去已读 seq 算的**，见 [msg_unread_info_table](unread-info.md) | 已验证 |
-| 40011 | — | INTEGER | 最后一条消息的 msgType，枚举同 [40900 · MsgType](40900.md#msgtypetag-40011) | 观测一致 |
+| 40011 | — | INTEGER | 最后一条消息的 msgType，枚举同 [40900 / MsgType](40900.md#msgtypetag-40011) | 观测一致 |
 | 40050 | `sendTime` | INTEGER | 最后一条消息的时间，unix 秒。无草稿时它就是排序时间，见 [`41136`](#41136--真正的排序键) | 已验证 |
 | 41136 | — | INTEGER | **排序键**。无草稿时 = `40050`；有草稿时替换成草稿时间；置顶行另置 `2^47` 高位。见 [`41136` — 真正的排序键](#41136--真正的排序键) | 观测一致 |
 | 40051 | `preview` | BLOB | **外显预览**，protobuf，见下方第三节 | 已验证 |
@@ -133,7 +133,7 @@ function mutedFromNotifyLevel(notifyLevel: number | undefined): boolean {
 > （`sqlite_master` 里 `type='trigger'` 零行），这个值是 QQ 进程自己写的。
 > 用 SQL 往草稿表插一行（`40050` 写成未来时间）时 QQ 界面毫无反应，
 > 只有在输入框里真的改动草稿才更新 —— 详细时间线见
-> [draft-storage · 直接写表会被 QQ 认吗](draft-storage.md#直接写表会被-qq-认吗)。
+> [draft-storage / 直接写表会被 QQ 认吗](draft-storage.md#直接写表会被-qq-认吗)。
 
 ### `41136` — 真正的排序键
 
@@ -190,7 +190,7 @@ bit 47（`2^47 = 140737488355328`），排序时一次比较就能把置顶组�
 | --- | ------ | ---- | ---- | ------ |
 | 49093 | `displayText` | string | 会话列表外显的最新消息文本 | 已验证 |
 
-解码同样先过 `sanitizeBytes` 容错（原因见 [40800 · 容错解码](40800.md#六容错解码sanitizebytes)），
+解码同样先过 `sanitizeBytes` 容错（原因见 [40800 / 容错解码](40800.md#六容错解码sanitizebytes)），
 一个猜错类型的 tag 不至于让整个会话列表少一行。
 
 ## 四、ChatType（会话类型）
@@ -288,7 +288,7 @@ LIMIT ? OFFSET ?;
 > 「取较新者」尚未验证（见上文「未验证的两点」），WeQ 选的是后者 —— 两者的差别只会在
 > 「仓库里有旧草稿、之后又来了新消息」时显现。另外 WeQ 排序**只认库里的时间**：输入框里
 > 正在编辑、还没写回库的内容不参与排序（写回时机见
-> [draft-storage · 写入策略](draft-storage.md)）。
+> [draft-storage / 写入策略](draft-storage.md)）。
 
 > 会话的**置顶**状态在
 > [recent_contact_top_table](recent-contact-top.md) 里有完整登记（靠 `40021` / `targetUid` 关联）；

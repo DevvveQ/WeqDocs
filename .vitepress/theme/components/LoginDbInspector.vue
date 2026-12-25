@@ -102,7 +102,7 @@ async function onFile(event) {
     { key: '页起始偏移', value: String(pageOffset) },
     { key: '文件头 16 字节', value: hex(header) },
     { key: '可打印形式', value: ascii(header) },
-    { key: 'salt（前 16 字节）', value: `${hex(salt)}${printable ? ` · "${ascii(salt)}"` : ''}` },
+    { key: 'salt（前 16 字节）', value: `${hex(salt)}${printable ? `（"${ascii(salt)}"）` : ''}` },
     {
       key: '下一步',
       value: qqLayout

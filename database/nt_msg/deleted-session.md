@@ -66,7 +66,7 @@ WeQ 的拆法（`deleted_session.ts`）：按**第一个** `_` 切分，剩余�
 uid 本身可能含下划线，不能无脑 `split('_')`。两侧都非空、chatType 是有限数字才算合格，
 不合格的行打 warn 后丢弃（`listDeletedSessions` 里 `filter` 掉 `null`）。
 
-chatType 数值与 [recent_contact · ChatType](recent-contact.md#四chattype会话类型) 同一枚举。
+chatType 数值与 [recent_contact / ChatType](recent-contact.md#四chattype会话类型) 同一枚举。
 WeQ 的 service 只认三种（`deleted_session.ts`）：
 
 | 值 | 含义 |

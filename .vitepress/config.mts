@@ -105,7 +105,7 @@ export default defineConfig({
     docFooter: { prev: '上一篇', next: '下一篇' },
 
     footer: {
-      message: `当前文档对应 v${version} · 已发布内容以 CHANGELOG 为准`,
+      message: `当前文档对应 v${version}，已发布内容以 CHANGELOG 为准`,
       copyright: 'GPL-3.0-or-later',
     },
 
