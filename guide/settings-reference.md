@@ -470,7 +470,7 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 群聊事件模式 | `group-events-mode` | 群聊事件、自动、手动 | 群聊事件模式（全局） |
+| 群聊事件模式 | `group-events-mode` | 自动、手动 | 群聊事件模式（全局） |
 | 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
 | 群聊事件思考强度 | `group-events-text-effort` | 思考强度、reasoning_effort | 群聊事件思考强度（全局） |
 | 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 | 群聊事件生图模型（全局） |
