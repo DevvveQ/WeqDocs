@@ -470,6 +470,7 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
+| 启用群聊事件 | `group-events-enabled` |  | 启用群聊事件（全局） |
 | 群聊事件模式 | `group-events-mode` | 自动、手动 | 群聊事件模式（全局） |
 | 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
 | 群聊事件思考强度 | `group-events-text-effort` | 思考强度、reasoning_effort | 群聊事件思考强度（全局） |
