@@ -168,7 +168,7 @@
 | --- | --- | --- | --- | --- |
 | 任务 | `export.tasks` | 桌面、Web、Remote | 手机更多；全局搜索；需要账号与数据源 | — |
 | 导出 · [说明](./export.md) | `export.workspace` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
-| 导出查看器 · [说明](./export.md) | `export.viewer` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
+| 导出查看器 · [说明](./export.md) | `export.viewer` | 桌面、Web、Remote | 全局搜索 | — |
 | 聊天消息导出 · 从要导出的会话和范围开始，生成聊天记录文件。 · [说明](./export.md#feature-export.chat-history) | `export.chat-history` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | `export_conversation` |
 | 定时导出 | `export.schedule` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
 | 频道私聊数据 | `export.channel-direct-messages` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
@@ -196,7 +196,7 @@
 | --- | --- | --- | --- | --- |
 | 年度报告 · [说明](./analytics.md) | `analysis.annual-report` | 桌面、Web、Remote | 主导航；手机更多；全局搜索 | — |
 | 分析 · [说明](./analytics.md) | `analysis.workspace` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
-| 分析报告 · [说明](./saved-reports-and-content-export.md#feature-analysis.saved-reports) | `analysis.saved-reports` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
+| 分析报告 · [说明](./saved-reports-and-content-export.md#feature-analysis.saved-reports) | `analysis.saved-reports` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
 | 群聊分析 · 统计选定群的消息活动，沿用当前数据源与范围。 · [说明](./analytics.md#feature-analysis.group) | `analysis.group` | — | 从对应工作区打开；需要账号与数据源、群 | `get_group_activity` |
 | 私聊分析 · 对选定好友会话生成统计与报告。 · [说明](./analytics.md#feature-analysis.buddy) | `analysis.buddy` | — | 从对应工作区打开；需要账号与数据源、联系人 | `get_buddy_analytics` |
 | 群成员分析 · 按当前群、成员及时间范围分析消息。 | `analysis.group-member` | — | 从对应工作区打开；需要账号与数据源、群、联系人 | — |
