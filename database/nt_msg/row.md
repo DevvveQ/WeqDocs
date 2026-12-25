@@ -29,7 +29,7 @@
 | `dataline_msg_table` | `40027` | 数据线对端（我的手机 / 电脑 / 平板），结构同 c2c |
 
 c2c 里 `40021`（对端 uid）虽是应用层的会话键，却**没有索引**——所以快路径必须先
-uid → sortNo 翻译一次，再按 `40027` 查（详见 [index.md · nt_uid_mapping_table](index.md#nt_uid_mapping_table)）。
+uid → sortNo 翻译一次，再按 `40027` 查（详见 [index.md / nt_uid_mapping_table](index.md#nt_uid_mapping_table)）。
 查不到 uid 映射时才退化为按 `40021` 全扫。
 
 群里则相反：`40027` 就是群号本身，应用层和存储层用同一个键。

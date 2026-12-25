@@ -26,7 +26,7 @@ id，`hash` = 表情文件名）。其中**加密 GIF 的混淆规则**非常简
 > 每 50 字节一块，块内**前 20 字节与 `0xFF` 异或**，其余 30 字节原样保留。
 
 ```ts
-// packages/service/src/account/emoji.ts · decrypt()
+// packages/service/src/account/emoji.ts - decrypt()
 for (let i = 0; i < input.length; i += 50) {
   const chunkSize = Math.min(50, input.length - i);
   const head = Math.min(20, chunkSize);

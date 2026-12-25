@@ -103,14 +103,13 @@
 | 主题色 | `theme-accent` | 强调色、主色、颜色 | 主题色（全局） |
 | 界面背景 | `theme-background` | 聊天背景、壁纸 | 界面背景（全局） |
 | 组件风格 | `component-style` | 皮肤、默认风格、经典、简约、立体、复古、QQ NT、QQNT、琉璃、liuli、磨砂玻璃、S4U、暖纸、像素、星穹铁道、星铁、崩坏：星穹铁道、毛玻璃 | 组件风格（全局） |
-| 界面密度 | `interface-density` | 舒适、紧凑 | 界面密度（全局） |
-| 数字字体 | `special-number-font` | 特殊数字字体、跟随界面字体、数字排版 | 数字字体（全局） |
 
 ### 主页
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 主页 | `home-settings` | 主页显示 | 主页显示与屏蔽词（全局） |
+| 显示主页 | `home-show` | 隐藏主页、关闭主页、主页图标、主页入口 |  |
 | 个性标签 | `home-tags` | 主页标签 |  |
 | 优先展示 QQ 秀 | `home-prefer-qqshow` |  |  |
 | 问候语 | `home-greeting` | 主页问候 |  |
@@ -147,10 +146,12 @@
 | 正在输入红点 | `conversation-typing-badge` | 输入提醒、对方正在输入、输入状态红点 | 正在输入红点（全局） |
 | 显示会话预览 | `show-conversation-preview` | 消息摘要、草稿预览 | 显示会话预览（全局） |
 | 重要消息标记 | `important-message-markers` | @我、@全体成员、回复我、特别关心、群提醒词、新文件、红包、群公告 | 重要消息标记（全局） |
-| 包含已隐藏会话 | `all-conversations-include-hidden` | 全部会话隐藏范围 | 包含已隐藏会话（全局） |
-| 包含已删除会话 | `all-conversations-include-deleted` | 全部会话删除范围 | 包含已删除会话（全局） |
+| 紧凑列表 | `interface-density` | 界面密度、舒适、紧凑、列表密度、会话行高 | 紧凑列表（全局） |
+| 在全部会话视图包含已隐藏会话 | `all-conversations-include-hidden` | 包含已隐藏会话、全部会话隐藏范围 | 在全部会话视图包含已隐藏会话（全局） |
+| 在全部会话视图包含已删除会话 | `all-conversations-include-deleted` | 包含已删除会话、全部会话删除范围 | 在全部会话视图包含已删除会话（全局） |
 | 鼠标停留时保持会话位置 | `keep-conversation-position-on-hover` | 会话排序、悬停排序 | 鼠标停留时保持会话位置（全局） |
 | 切换视图时关闭不在新视图中的会话 | `close-conversation-outside-view` | 切换会话视图、保留当前会话 | 切换视图时关闭不在新视图中的会话（全局） |
+| 在常规视图显示已删除会话入口 | `show-deleted-in-regular-view` | 在常规视图显示已删除会话、常规视图显示最近删除、常规会话列表显示最近删除、最近删除 | 在常规视图显示已删除会话入口（全局） |
 
 ### 消息显示
 
@@ -159,12 +160,15 @@
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
+| 头像随滚动贴边跟随 | `sticky-message-avatar` | 仿 TG 头像、TG 头像、吸顶头像、头像恒显示、头像跟随、固定头像 | 头像随滚动贴边跟随（全局） |
 | 自动折叠连续灰条 | `collapse-consecutive-gray-tips` | 折叠灰条、合并灰条、折叠系统提示、连续灰条 | 自动折叠连续灰条（全局） |
 | 连续灰条折叠阈值 | `collapse-gray-tips-threshold` | 灰条阈值、折叠条数 | 连续灰条折叠阈值（全局） |
 | 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
 | 显示他人表情回应动态 | `show-reaction-events` | 显示表情回应、贴表情、表情回应灰条、回应动态 | 显示他人表情回应动态（全局） |
 | 显示私聊输入状态动态 | `show-input-status-events` | 输入状态动态、输入状态灰条、输入状态记录、本地记录、对方曾输入 | 显示私聊输入状态动态（全局） |
 | 播放小表情动画 | `animate-inline-faces` | 系统表情、动图、静态图、APNG | 播放小表情动画（全局） |
+| 多图排版 | `multi-image-layout` | 九宫格、逐张顺序、多图合并、图文顺序 | 多图排版（全局） |
+| 自动折叠超长消息 | `collapse-long-messages` | 长消息折叠、展开全文、长文本收起 | 自动折叠超长消息（全局） |
 | 显示消息序号（seq） | `message-seq` | 消息序号（seq）、消息序号 | 消息序号（全局） |
 | 显示发送日期 | `message-date` | 日期、消息日期 yyyy-mm-dd | 消息日期（全局） |
 | 显示发送时间 | `message-time` | 显示发送时间（精确到秒）、时间、消息时间 精确到秒 | 消息时间（全局） |
@@ -286,6 +290,7 @@
 | 宽屏点击收藏与商城表情 | `sticker-click-wide` | 电脑端点击收藏表情、收藏表情插入输入框、商城表情点击行为 | 宽屏点击收藏与商城表情（全局） |
 | 窄屏点击收藏与商城表情 | `sticker-click-narrow` | 手机端点击收藏表情、收藏表情直接发送、窄屏商城表情点击行为 | 窄屏点击收藏与商城表情（全局） |
 | 按退格键移除引用 | `quote-backspace-remove` | 退格取消引用、Backspace | 按退格键移除引用（全局） |
+| 允许发送裸引用 | `quote-bare-reply` | 空引用、单独引用、裸 reply | 允许发送裸引用（全局） |
 | 群聊默认使用的字体 | `default-message-font` | 消息字体、发送字体、账号使用的字体、QQ 同款、默认使用的字体 | 群聊默认使用的字体（全局） |
 | 发送正在输入状态 | `typing-status` | 隐藏正在输入状态、向对方展示输入状态、默认发送正在输入状态、输入状态、正在输入、打字状态 | 发送正在输入状态（全局）；发送正在输入状态的会话选择（当前账号） |
 
@@ -470,10 +475,32 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
+| 启用群聊事件 | `group-events-enabled` |  | 启用群聊事件（全局） |
+| 群聊事件模式 | `group-events-mode` | 自动、手动、默认开启自动整理、默认自动整理 | 群聊事件模式（全局） |
 | 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
+| 群聊事件思考强度 | `group-events-text-effort` | 思考强度、reasoning_effort | 群聊事件思考强度（全局） |
 | 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 | 群聊事件生图模型（全局） |
+| 新群默认提炼经典发言 | `group-events-default-collect-quotes` | 默认提炼经典发言、经典发言 | 新群默认提炼经典发言（全局） |
+| 新群默认自动生成漫画 | `group-events-default-auto-comic` | 默认自动生成漫画 | 新群默认自动生成漫画（全局） |
 | 默认漫画风格 | `group-events-style` | 漫画风格 | 默认漫画风格（全局） |
 | 自定义漫画风格描述 | `group-events-custom-style` |  | 自定义漫画风格描述（全局） |
+| 默认漫画尺寸 | `group-events-comic-size` | 漫画尺寸、画幅 | 默认漫画尺寸（全局） |
+| 自动检查间隔（小时） | `group-events-tuning-autoCheckIntervalHours` | 自动整理间隔、整理频率 | 自动检查间隔（小时）（全局） |
+| 首次整理窗口（小时） | `group-events-tuning-firstWindowHours` |  | 首次整理窗口（小时）（全局） |
+| 自动回补上限（天） | `group-events-tuning-autoBackfillDays` |  | 自动回补上限（天）（全局） |
+| 单次读取上限（条） | `group-events-tuning-maxReadMessages` |  | 单次读取上限（条）（全局） |
+| 跨批延续合并窗口（小时） | `group-events-tuning-recentMergeWindowHours` |  | 跨批延续合并窗口（小时）（全局） |
+| 每批事件上限（条） | `group-events-tuning-maxEventsPerBatch` |  | 每批事件上限（条）（全局） |
+| 每批经典发言上限（条） | `group-events-tuning-maxQuotesPerBatch` |  | 每批经典发言上限（条）（全局） |
+| 事件整理温度 | `group-events-tuning-analysisTemperature` |  | 事件整理温度（全局） |
+| 漫画分镜温度 | `group-events-tuning-storyboardTemperature` |  | 漫画分镜温度（全局） |
+| 单批消息数（条） | `group-events-tuning-maxBatchMessages` |  | 单批消息数（条）（全局） |
+| 单批文本上限（字） | `group-events-tuning-maxBatchChars` |  | 单批文本上限（字）（全局） |
+| 单次可选事件上限（个） | `group-events-tuning-maxComicEvents` |  | 单次可选事件上限（个）（全局） |
+| 分镜最大格数（格） | `group-events-tuning-maxComicPanels` |  | 分镜最大格数（格）（全局） |
+| 事件整理超时（秒） | `group-events-tuning-analysisTimeoutSeconds` |  | 事件整理超时（秒）（全局） |
+| 漫画分镜超时（秒） | `group-events-tuning-storyboardTimeoutSeconds` |  | 漫画分镜超时（秒）（全局） |
+| 最大并发任务数 | `group-events-tuning-maxConcurrentJobs` |  | 最大并发任务数（全局） |
 
 ### 互动画像
 
@@ -528,7 +555,8 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 允许 WeQ Remote 连接 | `remote-enabled` | 允许 Remote 连接、允许远程连接、远程访问 | WeQ Remote（全局，可能停用服务） |
-| 网络详情 | `remote-lan` | 局域网 IP、局域网地址 |  |
+| 局域网端口 | `remote-port` | 手机连接端口、Remote 端口、远程端口 |  |
+| 网络详情 | `remote-lan` | 局域网 IP、局域网地址、当前中继、代理状态、中继区域、Tailscale 代理 |  |
 | 跨网络连接 | `remote-tailscale` | 电脑端 Tailscale、Tailscale IP、Tailscale 地址、Tailscale、内网穿透 | Tailscale 网络连接（全局，可能停用服务） |
 | 配对新设备 | `remote-pairing` | 配对手机、设备配对、手机配对、配对二维码 |  |
 | 已配对设备 | `remote-devices` | 已配对手机、设备授权、撤销设备授权 |  |
@@ -670,3 +698,4 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 邮件查询间隔 | `mail-poll-interval` | 邮件查询间隔（分钟）、邮箱同步频率、邮件轮询、自动收信 | 邮件查询间隔（全局） |
+| 自动显示图片 | `mail-image-display` | 邮件图片、显示外链图片、默认显示图片、阻止外链图片 | 自动显示图片（全局） |

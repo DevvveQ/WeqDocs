@@ -28,7 +28,7 @@
 - 它与 `c2c_msg_table` / `group_msg_table` 完全独立 —— 草稿在这里，消息在那里；
 - 它会**间接影响会话列表的排序**：`recent_contact_v3_table` 上有一列草稿时间（`41108`），
   以及由它参与的排序键 `41136` —— 输入框里打了字，那条会话会被顶到列表前面。
-  见 [recent-contact · 草稿与置顶标记](recent-contact.md#草稿与置顶标记41103--41104--41108)。
+  见 [recent-contact / 草稿与置顶标记](recent-contact.md#草稿与置顶标记41103--41104--41108)。
   WeQ 的会话列表排序直接读 `41108`（`SELECT "40021","41108" … WHERE "41108" > 0`），
   与最后消息时间 `40050` 取最大值，因此**不必** join 本表、也**不必**解 `43002`。
 
@@ -63,7 +63,7 @@ CREATE TABLE draft_storage_table_v1([43001] TEXT PRIMARY KEY,[43002] BLOB)
 43002 (BLOB)
 └── 43002  DraftEntry
     ├── 40001  msgId      ← 草稿恒为 0（没发送，还没有真实 msgId）
-    ├── 40010  chatType   ← 会话类型，枚举同 recent_contact · ChatType
+    ├── 40010  chatType   ← 会话类型，枚举同 recent_contact / ChatType
     ├── 40021  targetUid  ← 会话标识：c2c 是对端 uid，群是群号
     ├── 40022  —          ← 观测到恒为空串，含义未定
     ├── 40050  sendTime   ← 草稿的写入时间，unix 秒
@@ -74,7 +74,7 @@ CREATE TABLE draft_storage_table_v1([43001] TEXT PRIMARY KEY,[43002] BLOB)
 tag 取值直接沿用消息行与 `recent_contact_v3_table` 的同一套约定
 （`40010` 会话类型、`40021` 会话标识、`40050` 时间、`40800` 正文），
 等于把半条消息按消息行的编码方式存了进来。所以 `40010`/`40021` 的语义、`40010` 的取值表
-可以直接翻 [recent_contact · ChatType](recent-contact.md#四chattype会话类型)，
+可以直接翻 [recent_contact / ChatType](recent-contact.md#四chattype会话类型)，
 正文的解析翻 [消息行](row.md) / [40800 解析](40800.md)，此处都不重复。
 
 两个观测恒定的 tag 不猜含义：`40022` 与 `recent_contact_v3_table` 的同名列一样是空串，
@@ -198,7 +198,7 @@ u_EXAMPLEFRIEND…         (置顶)   1790184913    1790184913      2^47 + 17901
 ```
 
 也就是说 `41108` 是**跨表冗余**：QQ 从会话列表就能判断草稿状态，不必 join 本表。
-详尽的推导与排除过程见 [recent-contact · 草稿与置顶标记](recent-contact.md#草稿与置顶标记41103--41104--41108)。
+详尽的推导与排除过程见 [recent-contact / 草稿与置顶标记](recent-contact.md#草稿与置顶标记41103--41104--41108)。
 
 > 注意 `41108` **不是 trigger 写出来的** —— `nt_msg.db` 里一条 trigger 都没有
 > （`sqlite_master` 里 `type='trigger'` 零行）。它由 QQ 进程在草稿变动时自己写。
@@ -241,7 +241,7 @@ SELECT "43002" FROM draft_storage_table_v1 WHERE "43001" = '0_1__<uid>';
 ```
 
 `43002` 解码同样先过 `sanitizeBytes` 容错（原因见
-[40800 · 容错解码](40800.md#六容错解码sanitizebytes)），
+[40800 / 容错解码](40800.md#六容错解码sanitizebytes)），
 一行烂掉的草稿不该拖垮整个读取路径。
 
 ## 七、对应实现

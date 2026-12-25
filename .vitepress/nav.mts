@@ -192,6 +192,7 @@ export const developSidebar = [
     items: [
       { text: '开发者入口', link: '/develop/' },
       { text: '测试约定', link: '/develop/testing' },
+      { text: '性能原则', link: '/develop/performance-principles' },
       { text: '设置注册表', link: '/develop/settings-registry' },
       { text: '开发控制台日志', link: '/develop/development-console-logging' },
       { text: '时间日期格式', link: '/develop/datetime-formatting' },

@@ -8,7 +8,7 @@
 | 表 | 内容 | 文档 |
 | -- | ---- | ---- |
 | `c2c_msg_table` | 好友单聊消息 | [消息行](row.md) |
-| `group_msg_table` | 群聊消息（结构同 c2c，多 40062 贴表情列） | [消息行](row.md) · [40062](40062.md) |
+| `group_msg_table` | 群聊消息（结构同 c2c，多 40062 贴表情列） | [消息行](row.md)、[40062](40062.md) |
 | `dataline_msg_table` | 数据线消息（我的手机 / 电脑 / 平板，结构同 c2c） | [消息行](row.md) |
 | `recent_contact_v3_table` | 会话列表 | [recent-contact](recent-contact.md) |
 | `recent_contact_top_table` | 置顶会话 | [recent-contact-top](recent-contact-top.md) |
@@ -82,7 +82,7 @@ integrity_check` 照常 `ok`，QQ 运行中 INSERT / UPDATE / DELETE 后索引�
 
 `40800` 由若干消息段（Element）组成，每段以 `elementType` 区分类型。各类型的字段解析见下；
 未观测到的 elementType（12/13/15/17/18/19/20/22/24/25/29/43/44）不单独成篇，
-完整枚举见 [40800 解析 · elementType 全表](40800.md#elementtype-全表)。
+完整枚举见 [40800 解析 / elementType 全表](40800.md#elementtype-全表)。
 
 | elementType | 名称                  | 文档                                        |
 | ----------- | --------------------- | ------------------------------------------- |
