@@ -92,7 +92,7 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 `get_message_details` 默认 `includeDecoration: true` 附带该消息在本地列 `40801` 记录的装扮信息（气泡、字体、挂件、字体原始值与字号特效），并在 `reactions` 中保留贴表情类型（`emojiType` / `emojiTypeLabel`）。
 
-`fetch_history_window` 支持按会话与 `msgSeq` 窗口在线拉取漫游历史（单次最多约 30 条，结果写入漫游缓存），私聊支持传 `uid` 或 QQ 号。`list_buddies` / `search_buddies` 附带好友分组名称 `categoryName`，`list_groups` / `search_groups` / `get_group_info` 附带当前账号群内角色 `selfRole`，`get_group_essence` 传 `online: true` 可在线分页拉取实时群精华与正文摘要。
+`fetch_history_window` 支持按会话与 `msgSeq` 窗口在线拉取漫游历史（单次最多约 30 条，结果写入漫游缓存），私聊支持传 `uid` 或 QQ 号；每条返回附带 `msgId`、`sendTime`、`senderUid`（及私聊 `clientSeq`）供 `get_message_details` 回查。`get_message_details` 按 `msgSeq` 查询在本地主表未命中时也会回退漫游缓存。`list_buddies` / `search_buddies` 附带好友分组名称 `categoryName`，`list_groups` / `search_groups` / `get_group_info` 附带当前账号群内角色 `selfRole`，`get_group_essence` 传 `online: true` 可在线分页拉取实时群精华与正文摘要。
 
 ## 5. 功能目录
 
