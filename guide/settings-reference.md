@@ -111,6 +111,7 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 主页 | `home-settings` | 主页显示 | 主页显示与屏蔽词（全局） |
+| 显示主页 | `home-show` | 隐藏主页、关闭主页、主页图标、主页入口 |  |
 | 个性标签 | `home-tags` | 主页标签 |  |
 | 优先展示 QQ 秀 | `home-prefer-qqshow` |  |  |
 | 问候语 | `home-greeting` | 主页问候 |  |
@@ -151,6 +152,7 @@
 | 包含已删除会话 | `all-conversations-include-deleted` | 全部会话删除范围 | 包含已删除会话（全局） |
 | 鼠标停留时保持会话位置 | `keep-conversation-position-on-hover` | 会话排序、悬停排序 | 鼠标停留时保持会话位置（全局） |
 | 切换视图时关闭不在新视图中的会话 | `close-conversation-outside-view` | 切换会话视图、保留当前会话 | 切换视图时关闭不在新视图中的会话（全局） |
+| 在常规视图显示已删除会话 | `show-deleted-in-regular-view` | 常规视图显示最近删除、常规会话列表显示最近删除、最近删除 | 在常规视图显示已删除会话（全局） |
 
 ### 消息显示
 
