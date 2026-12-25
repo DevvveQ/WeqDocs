@@ -160,6 +160,7 @@
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
+| 头像随滚动贴边跟随 | `sticky-message-avatar` | 仿 TG 头像、TG 头像、吸顶头像、头像恒显示、头像跟随、固定头像 | 头像随滚动贴边跟随（全局） |
 | 自动折叠连续灰条 | `collapse-consecutive-gray-tips` | 折叠灰条、合并灰条、折叠系统提示、连续灰条 | 自动折叠连续灰条（全局） |
 | 连续灰条折叠阈值 | `collapse-gray-tips-threshold` | 灰条阈值、折叠条数 | 连续灰条折叠阈值（全局） |
 | 显示无正文消息 | `show-empty-messages` | 无正文占位、空消息、占位消息 | 显示无正文消息（全局） |
