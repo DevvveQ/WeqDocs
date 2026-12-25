@@ -470,10 +470,32 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
+| 群聊事件模式 | `group-events-mode` | 群聊事件、自动、手动 | 群聊事件模式（全局） |
 | 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
+| 群聊事件思考强度 | `group-events-text-effort` | 思考强度、reasoning_effort | 群聊事件思考强度（全局） |
 | 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 | 群聊事件生图模型（全局） |
+| 新群默认自动整理 | `group-events-default-auto-analyze` | 默认开启自动整理、群聊事件默认值 | 新群默认自动整理（全局） |
+| 新群默认提炼经典发言 | `group-events-default-collect-quotes` | 默认提炼经典发言、经典发言 | 新群默认提炼经典发言（全局） |
+| 新群默认自动生成漫画 | `group-events-default-auto-comic` | 默认自动生成漫画 | 新群默认自动生成漫画（全局） |
 | 默认漫画风格 | `group-events-style` | 漫画风格 | 默认漫画风格（全局） |
 | 自定义漫画风格描述 | `group-events-custom-style` |  | 自定义漫画风格描述（全局） |
+| 默认漫画尺寸 | `group-events-comic-size` | 漫画尺寸、画幅 | 默认漫画尺寸（全局） |
+| 自动检查间隔（小时） | `group-events-tuning-autoCheckIntervalHours` | 自动整理间隔、整理频率 | 自动检查间隔（小时）（全局） |
+| 首次整理窗口（小时） | `group-events-tuning-firstWindowHours` |  | 首次整理窗口（小时）（全局） |
+| 自动回补上限（天） | `group-events-tuning-autoBackfillDays` |  | 自动回补上限（天）（全局） |
+| 单次读取上限（条） | `group-events-tuning-maxReadMessages` |  | 单次读取上限（条）（全局） |
+| 跨批延续合并窗口（小时） | `group-events-tuning-recentMergeWindowHours` |  | 跨批延续合并窗口（小时）（全局） |
+| 每批事件上限（条） | `group-events-tuning-maxEventsPerBatch` |  | 每批事件上限（条）（全局） |
+| 每批经典发言上限（条） | `group-events-tuning-maxQuotesPerBatch` |  | 每批经典发言上限（条）（全局） |
+| 事件整理温度 | `group-events-tuning-analysisTemperature` |  | 事件整理温度（全局） |
+| 漫画分镜温度 | `group-events-tuning-storyboardTemperature` |  | 漫画分镜温度（全局） |
+| 单批消息数（条） | `group-events-tuning-maxBatchMessages` |  | 单批消息数（条）（全局） |
+| 单批文本上限（字） | `group-events-tuning-maxBatchChars` |  | 单批文本上限（字）（全局） |
+| 单次可选事件上限（个） | `group-events-tuning-maxComicEvents` |  | 单次可选事件上限（个）（全局） |
+| 分镜最大格数（格） | `group-events-tuning-maxComicPanels` |  | 分镜最大格数（格）（全局） |
+| 事件整理超时（秒） | `group-events-tuning-analysisTimeoutSeconds` |  | 事件整理超时（秒）（全局） |
+| 漫画分镜超时（秒） | `group-events-tuning-storyboardTimeoutSeconds` |  | 漫画分镜超时（秒）（全局） |
+| 最大并发任务数 | `group-events-tuning-maxConcurrentJobs` |  | 最大并发任务数（全局） |
 
 ### 互动画像
 
