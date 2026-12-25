@@ -476,11 +476,10 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 启用群聊事件 | `group-events-enabled` |  | 启用群聊事件（全局） |
-| 群聊事件模式 | `group-events-mode` | 自动、手动 | 群聊事件模式（全局） |
+| 群聊事件模式 | `group-events-mode` | 自动、手动、默认开启自动整理、默认自动整理 | 群聊事件模式（全局） |
 | 群聊事件文本模型 | `group-events-text-model` | 群聊事件、文本模型 | 群聊事件文本模型（全局） |
 | 群聊事件思考强度 | `group-events-text-effort` | 思考强度、reasoning_effort | 群聊事件思考强度（全局） |
 | 群聊事件生图模型 | `group-events-image-model` | 生图模型、漫画模型 | 群聊事件生图模型（全局） |
-| 新群默认自动整理 | `group-events-default-auto-analyze` | 默认开启自动整理、群聊事件默认值 | 新群默认自动整理（全局） |
 | 新群默认提炼经典发言 | `group-events-default-collect-quotes` | 默认提炼经典发言、经典发言 | 新群默认提炼经典发言（全局） |
 | 新群默认自动生成漫画 | `group-events-default-auto-comic` | 默认自动生成漫画 | 新群默认自动生成漫画（全局） |
 | 默认漫画风格 | `group-events-style` | 漫画风格 | 默认漫画风格（全局） |
