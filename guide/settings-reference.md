@@ -555,6 +555,7 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 允许 WeQ Remote 连接 | `remote-enabled` | 允许 Remote 连接、允许远程连接、远程访问 | WeQ Remote（全局，可能停用服务） |
+| 局域网端口 | `remote-port` | 手机连接端口、Remote 端口、远程端口 |  |
 | 网络详情 | `remote-lan` | 局域网 IP、局域网地址、当前中继、代理状态、中继区域、Tailscale 代理 |  |
 | 跨网络连接 | `remote-tailscale` | 电脑端 Tailscale、Tailscale IP、Tailscale 地址、Tailscale、内网穿透 | Tailscale 网络连接（全局，可能停用服务） |
 | 配对新设备 | `remote-pairing` | 配对手机、设备配对、手机配对、配对二维码 |  |
