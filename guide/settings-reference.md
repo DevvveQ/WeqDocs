@@ -436,11 +436,11 @@
 | 推荐回复温度 | `intent-tuning-suggestionTemperature` |  | 推荐回复温度（全局） |
 | 推荐候选数量上限 | `intent-tuning-suggestionCount` |  | 推荐候选数量上限（全局） |
 | 推荐目标长度（字） | `intent-tuning-suggestionTargetChars` |  | 推荐目标长度（字）（全局） |
-| 推荐 API 请求超时（秒） | `intent-tuning-suggestionApiTimeoutSeconds` |  | 推荐 API 请求超时（秒）（全局） |
-| 推荐 API 失败冷却（秒） | `intent-tuning-suggestionApiCooldownSeconds` |  | 推荐 API 失败冷却（秒）（全局） |
-| 连发消息合并等待（秒） | `intent-tuning-suggestionDebounceSeconds` |  | 连发消息合并等待（秒）（全局） |
-| 同一消息推荐缓存（秒） | `intent-tuning-suggestionCacheSeconds` |  | 同一消息推荐缓存（秒）（全局） |
-| 最近推荐过期时间（分钟） | `intent-tuning-suggestionExpiryMinutes` |  | 最近推荐过期时间（分钟）（全局） |
+| 推荐 API 请求超时 | `intent-tuning-suggestionApiTimeoutSeconds` |  | 推荐 API 请求超时（全局） |
+| 推荐 API 失败冷却 | `intent-tuning-suggestionApiCooldownSeconds` |  | 推荐 API 失败冷却（全局） |
+| 连发消息合并等待 | `intent-tuning-suggestionDebounceSeconds` |  | 连发消息合并等待（全局） |
+| 同一消息推荐缓存 | `intent-tuning-suggestionCacheSeconds` |  | 同一消息推荐缓存（全局） |
+| 最近推荐过期时间 | `intent-tuning-suggestionExpiryMinutes` |  | 最近推荐过期时间（全局） |
 | 每会话保留的推荐轮数 | `intent-tuning-suggestionHistoryLimit` |  | 每会话保留的推荐轮数（全局） |
 | 图片处理偏好 | `ai-images-suggestions` | 推荐回复图片、推荐回复 OCR | 图片处理偏好（全局） |
 
@@ -461,11 +461,11 @@
 | 意图感知温度 | `intent-tuning-analysisTemperature` |  | 意图感知温度（全局） |
 | 自动补齐范围（条） | `intent-tuning-backfillMessages` |  | 自动补齐范围（条）（全局） |
 | 每次 API 请求目标数（条） | `intent-tuning-apiBatchMessages` |  | 每次 API 请求目标数（条）（全局） |
-| 上文相邻间隔上限（分钟） | `intent-tuning-contextGapMinutes` |  | 上文相邻间隔上限（分钟）（全局） |
-| 上文追溯跨度（分钟） | `intent-tuning-contextSpanMinutes` |  | 上文追溯跨度（分钟）（全局） |
+| 上文相邻间隔上限 | `intent-tuning-contextGapMinutes` |  | 上文相邻间隔上限（全局） |
+| 上文追溯跨度 | `intent-tuning-contextSpanMinutes` |  | 上文追溯跨度（全局） |
 | 每会话分析缓存上限（条） | `intent-tuning-cacheEntries` |  | 每会话分析缓存上限（条）（全局） |
-| 意图感知 API 请求超时（秒） | `intent-tuning-apiTimeoutSeconds` |  | 意图感知 API 请求超时（秒）（全局） |
-| 意图感知 API 失败冷却（秒） | `intent-tuning-apiCooldownSeconds` |  | 意图感知 API 失败冷却（秒）（全局） |
+| 意图感知 API 请求超时 | `intent-tuning-apiTimeoutSeconds` |  | 意图感知 API 请求超时（全局） |
+| 意图感知 API 失败冷却 | `intent-tuning-apiCooldownSeconds` |  | 意图感知 API 失败冷却（全局） |
 | 图片处理偏好 | `ai-images-intent` | 意图感知图片、意图 OCR | 图片处理偏好（全局） |
 | 意图模型资源 | `intent-model-resources` | 意图模型资源（全局）、使用下载镜像、hf-mirror.com 镜像 | 意图模型资源（全局） |
 | 常驻显示 | `intent-persistent-display` |  | 常驻显示（全局） |
@@ -485,11 +485,11 @@
 | 默认漫画风格 | `group-events-style` | 漫画风格 | 默认漫画风格（全局） |
 | 自定义漫画风格描述 | `group-events-custom-style` |  | 自定义漫画风格描述（全局） |
 | 默认漫画尺寸 | `group-events-comic-size` | 漫画尺寸、画幅 | 默认漫画尺寸（全局） |
-| 自动检查间隔（小时） | `group-events-tuning-autoCheckIntervalHours` | 自动整理间隔、整理频率 | 自动检查间隔（小时）（全局） |
-| 首次整理窗口（小时） | `group-events-tuning-firstWindowHours` |  | 首次整理窗口（小时）（全局） |
-| 自动回补上限（天） | `group-events-tuning-autoBackfillDays` |  | 自动回补上限（天）（全局） |
+| 自动检查间隔 | `group-events-tuning-autoCheckIntervalHours` | 自动整理间隔、整理频率 | 自动检查间隔（全局） |
+| 首次整理窗口 | `group-events-tuning-firstWindowHours` |  | 首次整理窗口（全局） |
+| 自动回补上限 | `group-events-tuning-autoBackfillDays` |  | 自动回补上限（全局） |
 | 单次读取上限（条） | `group-events-tuning-maxReadMessages` |  | 单次读取上限（条）（全局） |
-| 跨批延续合并窗口（小时） | `group-events-tuning-recentMergeWindowHours` |  | 跨批延续合并窗口（小时）（全局） |
+| 跨批延续合并窗口 | `group-events-tuning-recentMergeWindowHours` |  | 跨批延续合并窗口（全局） |
 | 每批事件上限（条） | `group-events-tuning-maxEventsPerBatch` |  | 每批事件上限（条）（全局） |
 | 每批经典发言上限（条） | `group-events-tuning-maxQuotesPerBatch` |  | 每批经典发言上限（条）（全局） |
 | 事件整理温度 | `group-events-tuning-analysisTemperature` |  | 事件整理温度（全局） |
@@ -498,8 +498,8 @@
 | 单批文本上限（字） | `group-events-tuning-maxBatchChars` |  | 单批文本上限（字）（全局） |
 | 单次可选事件上限（个） | `group-events-tuning-maxComicEvents` |  | 单次可选事件上限（个）（全局） |
 | 分镜最大格数（格） | `group-events-tuning-maxComicPanels` |  | 分镜最大格数（格）（全局） |
-| 事件整理超时（秒） | `group-events-tuning-analysisTimeoutSeconds` |  | 事件整理超时（秒）（全局） |
-| 漫画分镜超时（秒） | `group-events-tuning-storyboardTimeoutSeconds` |  | 漫画分镜超时（秒）（全局） |
+| 事件整理超时 | `group-events-tuning-analysisTimeoutSeconds` |  | 事件整理超时（全局） |
+| 漫画分镜超时 | `group-events-tuning-storyboardTimeoutSeconds` |  | 漫画分镜超时（全局） |
 | 最大并发任务数 | `group-events-tuning-maxConcurrentJobs` |  | 最大并发任务数（全局） |
 
 ### 互动画像
@@ -514,16 +514,16 @@
 | 互动画像本地模型资源 | `profile-local-model` |  | 互动画像本地模型资源（全局） |
 | 互动画像统计范围 | `profile-advanced` | 互动画像高级设置 |  |
 | 画像推断温度 | `intent-tuning-profileTemperature` |  | 画像推断温度（全局） |
-| 画像 API 请求超时（秒） | `intent-tuning-profileApiTimeoutSeconds` |  | 画像 API 请求超时（秒）（全局） |
-| 画像 API 失败冷却（秒） | `intent-tuning-profileApiCooldownSeconds` |  | 画像 API 失败冷却（秒）（全局） |
-| 情绪统计衰减时长（天） | `intent-tuning-profileDecayDays` |  | 情绪统计衰减时长（天）（全局） |
+| 画像 API 请求超时 | `intent-tuning-profileApiTimeoutSeconds` |  | 画像 API 请求超时（全局） |
+| 画像 API 失败冷却 | `intent-tuning-profileApiCooldownSeconds` |  | 画像 API 失败冷却（全局） |
+| 情绪统计衰减时长 | `intent-tuning-profileDecayDays` |  | 情绪统计衰减时长（全局） |
 | 模型推断话题上限 | `intent-tuning-profileModelTopics` |  | 模型推断话题上限（全局） |
-| 画像读取缓存（秒） | `intent-tuning-profileCacheSeconds` |  | 画像读取缓存（秒）（全局） |
+| 画像读取缓存 | `intent-tuning-profileCacheSeconds` |  | 画像读取缓存（全局） |
 | 画像统计消息范围（条） | `intent-tuning-profileMessages` |  | 画像统计消息范围（条）（全局） |
 | 模型推断采样上限（条） | `intent-tuning-profileSamples` |  | 模型推断采样上限（条）（全局） |
 | 模型推断最少样本（条） | `intent-tuning-profileMinSamples` |  | 模型推断最少样本（条）（全局） |
-| 画像会话切分间隔（分钟） | `intent-tuning-profileGapMinutes` |  | 画像会话切分间隔（分钟）（全局） |
-| 趋势展示天数 | `intent-tuning-profileTrendDays` |  | 趋势展示天数（全局） |
+| 画像会话切分间隔 | `intent-tuning-profileGapMinutes` |  | 画像会话切分间隔（全局） |
+| 趋势展示时长 | `intent-tuning-profileTrendDays` |  | 趋势展示时长（全局） |
 | 画像话题数量上限 | `intent-tuning-profileTopicLimit` |  | 画像话题数量上限（全局） |
 | 图片处理偏好 | `ai-images-profile` | 互动画像图片、画像 OCR | 图片处理偏好（全局） |
 
@@ -581,7 +581,7 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
-| 推送调优 | `sse-tuning` | 防抖毫秒、大量消息阈值 | SSE 推送调优（全局） |
+| 推送调优 | `sse-tuning` | 防抖时长、大量消息阈值 | SSE 推送调优（全局） |
 | 已配置的推送目标 | `sse-targets` | 推送地址、SSE access_token、添加推送目标 | SSE 推送（全局，可能停用服务） |
 
 ### 公众号本地推送
@@ -619,7 +619,7 @@
 | WeQ 验证器 | `totp-authenticator` | 绑定验证器、TOTP |  |
 | 启用应用锁 | `app-lock` | 应用锁、锁屏、隐私锁 | 启用应用锁（全局） |
 | 解锁方式 | `unlock-method` | Touch ID、Windows Hello、验证器 | 解锁方式（全局） |
-| 空闲自动锁定 | `auto-lock` | 无操作自动上锁 | 自动锁定分钟（全局） |
+| 空闲自动锁定 | `auto-lock` | 无操作自动上锁 | 空闲自动锁定（全局） |
 | 隐私模式 | `privacy-mode` | 隐藏个人信息 | 隐私模式（全局） |
 | 在菜单中截图瞬间临时启用隐私模式 | `privacy-menu-capture` | 截图隐私 | 截图临时隐私模式（全局） |
 
