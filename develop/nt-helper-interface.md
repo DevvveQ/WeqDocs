@@ -460,7 +460,7 @@ QQ 的签名集合**按平台不同**（Linux / Windows / macOS），`@weq/proto
 
 ### 6.3 本机 QQ 同步代理
 
-桌面主进程的 `qq_sync` 模块通过独立 `qqSyncWorker.mjs` 提供本地 HTTP CONNECT／SOCKS5 转发。监护进程保持子进程可用，主进程重启后按私有控制配置接续；控制通道在 Unix 使用 socket，在 Windows 使用 named pipe。默认代理端口为 19081。
+桌面主进程的 `qq_sync` 模块通过独立 `qqSyncWorker.mjs` 提供本地 HTTP CONNECT／SOCKS5 转发。存在活跃 QQ 隧道时，监护进程保持子进程可用，主进程重启后按私有控制配置接续；没有活跃隧道时，桌面端和独立 Web 服务端退出会发送 `shutdown`（`ifEmpty: true`）一并停止监护与工作进程，并保留 `enabled` 供下次启动恢复。控制通道在 Unix 使用 socket，在 Windows 使用 named pipe。默认代理端口为 19081。
 
 端口通过 `bootstrap.setQqClientSyncPort` 修改，保存在宿主数据目录的 `qq-client-sync/config.json`。worker 的控制协议 v3 先绑定新的 `127.0.0.1` 端口，再原子写入配置，然后停止旧端口接收新连接。已建立的隧道留在同一 worker 内继续转发。启动端口被占用时，私有控制通道仍可接收端口设置。
 
@@ -468,7 +468,7 @@ QQ 的签名集合**按平台不同**（Linux / Windows / macOS），`@weq/proto
 
 `AccountQqSync` 在发送成功缓存回调与已读确认回调上创建任务。本人消息在对应会话及序号窗口内按发送者和 random 匹配服务端历史原文，补投前后核对 QQ 本地记录；已读合并到每个会话最新确认水位，并丢弃已被后续阅读或手动未读覆盖的任务。队列按账号落盘，重试保留固定消息身份。转发器以业务身份去重，重建加密帧不会改变任务身份。
 
-同一套 worker 随桌面与独立 Web 服务端打包。控制请求 `set-enabled` 将总开关保存在同一份配置中。关闭时停止监听并断开转发隧道，监护进程重启后按持久设置恢复。首次使用默认关闭，旧配置缺少 `enabled` 时按开启处理。关闭期间仍可保存端口，账号同步队列保留待处理任务。
+同一套 worker 随桌面与独立 Web 服务端打包。控制协议 v8 新增 `shutdown`（`ifEmpty?: boolean`）；控制请求 `set-enabled` 将总开关保存在同一份配置中，停用时停止监听、断开转发隧道并退出工作与监护进程。代理关闭且未运行时，停用与修改端口直接原子更新配置而不启动后台进程。首次使用默认关闭，旧配置缺少 `enabled` 时按开启处理。关闭期间仍可保存端口，账号同步队列保留待处理任务。
 
 ## 7. 网卡抓包（capture）
 
