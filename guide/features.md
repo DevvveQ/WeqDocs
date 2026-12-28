@@ -90,7 +90,7 @@
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
 | 群通知 | `groups.notices` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
-| 群交集（[说明](./relation-graph.md#feature-groups.intersection)） | `groups.intersection` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
+| 群交集（[说明](./relation-graph.md#feature-groups.intersection)） | `groups.intersection` | 桌面、Web、Remote | 主导航；手机更多；全局搜索；需要账号与数据源 | — |
 | 群相册：从指定群查看群相册及其媒体。（[说明](./album-qzone.md#feature-groups.albums)） | `groups.albums` | 桌面、Web、Remote | 全局搜索；需要账号与数据源、群 | `get_group_albums`、`get_group_album_photos` |
 | 群名片与群资料：查看群基本资料、角色和已有群状态。（[说明](./contact-card.md#feature-groups.profile)） | `groups.profile` | — | 从对应工作区打开；需要账号与数据源、群 | `get_group_info` |
 | 群成员：从群资料或聊天侧栏搜索并分页浏览成员。 | `groups.members` | — | 从对应工作区打开；需要账号与数据源、群 | `list_group_members` |
