@@ -34,6 +34,7 @@
 | 普通群聊消息 | `notification-groupMessage` |  |  |
 | 收到助手或克隆体的新回复 | `notification-assistantReply` |  |  |
 | 特别关心 | `notification-specialCare` |  | 特别关心提醒会话（当前账号） |
+| 群成员特别关注 | `notification-groupMemberFocus` |  | 群成员特别关注提醒会话（当前账号） |
 | @自己 | `notification-mentionMe` |  | @自己提醒会话（当前账号） |
 | @全体成员 | `notification-mentionAll` |  | @全体成员提醒会话（当前账号） |
 | 群友回复 | `notification-replyMe` |  | 群友回复提醒会话（当前账号） |
@@ -353,6 +354,7 @@
 | QQ 能力档位 | `full-features` | QQ 在线能力、在线能力与授权、功能差异、在线能力受限、漫游消息、发送消息 |  |
 | 准备本机 QQ | `full-feature-routes` | 启用方式、原版 QQ、读取路线、QQ 在线能力启用 |  |
 | 选择 QQ 能力档位 | `auto-full-mode` | 启用 QQ 在线能力、自动启用 QQ 在线能力、自动读取 QQ 内存、只读模式、本地模式、离线模式、在线模式、完整模式 | QQ 能力档位（全局） |
+| 自动更新装扮和会员徽章 | `profile-decorations-auto-refresh` | 装扮自动刷新、会员信息、VIP 徽章、后台查询、减少联网 | 自动更新装扮和会员徽章（全局） |
 | 低档位 pt_login 凭据 | `pt-login-credentials` | 本地快速登录端口、pt_login 端口、低档位 Web 凭据、本地 p_skey | 低档位 pt_login 凭据（全局） |
 | 签名方式 | `qq-signing-mode` | QQ 协议签名、VM、sign_core、RVA | 签名方式（全局） |
 | QQ 调试副本 | `qq-debug-copy` | SIP、不关闭 SIP、副本更新、调试读取 |  |
