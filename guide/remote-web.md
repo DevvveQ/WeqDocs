@@ -1,8 +1,33 @@
 # Web 服务与手机连接
 
-桌面端的「设置 → 服务」下有「浏览器访问」和「手机连接」两个页面。两项服务默认关闭，可以各自开启。
+桌面端的「设置 → 服务」下有「浏览器访问」和「手机连接」两个页面，两项服务默认关闭，可以各自独立开启。前者供本机浏览器直接打开电脑上的 WeQ 账号，后者搭配手机客户端 **WeQ Remote**，在手机、平板或车机上安全查阅电脑里的 QQ 聊天记录。
 
-从 [WeQ Remote 最新正式版](https://github.com/DevvveQ/WeQ-Remote/releases/latest)下载 Android arm64 APK 或 iOS arm64 未签名 IPA。iOS 安装前需正确签名 App 与内嵌 Framework。Web 页面、业务功能和电脑授权仍由桌面端 WeQ 提供；源码与版本说明见 [WeQ Remote 仓库](https://github.com/DevvveQ/WeQ-Remote)。
+## 手机客户端：WeQ Remote
+
+WeQ Remote 是 WeQ 的 iOS／Android 配套客户端。手机负责扫码配对、建连、本地加密保存凭据与原生容器，Web 页面、业务功能和电脑授权仍由你自己的桌面端 WeQ 提供：
+
+- **局域网与跨网直连**：同局域网走 HTTPS 直连；不在同一网络时可用内置 Tailscale 扫码入网，支持多台电脑切换。
+- **离线缓存回看**：已浏览的会话摘要、消息正文、头像与媒体会缓存在手机本机，电脑关机或离线时仍可翻看。
+- **界面自动同步**：桌面端更新后，手机在连接菜单重新加载即可获得新版页面与功能，日常无需反复重装手机 App。
+
+![WeQ Remote 手机端界面预览](/images/remote-preview.png)
+
+### 下载客户端
+
+前往 [WeQ Remote 最新正式版（GitHub Releases）](https://github.com/DevvveQ/WeQ-Remote/releases/latest)下载安装包，源码与版本说明见 [WeQ-Remote 仓库](https://github.com/DevvveQ/WeQ-Remote)：
+
+| 平台 | 系统要求与安装包 | 安装说明 |
+| --- | --- | --- |
+| **Android** | Android 8.0 及以上，arm64 APK | 直接安装；覆盖升级要求新旧 APK 签名一致 |
+| **iOS / iPadOS** | iOS 17 及以上，真机 arm64 未签名 IPA | 未在 App Store 发布，安装前须正确签名 App 与内嵌 Framework（可用 AltStore / SideStore / Sideloadly 等工具自签，详见 [iOS 构建与签名说明](https://github.com/DevvveQ/WeQ-Remote/blob/dev/apps/ios/README.md)） |
+
+### 三步快速配对
+
+1. **电脑开启服务并生成配对码**：进入「设置 → 服务 → 手机连接」，打开「允许 WeQ Remote 连接」，点击「配对设备」生成二维码（同局域网直接生成；跨网按提示先登录 Tailscale）。
+2. **手机扫码配对**：打开 WeQ Remote，扫描电脑上的二维码（也支持从相册选图或粘贴配对链接）。
+3. **电脑核对并授权**：在电脑弹窗核对校验码、勾选要授权的 QQ 账号并点击「允许连接」，后续打开即可自动重连。
+
+下文为本机浏览器访问、局域网与 Tailscale 跨网配对、离线缓存、竖屏手势与安全边界的完整参考。
 
 ## 本机浏览器访问
 

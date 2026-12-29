@@ -114,10 +114,25 @@ QQ 安装，同样会弹出提示。
 | macOS | `~/Library/Containers/com.tencent.qq/Data/Library/Application Support/QQ/nt_qq_<UID哈希>/nt_db` | 同层 `nt_data` |
 | 平铺导出 | 所选目录中的 `.db` 文件 | 所选目录中的 `nt_data`（如果有） |
 
-## 6. WeQ Web（浏览器版）
+## 6. 浏览器与手机访问（WeQ Web / WeQ Remote）
 
-除桌面版外还提供 **WeQ Web**：同一套界面跑在浏览器里，适合无桌面环境的机器（NAS / 服务器 /
-WSL），或想从别的设备访问。
+除桌面版外，WeQ 还提供手机客户端 **WeQ Remote** 与浏览器版 **WeQ Web**，方便在手机、平板或无桌面环境里查阅电脑上的聊天记录。
+
+### WeQ Remote（手机客户端）
+
+想在手机上查阅、搜索或导出电脑里的记录，可直接配对 **WeQ Remote**（支持 Android 8.0+ arm64 APK 与 iOS 17+ 真机 arm64 未签名 IPA，iOS 安装前需自签 App 与内嵌 Framework）：
+
+1. 前往 [WeQ Remote 最新正式版](https://github.com/DevvveQ/WeQ-Remote/releases/latest)下载客户端（源码与版本说明见 [WeQ-Remote 仓库](https://github.com/DevvveQ/WeQ-Remote)）；
+2. 在电脑版 WeQ 的「设置 → 服务 → 手机连接」开启「允许 WeQ Remote 连接」，点击「配对设备」生成二维码；
+3. 用手机扫码后在电脑上核对校验码并选择授权账号，局域网内 HTTPS 直连，跨网可使用内置 Tailscale。
+
+已浏览的会话、消息正文与头像会缓存在手机本机，电脑离线时仍可回看；界面与功能跟随电脑端自动同步，日常无需重装手机 App。完整的配对、Tailscale 跨网连接与离线缓存说明见[Web 服务与手机连接](remote-web.md)。
+
+### WeQ Web（浏览器版）
+
+同一套界面也可以直接跑在浏览器里。已有桌面版时，可从「设置 → 服务 → 浏览器访问」开启内置 Web，无需再启动另一份后端。
+
+无桌面环境的机器（NAS / 服务器 / WSL）可使用独立 **WeQ Web**：
 
 - 每个平台一个压缩包，**需自备 Node ≥ 22**，无需联网安装依赖；
 - Windows 双击 `start.bat`，Linux / macOS 执行 `./start.sh`；
@@ -127,10 +142,7 @@ WSL），或想从别的设备访问。
 网页版不提供窗口控制、文件管理器定位、系统应用锁、桌面应用更新和窗口截图。独立 Node
 发布包未随包提供本地语音推理依赖，也没有 Electron 的报告 PDF / 图片捕获能力；桌面端
 开启的内置 Web / Remote 可复用电脑离屏渲染。空间使用共享业务页，频道网站等外部网页入口
-在浏览器新标签页打开；独立部署的导出默认落到 `WEQ_EXPORT_DIR`，浏览器下载位置另由浏览器控制。
-
-已有桌面版时，可从「设置 → 服务 → 浏览器访问」开启内置 Web，无需再启动另一份
-后端。手机配对与文件发送的边界见[Web 服务与手机连接](remote-web.md)；独立部署详见
+在浏览器新标签页打开；独立部署的导出默认落到 `WEQ_EXPORT_DIR`，浏览器下载位置另由浏览器控制。独立部署详见
 [apps/web/README.md](https://github.com/DevvveQ/WeQ/blob/dev/apps/web/README.md)。
 
 Web／Remote 单次请求支持现有图片和附件分段上传，超出 16 MiB 的正文会拒绝接收。请求超过两分钟仍未完成时退出等待；写入操作显示结果暂未确认，先刷新核对结果再重试，不自动重复提交。

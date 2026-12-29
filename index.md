@@ -16,6 +16,9 @@ hero:
       text: 功能总览
       link: /guide/
     - theme: alt
+      text: 手机端 Remote
+      link: /guide/remote-web
+    - theme: alt
       text: 在线工具箱
       link: /tools/
     - theme: alt
@@ -31,6 +34,9 @@ features:
     details: JSON / TXT / XLSX 等多种格式，聊天记录之外还能带走联系人、收藏、QQ 空间与配套媒体资源。
   - title: 分析与年度报告
     details: 单聊会话分析、群聊分析、成员画像与年度报告，统计口径写进文档，不靠感觉。
+  - title: 手机与跨网访问（WeQ Remote）
+    details: Android 8.0+ 与 iOS 17+ 扫码配对，支持局域网 HTTPS 与内置 Tailscale 跨网直连、离线缓存回看，界面随电脑端自动同步。
+    link: /guide/remote-web
   - title: 防撤回与消息编辑
     details: 撤回触发与保护范围可配置，撤回内容可离线回看；消息还能新增、修改、删除与恢复。
   - title: 在线与协议能力
@@ -44,6 +50,6 @@ features:
 欢迎在 [Issue](https://github.com/DevvveQ/WeQ/issues) 或
 [交流群](https://qm.qq.com/q/ysMZoAcC1a) 反馈。
 
-先从[快速上手](/guide/getting-started)进入，或者直接翻[功能总览](/guide/)。
+先从[快速上手](/guide/getting-started)进入，或者直接翻[功能总览](/guide/)；想在手机上查阅电脑里的记录，请看[Web 服务与手机连接](/guide/remote-web)。
 
 WeQ 是非腾讯官方项目；数据与素材使用、编辑与 AI 内容及实际操作影响见[免责声明与使用说明](/guide/disclaimer)。

@@ -10,6 +10,7 @@ WeQ 是一个**完全自主**的 NTQQ 本地数据库解密、解析与导出工
 ::: tip 不确定该看哪一篇？
 
 - 打不开账号 / 拿不到密钥 → [快速上手](getting-started.md)、[维护与诊断工具](wonderful-tools.md)
+- 想在手机或浏览器上查阅电脑记录 → [Web 服务与手机连接](remote-web.md)（含 [WeQ Remote 客户端下载](https://github.com/DevvveQ/WeQ-Remote/releases/latest)）
 - 想找某个功能在哪 → 下面的分类表，或直接搜（右上角）
 - 想导出 / 备份 / 迁移数据 → [统一导出](export.md)、[设置总览](settings.md)
 - 只想算个 hash / 密钥 → [工具箱](/tools/)
@@ -22,7 +23,7 @@ WeQ 是一个**完全自主**的 NTQQ 本地数据库解密、解析与导出工
 
 | 文档 | 内容 |
 | --- | --- |
-| [快速上手](getting-started.md) | 下载安装、获取数据库密钥、进入账号、Web 版、启动页与账号选择 |
+| [快速上手](getting-started.md) | 下载安装、获取数据库密钥、进入账号、浏览器与手机访问、启动页与账号选择 |
 | [免责声明与使用说明](disclaimer.md) | 非官方关系、数据与素材使用、编辑与 AI 内容、数据写入及在线操作 |
 | [支持的 QQ 版本](supported-versions.md) | 各平台已验证的 QQ 版本、待验证版本与全部验证记录，每晚自动更新 |
 | [主界面与账号](homepage.md) | 界面总览、左栏导航、账号切换 / 退出、隐私模式、主题与截图 |
@@ -106,7 +107,7 @@ QQ 空间的另一种入口和 QQ 邮箱。
 | [维护与诊断工具](wonderful-tools.md) | 密钥扫描、其它设备密钥、数据库修复、抓包、协议解析、设备 guid |
 | [本地资源页](database-view.md) | 维护工具里的本地缓存与数据库管理 |
 | [性能监视](performance-monitor.md) | 进程资源、慢操作与诊断日志 |
-| [Web 服务与手机连接](remote-web.md) | 内置 Web、独立部署边界、手机配对、重连与跨端文件 / 报告 |
+| [Web 服务与手机连接](remote-web.md) | 内置 Web、WeQ Remote 客户端下载与扫码配对、Tailscale 跨网连接、离线缓存与跨端文件 / 报告 |
 | [QQ NT 外观预设](qqnt-appearance.md) | 组件风格预设、浅色 / 深色表面 |
 | [跨端设置与草稿](cross-device-settings.md) | 应用级设置、跨端同步与自动草稿协调 |
 | [设置总览](settings.md) | 常规、基础功能、增强功能、凭据与数据、WeQ 服务、关于 WeQ |
