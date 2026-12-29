@@ -267,8 +267,12 @@
 | 专属头衔 | `contact-card-groupTitle` |  |  |
 | 群角色 | `contact-card-groupRole` |  |  |
 | 退群状态 | `contact-card-leftGroup` |  |  |
-| 群等级 | `contact-card-groupLevel` |  |  |
+| 群内等级 | `contact-card-groupLevel` |  |  |
+| 群荣誉 | `contact-card-groupHonors` |  |  |
+| 全局群等级 | `contact-card-globalGroupLevel` |  |  |
+| 全局群积分 | `contact-card-globalGroupPoint` |  |  |
 | 入群时间 | `contact-card-joinedAt` |  |  |
+| 邀请关系 | `contact-card-groupInvitations` |  |  |
 | 最后群发言时间 | `contact-card-lastSpeakAt` |  |  |
 | 禁言截止 | `contact-card-muteUntil` |  |  |
 
