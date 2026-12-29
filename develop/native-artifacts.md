@@ -128,7 +128,7 @@ QQ 在线协议与后台索引下载互不阻塞；QQ 不在线时，可通过�
 
 ## 当前发布链路
 
-NTDR v2 的加密打包在 `dress-resources` 的 **Release resource enhancements** 中进行。维护者提供已提交三份采集产物的私有 `nt_helper` 完整 SHA，工作流按资源仓的活跃密钥加密，并发布到统一签名索引。应用按 `keyId` 选择已内置的密钥，数据更新可以独立发布。加密密钥须先随正式 native 提供给目标客户端。下方链路继续提供 2.7.x 的 NTDR v1 资产与初始兼容清单。
+NTDR v2 的加密打包在 `dress-resources` 的 **Release resource enhancements** 中进行。该工作流每 90 分钟巡检私有 `DevvveQ/nt_helper` 的 `main` 分支 `resources/dress/` 目录，仅在三份采集文件的 blob 摘要、活跃密钥或最低 WeQ 版本变化时检出快照、加密打包并更新统一签名索引 `weq-resource-feed`；也可以手动触发并指定完整提交 SHA（留空则取 `main` 最新采集提交）。应用按 `keyId` 选择已内置的密钥，数据更新可脱离 native 发版独立生效，但新密钥须先随正式 native 提供给目标客户端。下方链路继续提供 2.7.x 的 NTDR v1 资产与初始兼容清单。
 
 ```
 DevvveQ/nt_helper (私有源码)
@@ -186,6 +186,10 @@ native 发布仓使用 `GITHUB_TOKEN` 发布资产及提交 `latest.json`，工�
 独立资源仓只读取已发布的公开资产，使用自己的 `GITHUB_TOKEN` 发布，不需要拉取私有源码。
 
 ### 升级独立索引
+
+WeQ 2.8+ 客户端使用 `weq-resource-feed` 里的 NTDR v2 装扮索引，由 `dress-resources` 的 **Release resource enhancements** 每 90 分钟自动跟进 `nt_helper` 的采集提交；如需立刻发版或调整最低 WeQ 版本，可手动运行该工作流（`packs=dress` 或 `both`，`dress_source` 可留空）。
+
+若同步维护 2.7.x 兼容清单及仓内初始锚点（NTDR v1），按以下步骤操作：
 
 1. 选择已验证的明确 native tag，在资源仓运行 `Release dress indexes`，填写 `native_tag`。
 2. 资源工作流默认 `preflight_only=true`，仅获取和校验；关闭该选项才发布。两种模式都不会重爬或重新加密索引。
