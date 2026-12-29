@@ -20,7 +20,7 @@
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
 | 消息：浏览会话、定位未读并打开聊天记录。（[说明](./chat-view.md#feature-messages.inbox)） | `messages.inbox` | 桌面、Web、Remote | 主导航；手机标签栏；全局搜索 | `list_conversations`、`get_messages` |
-| 合成聊天记录（[说明](./chat-view.md)） | `messages.composition` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
+| 合成（[说明](./chat-view.md)） | `messages.composition` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
 | 拉取漫游消息（[说明](./chat-view.md)） | `messages.history-backfill` | 桌面、Web、Remote | 全局搜索 | — |
 | 定位原消息：用当前数据源的会话与消息身份打开原消息。 | `messages.locate` | — | 从对应工作区打开；需要账号与数据源、消息 | `get_message_details` |
 | 预览聊天图片：打开消息中的图片，可以使用已经缓存的原图。（[说明](./chat-view.md)、[说明 2](./mcp-server.md)） | `messages.image.preview` | — | 从对应工作区打开；需要账号与数据源、消息 | `get_chat_image_file` |
