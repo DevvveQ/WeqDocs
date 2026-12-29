@@ -79,6 +79,7 @@
 | --- | --- | --- | --- |
 | 图片预览内存预算 | `chat-image-cache` | 图片与表情、内存缓存、图片缓存、表情缓存 | 图片预览内存预算（全局） |
 | 完整消息预热内存预算 | `chat-message-prewarm` | 聊天快滚、消息预热 | 完整消息预热内存预算（全局） |
+| 自动更新装扮和会员徽章 | `profile-decorations-auto-refresh` | 装扮自动刷新、同步装扮、会员信息、VIP 徽章、刷新会员徽章、后台查询、减少联网 | 自动更新装扮和会员徽章（全局） |
 | QQ 秀缓存有效期 | `chat-qqshow-days` |  | QQ 秀缓存有效期（全局） |
 | 优先直连 QQ 加载图片 | `prefer-cdn` | 优先使用 CDN、下载加速 | 优先 CDN（全局） |
 | Remote 直连 QQ 服务器 | `prefer-remote-cdn` | Remote 缺少资源时优先直取、Remote 缺图时优先直取、手机直接加载图片、手机 CDN | Remote 直连 QQ 服务器（全局） |
@@ -354,7 +355,6 @@
 | QQ 能力档位 | `full-features` | QQ 在线能力、在线能力与授权、功能差异、在线能力受限、漫游消息、发送消息 |  |
 | 准备本机 QQ | `full-feature-routes` | 启用方式、原版 QQ、读取路线、QQ 在线能力启用 |  |
 | 选择 QQ 能力档位 | `auto-full-mode` | 启用 QQ 在线能力、自动启用 QQ 在线能力、自动读取 QQ 内存、只读模式、本地模式、离线模式、在线模式、完整模式 | QQ 能力档位（全局） |
-| 自动更新装扮和会员徽章 | `profile-decorations-auto-refresh` | 装扮自动刷新、会员信息、VIP 徽章、后台查询、减少联网 | 自动更新装扮和会员徽章（全局） |
 | 低档位 pt_login 凭据 | `pt-login-credentials` | 本地快速登录端口、pt_login 端口、低档位 Web 凭据、本地 p_skey | 低档位 pt_login 凭据（全局） |
 | 签名方式 | `qq-signing-mode` | QQ 协议签名、VM、sign_core、RVA | 签名方式（全局） |
 | QQ 调试副本 | `qq-debug-copy` | SIP、不关闭 SIP、副本更新、调试读取 |  |
