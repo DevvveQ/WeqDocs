@@ -578,6 +578,7 @@
 | 网络详情 | `remote-lan` | 局域网 IP、局域网地址、当前中继、代理状态、中继区域、Tailscale 代理 |  |
 | 跨网络连接 | `remote-tailscale` | 电脑端 Tailscale、Tailscale IP、Tailscale 地址、Tailscale、内网穿透 | Tailscale 网络连接（全局，可能停用服务） |
 | 配对新设备 | `remote-pairing` | 配对手机、设备配对、手机配对、配对二维码 |  |
+| 获取 WeQ Remote 客户端 | `remote-download` | 下载 WeQ Remote、手机客户端下载、扫码下载、APK、IPA |  |
 | 已配对设备 | `remote-devices` | 已配对手机、设备授权、撤销设备授权 |  |
 
 ### MCP 服务器
