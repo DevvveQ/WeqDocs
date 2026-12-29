@@ -23,6 +23,13 @@
 
 页面恢复以 `fields.ts` 的字段登记为范围来源，包含页面中折叠或条件隐藏的可恢复项；账号作用域的字段只恢复当前账号和数据源。恢复预览与执行共用差异规划器，执行前等待已发出的偏好保存完成，执行后回读共享偏好并逐项报告失败。设置界面、搜索、MCP 和文档都从同一目录取得名称、归属和恢复范围，不再各自维护设置成员表。
 
+## 设置预设与默认配置同步
+
+- 总览中的「设置预设」按 **「极客」在前、「亲切」在后** 的顺序展示（单源见 `apps/desktop/src/shared/settings_presets.ts`）。
+- **默认配置始终与「极客」预设保持同步**：全新配置与恢复全局默认设置后必须直接匹配「极客」预设；「亲切」预设负责收敛至贴合 QQ NT 使用习惯的组合。
+- 新增或调整任何涉及预设差异的设置项时，必须同步维护对应默认值提供方（`DEFAULT_APP_SETTINGS`、`preferenceDefaults`、`DEFAULT_THEME_SETTINGS`、`DEFAULT_CONTACT_CARD`、`DEFAULT_NOTIFICATION_EVENTS`、`DEFAULT_INTENT_SENSE_CONFIG`、`DEFAULT_GROUP_EVENTS_CONFIG`）与 `apps/desktop/src/main/ipc/routers/settings_presets.ts`（其中通知渠道分别复用 `DEFAULT_NOTIFICATION_EVENTS` 与 `FRIENDLY_NOTIFICATION_EVENTS`），不能只改单侧。
+- `apps/desktop/test/settings_scoped_reset.test.ts` 强制校验预设顺序（`['geek', 'friendly']`）、全新默认配置与全局恢复默认后均零差异匹配「极客」预设。
+
 ## 新增或移动设置
 
 1. 在目录中登记或复用稳定 ID，修改页面归属时保留必要的旧入口和搜索别名。
