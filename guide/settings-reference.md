@@ -269,8 +269,8 @@
 | 退群状态 | `contact-card-leftGroup` |  |  |
 | 群内等级 | `contact-card-groupLevel` |  |  |
 | 群荣誉 | `contact-card-groupHonors` |  |  |
-| 全局群等级 | `contact-card-globalGroupLevel` |  |  |
-| 全局群积分 | `contact-card-globalGroupPoint` |  |  |
+| 原群魅力 | `contact-card-globalGroupLevel` | 全局群等级 |  |
+| 原群魅力积分 | `contact-card-globalGroupPoint` | 全局群积分 |  |
 | 入群时间 | `contact-card-joinedAt` |  |  |
 | 邀请关系 | `contact-card-groupInvitations` |  |  |
 | 最后群发言时间 | `contact-card-lastSpeakAt` |  |  |
