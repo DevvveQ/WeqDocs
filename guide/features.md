@@ -145,7 +145,7 @@
 
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
-| QQ 频道（[说明](./album-qzone.md)） | `channels.inbox` | 桌面、Web、Remote | 主导航；全局搜索 | — |
+| QQ 频道（[说明](./album-qzone.md)） | `channels.inbox` | 桌面、Web、Remote | 主导航；手机更多；全局搜索 | — |
 | 频道私聊（[说明](./album-qzone.md#feature-channels.direct-messages)） | `channels.direct-messages` | 桌面、Web、Remote | 全局搜索 | `list_guild_direct_sessions`、`get_guild_direct_messages` |
 
 ## 个性装扮
