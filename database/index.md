@@ -13,8 +13,9 @@ NTQQ 把数据分散在若干个 SQLCipher 加密数据库里。本栏目记录 
 | `group_info.db` | 群资料、群成员、公告、精华 | [group_info.db](group_info.md) |
 | `collection.db` | QQ 收藏 | [collection.db](collection.md) |
 | `emoji.db` | 系统表情、商城表情包 | [emoji.db](emoji.md) |
-| `login.db` | 登录过的账号列表（固定密钥，native 解析） | [login.db](login.md) |
+| `login.db` | 登录过的账号列表（固定密钥，支持 native 与 SQL 读写） | [login.db](login.md) |
 | `misc.db` | 杂项（好友在线状态缓存） | [misc.db](misc.md) |
+| `file_assistant.db` | 文件助手记录与下载路径（`file_assistant` / `file_assistant_v2`，实现见 `packages/db/src/file_assistant/file_assistant.ts`） | — |
 | `buddy_msg_fts.db` / `group_msg_fts.db` | 消息全文搜索索引 | [fts](fts.md) |
 
 ::: tip 解密本身不在这里

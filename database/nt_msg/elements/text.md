@@ -12,17 +12,17 @@
 WeQ 在 `element/registry.ts` 里的判据只有一句：
 
 ```ts
-const kind = wire.bubbleId ? 'at' : 'text';
+const kind = wire.atTargetUid ? 'at' : 'text';
 ```
 
 即：**`45105` 有值就是 @，没值就是普通文本**。
 
-@ 元素上三个字段的实际用途（`bubbleId` / `textEncodingFlag` 为沿用旧名，与气泡和编码无关）：
+@ 元素上三个字段的实际用途（`textEncodingFlag` 为沿用旧名，与编码无关）：
 
 | tag | 字段名 | @ 元素中装的东西 |
 | --- | ------ | ---------------- |
 | 45101 | `textContent` | 展示文本，形如 `@某人 `（末尾带一个空格） |
-| 45105 | `bubbleId` | **被 @ 者的 uid** |
+| 45105 | `atTargetUid` | **被 @ 者的 uid**（旧字段名 `bubbleId`） |
 | 45103 | `textEncodingFlag` | **被 @ 者的 uin**（QQ 号） |
 
 `@全体成员` 同样走这条路径，只是 uid / uin 为特殊值。
@@ -79,7 +79,7 @@ const kind = wire.bubbleId ? 'at' : 'text';
 | --- | ------ | ---- | -------- |
 | 45103 | `textEncodingFlag` | uint32 | 文本编码 / 加密标志。**@ 元素中确定装的是被 @ 者 uin** |
 | 45104 | `fontStyle` | uint32 | 字体 / 样式相关 |
-| 45105 | `bubbleId` | string | 气泡 ID。**实际用途见上：@ 的目标 uid** |
+| 45105 | `atTargetUid` | string | **@ 的目标 uid**（旧字段名 `bubbleId`） |
 | 45106 | `textInputState` | uint32 | 文本输入状态 |
 | 45108 | `translationFlag` | uint32 | 翻译 / 转换标志 |
 | 45109 | `linkDetectionFlag` | uint32 | 链接识别标志 |

@@ -8,15 +8,18 @@
 
 | 文件 | 职责 |
 | ---- | ---- |
-| `packages/db/src/group_info/detail.ts` | `group_detail_info_ver1` → `GroupDetail` |
+| `packages/db/src/group_info/detail.ts` | `group_detail_info_ver1` → `GroupDetail`；`group_list` → `GroupDirectoryEntry` |
 | `packages/db/src/group_info/member.ts` | `group_member3` → `GroupMember` |
 | `packages/db/src/group_info/member_level.ts` | `group_member_level_info` → 等级配置 |
 | `packages/db/src/group_info/bulletin.ts` | `group_bulletin` → `GroupBulletin` |
 | `packages/db/src/group_info/essence.ts` | `group_essence` → `GroupEssence` |
 | `packages/db/src/group_info/ext.ts` | `group_ext_list` → `GroupExt` |
 | `packages/db/src/group_info/notify.ts` | `group_notify_list` / `doubt_group_notify_list` → `GroupNotify` |
+| `packages/db/src/group_info/todo.ts` | `group_todo_top_banner` → `GroupTodo` |
 
-所有表都以 **`60001`（群号 groupCode）** 为关联键。
+大多数表以 **`60001`（群号 groupCode）** 为关联键；例外是 `group_todo_top_banner`
+使用 `48901` 存群号，`group_notify_list` / `doubt_group_notify_list` 无 `60001` 列
+（群号封装在 `61004` protobuf 内）。
 
 ---
 
@@ -50,21 +53,30 @@
 | 1000 | `uid` | TEXT | 成员 uid | 已验证 |
 | 1002 | `uin` | INTEGER | 成员 QQ 号 | 已验证 |
 | 64003 | `card` | TEXT | **群名片**（群内专属昵称） | 已验证 |
+| 64004 | `honorIds` | BLOB | `0xFE7_3` tag 12 原样 protobuf：`tag 1` 为群荣誉 ID 列表（`decodeMemberHonorIds`） | 已验证 |
 | 20002 | `nick` | TEXT | 全局昵称 | 已验证 |
 | 64007 | `joinTime` | INTEGER | 入群时间 | 已验证 |
 | 64008 | `lastSpeakTime` | INTEGER | 最后发言时间 | 已验证 |
 | 64009 | `muteUntil` | INTEGER | 禁言截止时间（unix 秒） | 已验证 |
 | 64010 | `adminFlag` | INTEGER | `0` = 普通成员，`1` = 管理员 | 已验证 |
 | 64016 | `memberFlag` | INTEGER | `0`/`NULL` = 在群，`1` = 已退群 | 已验证 |
+| 64017 | `privilege` | INTEGER | 群角色权限：`1` 群主 / `2` 管理员 / `0` 普通成员 | 已验证 |
+| 64018 | `specialConcerned` | INTEGER | `1` 默认 / `2` 群内特别关注 | 已验证 |
+| 64020 | `globalGroupLevel` | INTEGER | 原群魅力等级（`0..11`，历史冻结值） | 已验证 |
+| 64021 | `globalGroupPoint` | INTEGER | 原群魅力积分（历史冻结值） | 已验证 |
 | 64022 | `titleDisplay` | INTEGER | 成员头衔展示配置，见下「头衔展示配置」 | 实测分段 |
 | 64023 | `customTitle` | TEXT | 专属头衔 | 已验证 |
-| 64035 | `memberLevel` | INTEGER | 等级数值 | 已验证 |
+| 64024 | `specialTitleExpireTime` | INTEGER | 专属头衔到期时间戳（`0` / `4294967295` 永久） | 已验证 |
+| 64027 | `mssVipType` | INTEGER | `mssVipType`（会员/官方机器人伴随字段，不能单独判机器人） | 观测一致 |
+| 64029 | `autoRemark` | TEXT | 好友备注（无备注时回落昵称快照） | 观测一致 |
+| 64031 | `specialShield` | INTEGER | 群内屏蔽发言标记 | 已验证 |
+| 64034 | `memberRealLevel` | INTEGER | 真实群等级 | 已验证 |
+| 64035 | `memberLevel` | INTEGER | 展示群等级（官方机器人 `310` 常为 NULL） | 已验证 |
 
 成员列表的排序约定（`listMembersInGroup`）：**群主最前**（`uid = group_detail_info_ver1.60002`
 置顶）、其次管理员（`64010 DESC`）、再按入群时间升序 —— 与 QQ 群成员页的顺序一致。
 查询默认过滤 `64016 = 0 OR NULL`，只列在群成员。
 
-显示名取 `card || nick`（群名片优先，与 QQ 一致）。
 显示名取 `card || nick`（群名片优先，与 QQ 一致）。
 
 ### 头衔展示配置（`64022`）
@@ -75,6 +87,7 @@
 | --- | --- | --- |
 | `300` | 强制群主 | 群主，忽略专属头衔 |
 | `301` | 强制管理员 | 管理员，忽略专属头衔 |
+| `310` | 官方机器人（如 Q 群管家 / 小冰） | 机器人（中性微标，忽略专属头衔） |
 | `332` | 班主任（校园群身份） | 班主任，忽略专属头衔 |
 | `333` | 老师（校园群身份） | 老师，忽略专属头衔 |
 | `334` | 家长（校园群身份） | 家长，忽略专属头衔 |
@@ -174,6 +187,38 @@
 | 16 | 被撤销管理员（无需审批，处理人见 61006） |
 
 未列出的事件类型也会显示为「群通知」，保留群名、成员、时间和附言。
+
+## 八、`group_list` — 当前在群名册
+
+当前已加入群聊的权威目录（独立于 `group_member3` 局部缓存），由 `GroupDetailDb.listDirectory`
+与 `searchIdentities` 读取。
+
+| 列 | 字段名 | 类型 | 含义 | 置信度 |
+| -- | ------ | ---- | ---- | ------ |
+| 60001 | `groupCode` | INTEGER | 群号 | 已验证 |
+| 60018 | `role` | INTEGER | 我在本群的角色：`4` 群主 / `3` 管理员 / `2` 普通成员 | 已验证 |
+| 60022 | `pinned` | INTEGER | `1` = 已置顶 | 已验证 |
+| 60252 | `notifyLevel` | INTEGER | 群消息接收/免打扰级别（旧库缺列时按 NULL 处理） | 观测一致 |
+| 60281 | `unnamed` | INTEGER | `0` = 未命名群（旧库缺列时按 NULL 处理） | 观测一致 |
+| 60006 | `memberCount` | INTEGER | 群人数 | 已验证 |
+
+## 九、`group_todo_top_banner` — 群待办顶部横幅
+
+群待办（顶部横幅）的本地只读投影（一行一个群），只有使用过群待办的账号或版本才会建表；
+表缺失或横幅带 `isDisappear = true` 占位行时按无待办处理。对应 `GroupTodoDb`
+（`packages/db/src/group_info/todo.ts`）与 `GroupTodoTopBannerColumn`
+（`packages/codec/src/proto/group_info/todo.ts`）。
+
+| 列 | 字段名 | 类型 | 含义 | 置信度 |
+| -- | ------ | ---- | ---- | ------ |
+| 48901 | `groupCode` | INTEGER | 群号（注意本表不用 `60001`） | 已验证 |
+| 48902 | `banner` | BLOB | protobuf 待办横幅载荷 | 已验证 |
+
+`48902` 解码路径：`48902 → banner(1)`，有效群待办为 `bizType(1) = 15` 且 `isDisappear(4) != true`，
+含 `bannerType(2)`、`msgId(3)`（`"{msgSeq}_{msgRandom}"`）、`expireTime(8)` 与新式 `commonBanner(20)`
+（`ui(1)` 里的 `iconUrl`/`preText`/`text`、`jumpInfo(2)` 里的 `jumpType=3` 与 `jumpParam` JSON
+`{"seq":...,"random":...}`、`createTime(3)`、`updateTime(4)`）；旧式 `todoBanner(12)` 作正文回退，
+外层 `3` 同为 `msgSeq`。完整原消息元素按 `msgSeq`/`msgRandom` 回查 `nt_msg.db → group_msg_table`。
 
 ---
 

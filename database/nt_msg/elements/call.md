@@ -105,11 +105,11 @@ QQ 已经排好版的 `callSummary`（WeQ 的 `QqCall` 就是这么做的）。
 | 场景 | 组件 | 形态 |
 | ---- | ---- | ---- |
 | 私聊全部 | `QqCall` | 气泡内联：图标 + `callSummary`，失败/拒绝/未接标红 |
-| 群聊「发起」(1/26) | `QqCall` | 同上，气泡带发起人头像与昵称 |
-| 群聊「已结束」(16/25) | `GroupCallEndedMessage` | 居中灰条，无发送者 |
+| 群聊「发起」(1/26/27) | `QqCall` | 同上，气泡带发起人头像与昵称 |
+| 群聊「已结束」(16/25/29) | `GroupCallEndedMessage` | 居中灰条，无发送者 |
 
-分流在 `apps/desktop/src/renderer/src/im-template/template/chatPane.tsx` 的
-`grayTipOf()` 里：CALL 元素且 `subType ∈ {16, 25}` 的走灰条 band，其余照常走气泡。
+分流在 `apps/desktop/src/renderer/src/im-template/template/messageRow.shared.ts` 的
+`grayTipOf()` 里：CALL 元素且 `subType ∈ {16, 25, 29}`（`GROUP_CALL_ENDED_SUBTYPES`）的走灰条 band，其余照常走气泡。
 
 ## 五、排查工具
 
@@ -117,13 +117,13 @@ QQ 已经排好版的 `callSummary`（WeQ 的 `QqCall` 就是这么做的）。
 
 ```text
 # 看表的列
-get_db_columns  { db: "msg.db", table: "group_msg_table" }
+get_db_columns  { dbName: "nt_msg.db", table: "group_msg_table" }
 
 # 按 rowid 看整行
-execute_sql     { db: "msg.db", sql: "SELECT * FROM group_msg_table WHERE rowid = <rowid>" }
+execute_sql     { dbName: "nt_msg.db", table: "group_msg_table", sql: "SELECT * FROM group_msg_table WHERE rowid = <rowid>" }
 
 # 统计 CALL 元素的 (40011, 40012) 组合
-execute_sql     { db: "msg.db", sql: "SELECT \"40011\",\"40012\",COUNT(*) FROM group_msg_table GROUP BY \"40011\",\"40012\"" }
+execute_sql     { dbName: "nt_msg.db", table: "group_msg_table", sql: "SELECT \"40011\",\"40012\",COUNT(*) FROM group_msg_table GROUP BY \"40011\",\"40012\"" }
 ```
 
 ---

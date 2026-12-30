@@ -217,7 +217,8 @@ recent-contact 预览（对照）：
   自己取「该会话里自己发的第一条消息的 tinyId」+ 主账号资料库的 QQ 号/昵称；
   **`senderUin` 统一为空串** —— 频道消息不可能是漫游拉来的，没有 uin 可填。
 
-IPC 路径见 `apps/desktop/src/main/ipc/routers/account.ts`（`account.guildDirect.*`）。
+IPC 路径见 `apps/desktop/src/main/ipc/routers/account.ts`
+（`account.guildDirectListSessions` / `guildDirectLatest` / `guildDirectBefore` / `guildDirectAfter` / `guildDirectAround` / `guildDirectStartExport`）。
 
 ## 六、未解析部分
 

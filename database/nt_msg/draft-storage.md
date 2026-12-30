@@ -37,7 +37,7 @@
 
 | 列 | 字段名 | 类型 | 含义 | 置信度 |
 | -- | ------ | ---- | ---- | ------ |
-| 43001 | `storageKey` | TEXT | 行主键。格式 `0_{chatType}_{会话标识}`，见第四节 | 观测一致 |
+| 43001 | `storageKey` | TEXT | 行主键。格式 `0_{chatType}__{会话标识}`（双下划线），见第四节 | 观测一致 |
 | 43002 | `entry` | BLOB | protobuf 载荷，见第三节 | 已验证 |
 
 建表语句与同库的 `hidden_session_storage_table_v1` 完全同构：
@@ -145,9 +145,9 @@ tag 取值直接沿用消息行与 `recent_contact_v3_table` 的同一套约定
 行键把会话身份拼进字符串里，与载荷里的 `40010` + `40021` 一一对应：
 
 ```text
-0_{chatType}_{会话标识}
+0_{chatType}__{会话标识}
 │    │           └─ c2c：对端 uid；群：群号
-│    └─ 40010 会话类型（数字）
+│    └─ 40010 会话类型（数字），后接双下划线 `__`
 └─ 固定前缀 "0"，含义未定
 ```
 
@@ -240,26 +240,18 @@ SELECT "43002" FROM draft_storage_table_v1 WHERE "43001" = '0_1__<uid>';
 | 层 | 位置 | 干什么 |
 | -- | ---- | ------ |
 | codec | `packages/codec/src/proto/msg/43002_draft.ts` | `43002` 载荷的 protobuf 形状（40800 按 `repeated ElementWire` 声明） |
-| db | `packages/db/src/contact/draft.ts` | `DraftDb`：整表读 / 单会话读 / 整行写 / 删；元素逐个走 `decodeElement` |
+| db | `packages/db/src/contact/draft.ts` | `DraftDb`：整表读 / 单会话读（`getSnapshot`） / 比较更新写入（`compareAndSave`）/ 删；元素逐个走 `decodeElement` |
 | db | `packages/db/src/contact/recent_contact.ts` | `RecentContactDb.setDraftTime`：同步会话列表镜像 `41108` / `41136` |
-| service | `packages/service/src/account/draft.ts` | `DraftService`：把「写草稿」组合成「写本表 + 同步 recent_contact」 |
-| IPC | `apps/desktop/src/main/ipc/routers/account.ts` | `account.listDrafts` / `account.saveDraft` |
-| 渲染层 | `apps/desktop/src/renderer/src/im-template/template/draftElements.ts` | 元素数组 ↔ 输入框文本（输入框表达不了的元素编成元素 token 无损往返） |
+| service | `packages/service/src/account/draft.ts`、`packages/service/src/bootstrap/client_state.ts` | `DraftService` 组合写草稿表与同步 `recent_contact`；`ClientStateService.saveExternalDraft` 负责跨端/外存草稿的乐观并发控制 |
+| IPC | `apps/desktop/src/main/ipc/routers/account_conversations.ts` | 挂在 `account` 路由下的 `account.listDrafts` / `account.saveDraft` |
+| 渲染层 | `apps/desktop/src/renderer/src/im-template/template/draftElements.ts`、`apps/desktop/src/renderer/src/lib/composerDraftRecovery.ts`、`apps/desktop/src/renderer/src/views/workspace/useWorkspaceDrafts.ts` | 元素数组 ↔ 输入框文本转换、本地恢复快照（`localStorage`）与切会话/失败重试持久化 |
 
-写入时机（不做逐字写，也不回落到本地缓存）：
+持久化策略分为「本地即时恢复快照」与「写回 `draft_storage_table_v1`」两层：
 
-- **离开会话**时，把上一个会话的脏草稿写回。实现上盯的是「当前会话 id 变化」这一个
-  事件，因此「点侧边栏切换 / 会话内返回 / 搜索结果跳转 / 从隐藏会话选择器进入」四条
-  离开路径都会落库 —— 而不是只在点侧边栏那一条上做；
-- **离开消息页**时，把当前所有脏草稿写回；
-- **应用退出 / 窗口关闭**（`beforeunload`）时尽力再写一次。
-
-「清空输入框」也要落成一次写库：正文为空 ⇒ 删掉草稿行并把 `41108` 归零。内存副本里
-**保留 key、存空串**来表达这件事（不是 `delete`）—— 否则「清空了」和「这次没动过」
-在内存里无法区分，落库时会把上一次的旧正文又写回去。
-
-WeQ 意外退出导致没写成，就按**没有草稿**处理 —— 不往本地缓存回落。写库失败（QQ
-离线、库被锁）同样直接失败并丢这次草稿。
+- **输入时同步写本地恢复快照**：每次编辑会即时写入 `localStorage`（前缀 `weq:composer-draft:v1:`，`composerDraftRecovery.ts`），应用崩溃或刷新后通过 `loadSnapshots()` 恢复未落库的输入内容；
+- **离开时机写回 QQ 草稿表**：**离开会话**（侧边栏切换 / 会话内返回 / 搜索跳转 / 隐藏会话切入）、**离开消息页**以及**窗口关闭**（`beforeunload`）时，经 `resolveDraftSave` 调 `saveExternalDraft` → `DraftDb.compareAndSave`（校验 `"43001" = ? AND "43002" = ?` 乐观并发更新）写回 `draft_storage_table_v1` 并同步 `recent_contact_v3_table.41108`；
+- **清空输入框**同样落成一次写库：正文为空 ⇒ 删掉草稿行并把 `41108` 归零。内存副本里**保留 key、存空串**来区分「主动清空」和「未编辑」，避免落库时把旧正文写回；
+- **写库失败不丢草稿**：QQ 离线或数据库被锁导致写库失败时，本地恢复快照继续保留，并由 `useWorkspaceDrafts.ts` 注册 `rememberClientRetry` 延迟重试，不直接丢弃当前草稿。
 
 ---
 

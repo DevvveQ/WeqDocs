@@ -51,8 +51,8 @@
 | --- | ------ | ---- | ---- |
 | 45915 | `isAiVoice` | bool | **AI 声聊标记**，见上 |
 | 45923 | `pttTranscript` | string | **QQ 自带的语音转文字结果**，缓存在行上。跑过一次「转文字」之后才有；转录结果为空时是空字符串 |
-| 45924 | — | uint32 | **转录完成标记**，恒为 1，见下节 |
-| 45926 | — | uint32 | **转录完成标记**，恒为 2，见下节 |
+| 45924 | `pttFlag45924` | uint32 | **转录完成标记**，恒为 1，见下节 |
+| 45926 | `pttFlag45926` | uint32 | **转录状态标记**，观测到 2 与 3，不能单凭此值判断是否有转写文字，见下节 |
 | 45905 | `pttVoiceId` | string | 服务端语音 id，如 `98PO#bjWUtk8qVPcpAiG57xZrOeS28AXRNmR` |
 | 45550 | `transferState` | uint32 | 传输状态 |
 | 45511 | `picTransferState` | uint32 | 传输状态 |

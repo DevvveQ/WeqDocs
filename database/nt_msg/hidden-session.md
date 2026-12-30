@@ -111,12 +111,10 @@ SELECT "43001","43002" FROM hidden_session_storage_table_v1;
 ## 六、前端渲染
 
 - 主会话列表里**排除**本表命中的会话（`MainView.tsx` 过滤时同时查两表）；
-- 会话列表通过 `conversationLists.tsx` 中的聚合入口打开隐藏会话，保留数量提示；旧独立 `HiddenSessionRow` 已退役；
-- 点开后是 `MergedSessionPanel`（`kind = 'hidden'`），只渲染 `resolvable: true` 的行；
-  面板里的 `resolvable` 已经蕴含「两表都有」的判定，前端不再判一次；
+- 会话列表通过 `conversationLists.tsx` 中的聚合入口（`row.type === 'merged'`、`mergedKind = 'hidden'`）在会话目录里就地切入隐藏会话列表，保留数量提示，只渲染 `resolvable: true` 的行；`resolvable` 已经蕴含「两表都有」的判定，前端不再重复判断；
 - **注意**这里的 `chatType` 是枚举名字符串（如 `"KCHATTYPEGROUP"`），不是数字 ——
   判群聊要走 `classifyChatType`，不能拿 `typeof === 'number'` 硬判，否则群聊永远落进单聊分支；
-- IPC 路径：`account.listHiddenSessions`（`apps/desktop/src/main/ipc/routers/account.ts`）。
+- IPC 路径：`account.listHiddenSessions`（定义于 `apps/desktop/src/main/ipc/routers/account_conversations.ts`，挂载在 `account` 路由下）。
 
 ---
 

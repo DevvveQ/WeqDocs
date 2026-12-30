@@ -7,8 +7,8 @@ ARK 是 QQ 的结构化卡片消息：分享链接、小程序、群公告卡、
 
 wire 层极其简单——**只有三个字段**，真正的内容全在一段 JSON 字符串里。
 
-**渲染支持**：WeQ 已支持 **21 个** `app` 类型的精确渲染，覆盖官方资源包里的常见卡片。
-详见 `apps/desktop/src/renderer/src/components/ark/` 里的 `arkCards.ts` / `QqArk.tsx`。
+**渲染支持**：WeQ 已支持 **20 个** `app` 类型的精确渲染，覆盖官方资源包里的常见卡片。
+详见 `packages/service/src/common/arkCards.ts`（渲染侧 `apps/desktop/src/renderer/src/components/ark/arkCards.ts` 仅作重导出）与 `apps/desktop/src/renderer/src/components/ark/QqArk.tsx`。
 
 ---
 
@@ -78,13 +78,13 @@ if (payload.view === 'pubAdArkView') {
 WeQ 的判别式是 `app`（如 `com.tencent.structmsg`）而不是 `view`——
 因为 QQ 官方的 ark 资源包本身就是按 app 组织的。
 
-渲染链路（`apps/desktop/src/renderer/src/components/ark/`）：
+渲染链路：
 
 | 文件 | 职责 |
 | ---- | ---- |
-| `ark-cards.generated.json` | **机械提取**的绑定表：`app → metaKey → { jump, slots, bindings }` |
-| `arkCards.ts` | 在其上叠加**人工策展**（布局归类 + 标准字段兜底），产出渲染器直接消费的 `ArkValues` |
-| `QqArk.tsx` | 按布局类型渲染 |
+| `packages/service/src/common/ark-cards.generated.json` | **机械提取**的绑定表：`app → metaKey → { jump, slots, bindings }` |
+| `packages/service/src/common/arkCards.ts` | 在其上叠加**人工策展**（布局归类 + 标准字段兜底），产出渲染器直接消费的 `ArkValues` |
+| `apps/desktop/src/renderer/src/components/ark/QqArk.tsx` | 按布局类型渲染 |
 
 ### 数据从哪来
 
@@ -135,7 +135,7 @@ WeQ 的判别式是 `app`（如 `com.tencent.structmsg`）而不是 `view`——
 `slots` 是在其之上自动归一化出的语义槽位（长尾 app 的兜底）；
 常见 app 的权威槽位在 `arkCards.ts` 里手写覆盖。
 
-### 已收录的 18 个 app
+### 已收录的 20 个 app
 
 `defaultMetaKey` 是 payload 的 `meta` 里没有任何已知变体时的兜底选择。
 
@@ -147,12 +147,14 @@ WeQ 的判别式是 `app`（如 `com.tencent.structmsg`）而不是 `view`——
 | `com.tencent.mobileqq.cardshare` | contact | contact |
 | `com.tencent.music.lua` | music | music |
 | `com.tencent.od` | pic | pic, news, music, video, contact, messages, miniapp |
+| `com.tencent.qianbao` | message | message |
 | `com.tencent.qidian.general` | pic | pic, transfercontact |
 | `com.tencent.qqgxh.general` | pic | pic, news, music, video, contact, messages, miniapp |
+| `com.tencent.qqvip.public` | singlepic | singlepic |
 | `com.tencent.qun.invite` | pic | pic, news, music, video, contact, messages, miniapp |
 | `com.tencent.structmsg` | news | news, music, video, contact, messages |
 | `com.tencent.tdoc.qqpush` | pic | pic, news, music, video, contact, messages, miniapp |
-| `com.tencent.template.public` | mail | mail, singlePic |
+| `com.tencent.template.public` | mail | mail, singlePic, multiPic |
 | `com.tencent.template.qqfavorite.share` | news | news |
 | `com.tencent.tianxuan.share` | pic | pic, news, music, video, contact, messages, miniapp |
 | `com.tencent.together` | invite | invite |
@@ -186,7 +188,7 @@ WeQ 的判别式是 `app`（如 `com.tencent.structmsg`）而不是 `view`——
    | miniapp | appBlock |
    | invite | mediaBlock |
    | mail | news |
-   | singlePic | appBlock |
+   | singlePic / multiPic / singlepic | appBlock |
 
 3. 两张表都没命中 → `generic`（仍然带槽位值，好过纯猜）。
 

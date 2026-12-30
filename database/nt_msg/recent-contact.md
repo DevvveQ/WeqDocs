@@ -42,7 +42,7 @@ WeQ 实际读取的列（`SELECT` 见 `recent_contact.ts`），按用途分组�
 | 40010 | `chatType` | INTEGER | 会话类型，见下方 [ChatType](#四chattype会话类型) | 已验证 |
 | 40021 | `targetUid` | TEXT | **会话标识**：c2c 是对端 uid，群是群号 | 已验证 |
 | 40030 | `targetUin` | INTEGER | 会话对端的 QQ 号（c2c 用；无则 0） | 已验证 |
-| 40027 | — | INTEGER | 会话 sortNo，同 `nt_uid_mapping_table.48901`，与消息表的分区列同义 | 观测一致 |
+| 40027 | — | INTEGER | 群聊对应群号；实测 c2c 行此处恒为 `1`，并非 `nt_uid_mapping_table.48901`（查 `c2c_msg_table` 分区仍须查 `nt_uid_mapping_table.48901`） | 观测一致 |
 
 > 注意 `40021` 一列同时兼任「好友 uid」和「群号」两种身份 —— 靠 `40010` 区分。
 > 这与消息表的 `40021` 是同一约定。
@@ -92,7 +92,7 @@ WeQ 实际读取的列（`SELECT` 见 `recent_contact.ts`），按用途分组�
 `41220` 是逆向出来的：开关某个群的免打扰、前后各 dump 一次整行做 diff，只有这一列变。
 84 个群被这一列干净二分。`msg_unread_info_table` 里**没有**免打扰字段，别去那边找。
 
-判定写法（`MainView.tsx`）：
+判定写法（`packages/service/src/common/notification_settings.ts`，对外导出 `@weq/service/notification-settings`）：
 
 ```ts
 function mutedFromNotifyLevel(notifyLevel: number | undefined): boolean {
@@ -106,7 +106,7 @@ function mutedFromNotifyLevel(notifyLevel: number | undefined): boolean {
 
 | 列 | 字段名 | 类型 | 含义 | 置信度 |
 | -- | ------ | ---- | ---- | ------ |
-| 41103 | `topTime` | INTEGER | **置顶时间**，unix 秒。与 [recent_contact_top_table](recent-contact-top.md) 的同名列逐秒相等；未置顶为 0 | 已验证 |
+| 41103 | `topTime` | INTEGER | **置顶时间**，unix 秒。置顶时与 [recent_contact_top_table](recent-contact-top.md) 同名列逐秒相等；取消置顶后可能仍残留旧值，判置顶须看 `41104 = 1` 或置顶表 | 已验证 |
 | 41104 | `pinned` | INTEGER | **置顶标记**：`1` = 已置顶，`0` = 未置顶 | 已验证 |
 | 41108 | `draftTime` | INTEGER | **草稿更新时间**，unix 秒。与 [draft_storage_table_v1](draft-storage.md) 同会话行的 `40050` 逐秒相等；无草稿为 0 | 已验证 |
 
@@ -170,25 +170,26 @@ bit 47（`2^47 = 140737488355328`），排序时一次比较就能把置顶组�
 
 ## 三、`40051` — 外显预览
 
-会话列表里那句「张三：[图片]」的来源。它是 protobuf，外壳里只有一个 tag 同为 `40051` 的子消息：
+会话列表里那句「张三：[图片]」的来源。它是 protobuf，外壳里的 tag `40051` 是**可重复的** `PreviewElementWire` 列表（`packages/codec/src/proto/msg/40051.ts`）：
 
 ```text
 40051 (BLOB)
-└── 40051  PreviewElementWire     ← 单个消息段，不是列表
-    ├── …  与 40800 的 ElementWire 完全相同的全部字段
-    └── 49093  displayText        ← 会话列表外显文本
+└── 40051  repeated PreviewElementWire   ← 可含多个消息段（如机器人消息为 [markdown, text]）
+    ├── …      与 40800 的 ElementWire 同构的字段
+    ├── 49093  displayText               ← 会话列表外显文本
+    └── 49099  markdownContent49099      ← 机器人 Markdown 卡片可见正文
 ```
 
 理解要点：
 
-- **它就是一个 `ElementWire`**（结构见 [40800 解析](40800.md)），只是**单个**，不是 `repeated`。
-  多消息段的消息（图 + 文）只挑第一段做预览。
-- **多出来的只有一个 tag：`49093`**，装的是最终外显文本。图片消息这里就是 `"[图片]"`，
-  外显文案由 QQ 直接写入库中，解析方不需要按类型自行拼装。
+- **每一项都是一个 `PreviewElementWire`**（与 [40800 解析](40800.md) 的 `ElementWire` 同构）。多数普通消息只有 1 项，但机器人 Markdown 等场景会出现多项，因此解析层同时保留完整数组 `previewElements`，并由 `pickPreviewElement` 选出主预览项。
+- **主预览选取优先级**：先找含可见文本的 `text` 段，其次找带非空 `displayText`（`49093`）的段，最后回退到第一项。图片消息的 `49093` 直接就是 `"[图片]"`，由 QQ 写入库中。
+- **机器人 Markdown 预览**：`49099`（`markdownContent49099`）存放可见正文，优先作为列表预览文本。
 
 | tag | 字段名 | 类型 | 含义 | 置信度 |
 | --- | ------ | ---- | ---- | ------ |
 | 49093 | `displayText` | string | 会话列表外显的最新消息文本 | 已验证 |
+| 49099 | `markdownContent49099` | string | 机器人 Markdown 卡片可见正文（列表预览优先使用） | 已验证 |
 
 解码同样先过 `sanitizeBytes` 容错（原因见 [40800 / 容错解码](40800.md#六容错解码sanitizebytes)），
 一个猜错类型的 tag 不至于让整个会话列表少一行。
@@ -234,6 +235,7 @@ bit 47（`2^47 = 140737488355328`），排序时一次比较就能把置顶组�
 | 40 | KCHATTYPEWEIYUN | 微云 |
 | 41 | KCHATTYPEFAV | 收藏 |
 | 42 | KCHATTYPEADELIE | Adelie（内部） |
+| 45 | KCHATTYPEAIASSISTANT | QQ AI 助手（小Q），会话与消息在 `ai_session_table` / `ai_assistant_msg_table`，见 [ai-assistant](ai-assistant.md) |
 | 104 / 109 | KCHATTYPEMATCHFRIEND(FOLDER) | 交友匹配（及其折叠） |
 | 105 / 116 | KCHATTYPEGAMEMESSAGE(FOLDER) | 游戏消息（及其折叠） |
 | 106 ~ 112 | KCHATTYPENEARBY* | 附近的人相关（助手 / 折叠 / 互动 / 打招呼折叠） |
@@ -263,7 +265,7 @@ bit 47（`2^47 = 140737488355328`），排序时一次比较就能把置顶组�
 
 ```sql
 SELECT "40003","40010","40020","40021","40030","40050","40051",
-       "40090","40093","40094","40095","41110","41135","41148","41220","60001"
+       "40090","40093","40094","40095","41103","41104","41110","41135","41148","41220","60001"
 FROM recent_contact_v3_table
 WHERE "40010" NOT IN (16)          -- 排除频道元信息行
 ORDER BY "40050" DESC

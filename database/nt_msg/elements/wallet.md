@@ -19,6 +19,7 @@ LUCKY(3) 与 DESIGNATED(8) 为**实测确认**（对比同群的拼手气红包�
 | 6 | PASSWORD | 口令红包 |
 | 8 | DESIGNATED | **专属红包**（指定领取人），会额外带 `48420` |
 | 15 | VOICE | 语音红包 |
+| 16 | GROUP_RECEIPT | **群收款**，`walletDetail.48461` 内嵌收款人列表 |
 
 ## 二、主要字段
 
@@ -46,7 +47,7 @@ LUCKY(3) 与 DESIGNATED(8) 为**实测确认**（对比同群的拼手气红包�
 | 48446 / 48447 | `flag48446` / `flag48447` | string | 未知 |
 | 48449 / 48450 | `flag48449` / `flag48450` | uint32 | 未知 |
 | 48451 / 48452 / 48453 | `flag4845x` | string | 未知 |
-| 48461 | `flag48461` | bytes | 未知 |
+| 48461 | `receiptList` | message | **群收款收款人列表**（`ReceiptListWire`：`5 skinId` uint32，`8 repeated ReceiptPayerWire { 1 uin uint64, 2 amount uint32（分） }`） |
 
 ## 四、`walletExt`（48421）
 
@@ -68,7 +69,7 @@ LUCKY(3) 与 DESIGNATED(8) 为**实测确认**（对比同群的拼手气红包�
 | 48404 / 48405 / 48406 / 48407 / 48408 | uint32 |
 | 48410 | string |
 | 48411 | uint32 |
-| 48417 | bytes |
+| 48417 | `bytes`（`ElementWire` 防御性字段 `walletFlag48417`，对应结构 `WalletFlag48417Wire`：`1 flag1` uint32、`2 packetId` bytes、`3 orderId` string） |
 | 48418 | string |
 | 48419 | uint32 |
 | 48437 / 48438 | uint32 |

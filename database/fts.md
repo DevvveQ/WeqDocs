@@ -16,7 +16,10 @@ QQ 自带的**消息全文搜索索引**，两个独立的库：
 | ---- | ---- |
 | `packages/db/src/msg/buddy_msg_fts.ts` | 私聊搜索（`BuddyMsgFtsDb`） |
 | `packages/db/src/msg/group_msg_fts.ts` | 群聊搜索（`GroupMsgFtsDb`） |
-| `packages/db/src/msg/search_index.ts` | WeQ 自建的 trigram FTS5 加速索引（`MsgSearchIndexDb`） |
+| `packages/db/src/msg/source_search.ts` | 直读 QQ 源 FTS5 索引（`SourceMsgSearchDb`，现行主链路） |
+| `packages/db/src/msg/source_search_contract.ts` | 源库 FTS5 虚表结构与分词器契约校验 |
+| `packages/db/src/msg/search_index.ts` | 历史遗留的自建 trigram 副本索引（`MsgSearchIndexDb`，运行时已退役） |
+| `packages/service/src/common/search_index_retirement.ts` | 安全退役并清理历史自建索引目录 |
 | `packages/db/src/msg/types.ts` | `BuddyMsgFtsHit` 命中结构 |
 | `packages/service/src/account/msg_search.ts` | service 层组装（uid → sortNo 翻译等） |
 
@@ -26,16 +29,20 @@ QQ 自带的**消息全文搜索索引**，两个独立的库：
 
 以 `buddy_msg_fts.db` 为例：
 
-- `buddy_msg_fts` —— **普通内容表**：拍平的消息文本 + 身份键列（WeQ 读的就是它）；
+- `buddy_msg_fts` —— **普通内容表**：拍平的消息文本 + 身份键列；
 - `buddy_msg_fts_fts` —— 建在内容表上的 **FTS5 虚表**，声明
-  `tokenize = 'pinyin_letter 0'`。
+  `tokenize = 'pinyin_letter 0'`（少数来源为 `trigram`）。
 
-### 为什么 WeQ 不用 QQ 的 FTS5 表
+### 如何查询 QQ 的 FTS5 表
 
-`pinyin_letter` 是 QQ 私有分词器，我们的 SQLCipher 构建里**没有注册**，
-任何打向 `buddy_msg_fts_fts` 的查询直接报 `no such tokenizer: pinyin_letter`。
-所以 WeQ 在内容表上用 `LIKE '%kw%'`（子串匹配，不依赖分词器）粗筛，
-再用 JS 的相关性启发式对候选池重排。
+`nt_helper` 原生 SQLite 构建已注册兼容 `pinyin_letter 0` 查询的分词器（通过
+`weq_qq_pinyin0_query_version() = 'qq-char0-ascii-query-v1'` 校验）以及大小写折叠辅助函数
+`weq_trigram_contains`。因此现行检索优先通过 `SourceMsgSearchDb` **直接向
+`buddy_msg_fts_fts` / `group_msg_fts_fts` 发起 `MATCH` 粗筛**，再用内容表条件精确过滤，
+无需把整库解密复制成明文副本。
+
+如果目标库结构不满足 FTS 契约、存在未索引缺口或原生能力不可用，查询自动回退到内容表上的
+`LIKE '%kw%'` 扫描，再由 JS 按相关性启发式重排，保证搜索功能始终可用。
 
 ## 二、列结构
 
@@ -62,17 +69,19 @@ QQ 自带的**消息全文搜索索引**，两个独立的库：
 
 ## 三、搜索的实现要点
 
-候选池策略（两张表相同）：`LIMIT = max(limit × 20, 100)`，封顶 500 ——
-先按时间倒序粗取一批 LIKE 命中，相关性重排后裁到 `limit`。
-上限防止热词把整表拖进来。
+候选池策略（两张表相同）：按相关性排序时 `LIMIT = min(10000, max(limit × 20, 100))`
+（`RELEVANCE_HARD_POOL_CAP = 10_000`）；按时间排序（`sort: 'recent'`）时封顶 `50_000`
+（`RECENT_HARD_POOL_CAP = 50_000`）。先粗取候选池，相关性重排后再裁到 `limit`，
+避免热词拖爆内存或误截断高分页请求。
 
-群表的两个特殊查询：
+私聊与群聊两张表（`BuddyMsgFtsDb` / `GroupMsgFtsDb`）均支持两类专用查询：
 
-- **按文件名搜**：只匹配 `41702`；
-- **热词的会话排行**：`GROUP BY 40027` 统计命中数取 Top —— 内层 `LIMIT 200000`
-  有界扫描，超热词的计数是近似值，但 Top 会话足够正确。
+- **按文件名搜**（`searchFiles` / `searchFilesByKeyword`）：只匹配 `41702`；
+- **热词的会话排行**（`topConversationsByKeyword`）：`GROUP BY 40027` 统计命中数取 Top ——
+  内层 `LIMIT 200000` 有界扫描，超热词的计数是近似值，但 Top 会话足够正确（私聊分区键
+  为 sortNo，调用方经 `UidMap` 反查 uid）。
 
-WeQ 的读法：
+WeQ 的回退 `LIKE` 读法：
 
 ```sql
 SELECT "40001","40010","40021","40020","41701","40050","41702","40003"
@@ -82,29 +91,25 @@ ORDER BY "40050" DESC
 LIMIT ?;
 ```
 
-## 四、WeQ 自建的 trigram 加速索引
+## 四、直读 QQ 源 FTS5 索引（`SourceMsgSearchDb`）
 
-`LIKE '%kw%'` 没有任何索引能帮上忙：群表 149 万行的一次子串扫描要数秒，
-`GROUP BY` 排行更慢。WeQ 的解法（`MsgSearchIndexDb`）：
+`UnifiedSearchService` 现行使用 `SourceMsgSearchDb` 直接查询 QQ 源库，
+**不解密复制整库、不自建派生库、不做增量同步**：
 
-1. native 把加密源库解成**明文 SQLite** 文件：小于 512 MiB 使用
-   `fastDecryptDatabase`（518MB 群库约 1.3s），更大的库自动使用按页读取的
-   `safeDecryptDatabase`。快速路径会把整库读入连续内存，超过 Electron 的
-   分配上限会直接终止进程，无法由 `try/catch` 或 worker 线程捕获；
-2. 在明文库里建 `fts5(tokenize='trigram')` 虚表 `weq_fts_idx`，
-   一条 `INSERT INTO … SELECT` 灌满 —— 我们的构建带 trigram 分词器；
-3. 之后 MATCH 查询毫秒级返回；建完**drop 掉源内容表**省磁盘。
+1. **只读契约校验**（`probe`）：在同一次只读查询里读取 `schema_version`、`pragma_table_info`
+   与 `*_fts` 的 `CREATE VIRTUAL TABLE` DDL，经 `sourceFtsContract` 核验主键 `41700`、
+   内容表绑定及分词器（`pinyin_letter 0` 或 `trigram`），再检查 `*_fts_docsize` 与内容表的覆盖度；
+2. **FTS5 锚点粗筛 + 精确过滤**：把搜索词抽成 FTS 锚点短语后在 `*_fts` 上执行 `MATCH`
+   （`likeCandidates` / `page` / `topPartitions`），同时补并少量尚未入 `*_fts_docsize` 的缺口行，
+   再对候选行做 `LIKE` 或 `weq_trigram_contains` 精确匹配；
+3. **版本变更与降级**：每次查询一并核对文件 `dev:ino`、`-wal`/`-journal` 修订与 `schema_version`，
+   来源变化或索引不可用时自动失效并回退内容表 `LIKE` 扫描。
 
-配套机制：
-
-- **增量同步**按会话走 `40003`（msgSeq）水位线，从加密源小批量读入；
-- **不能用全局 rowid/msgId 游标**：`41700/40001` 是 QQ 自己分配的，
-  新插的行可能排在历史最大值之下，rowid 游标会静默漏行 ——
-  改用 `weq_fts_keys` 表记录每个已索引的 srcRowid，重跑/崩溃/重试都不会重复建索引；
-- 源库指纹同时记录 `.db` 与 `-wal`（QQ 常驻 WAL 模式，主文件 size/mtime 不动）；
-- 索引 schema 变更用 `weq_fts_meta` 版本号（当前 `'5'`）强制全量重建；
-- 任何失败（QQ 占用、解密失败…）**回退到 LIKE 扫描**，搜索功能永不因索引挂掉。
-
+> **历史说明**：早期版本曾通过 `MsgSearchIndexDb`（`packages/db/src/msg/search_index.ts`）
+> 解密源库并在本地自建 `weq_fts_idx` trigram FTS5 副本库。该方案已从运行时退役，
+> 旧的 `buddy_msg_fts/index.db`、`group_msg_fts/index.db` 缓存目录由
+> `retireSearchIndex`（`packages/service/src/common/search_index_retirement.ts`）校验后自动清理。
+>
 > 导入的静态备份目录可能根本没有 fts 库 —— 这是常态而非错误，
 > 路径解析返回 `null`，搜索降级为不可用或走主库扫描。
 

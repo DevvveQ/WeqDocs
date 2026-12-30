@@ -101,11 +101,10 @@ SELECT "1005","40050","49740" FROM recent_contact_delete_storage;
 - 主会话列表里删除会话**自然不出现**（recent 表的行已经没了），不需要主动过滤 ——
   这是它与隐藏会话在 `MainView.tsx` 里处理方式的差别：隐藏会话要显式排除，
   删除会话只需按 `deletedSessions` 数据单独解析出来供点击后打开；
-- 删除会话合并入口（`MergedSessionPanel`，`kind = 'deleted'`）只渲染
-  `resolvable: true` 且 `targetUid` 非空的行；
+- 删除会话合并入口在 `conversationLists.tsx` / `MainView.tsx` 中以目录聚合行（`row.type === 'merged'`、`mergedKind = 'deleted'`）就地切换进入，只渲染 `resolvable: true` 且 `targetUid` 非空的行；
 - c2c 行的昵称/头像走 profile 解析（备注 > 昵称 > qid > uid 兜底），
   群行走群号 → 群名映射，解析不到就显示群号；
-- IPC 路径：`account.listDeletedSessions`（`apps/desktop/src/main/ipc/routers/account.ts`）。
+- IPC 路径：`account.listDeletedSessions`（定义于 `apps/desktop/src/main/ipc/routers/account_conversations.ts`，挂载在 `account` 路由下）。
 
 ---
 

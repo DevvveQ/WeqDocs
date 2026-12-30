@@ -7,10 +7,17 @@
 
 | 文件 | 职责 |
 | ---- | ---- |
-| `packages/db/src/profile/profile_info.ts` | 取行 + 列 → `UserProfile` |
+| `packages/db/src/profile/profile_info.ts` | 取行 + 列 → `UserProfile`（`profile_info_v6`） |
+| `packages/db/src/profile/profile_table.ts` | 旧版备份资料表名探测与回退 |
+| `packages/db/src/profile/buddy.ts` | `buddy_list` 好友名单与分组查询 |
+| `packages/db/src/profile/category.ts` | `category_list_v2` 好友分组读取 |
+| `packages/db/src/profile/buddy_req.ts` | `buddy_req_list_5` 好友申请读取 |
+| `packages/db/src/profile/bot_profile.ts` | `profile_info_adelie` AI 机器人资料读取 |
 | `packages/codec/src/proto/profile/21000.ts` | `21000` 扩展资料列的 protobuf |
 | `packages/codec/src/proto/profile/20057.ts` | `20057` 自定义状态列 |
 | `packages/codec/src/proto/profile/20072.ts` | `20072` 密友关系列 |
+| `packages/codec/src/proto/profile/25011.ts` | `category_list_v2.25011` 分组列表 protobuf |
+| `packages/codec/src/proto/profile/adelie.ts` | `profile_info_adelie` 指令、主题、模型等列 protobuf |
 
 ## 表一览
 
@@ -116,6 +123,7 @@ ORDER BY COALESCE(p."20070", 0) DESC   -- 按密友值排
 | 21001 | 申请方 uid | 已验证 |
 | 20002 | 申请方昵称 | 已验证 |
 | 20004 | 申请方头像 URL | 已验证 |
+| 21508 | **申请附言 / 验证消息**（`verifyMsg`） | 已验证 |
 | 21509 | **来源描述文本**（"QQ群" / "群查找" / "搜索账号"…） | 已验证 |
 | 60001 | **来源群号**（从群里加的才有，否则 0） | 已验证 |
 | 21505 | 请求类型 `BuddyReqType`：0 自己发起、1 对方发起待处理、2–5 同意类结果、6–7 拒绝类结果、13 自己发起等待确认 | 本机样本与 NTQQ 类型定义交叉核对；不是来源类型码，13 不是过期 |
@@ -143,15 +151,17 @@ ORDER BY COALESCE(p."20070", 0) DESC   -- 按密友值排
 | 320002 | 头像 URL | 已验证 |
 | 320003 | 长简介 | 已验证 |
 | 320004 | 欢迎语 | 已验证 |
-| 320007 | 归属方（"@QQ"） | 观测一致 |
+| 320007 | **唤醒指令**（`wakeCommand`，如 `"@QQ"`） | 已验证 |
 | 320008 / 320009 | 资料卡配图 / 背景图 URL | 观测一致 |
+| 320014 | **指令列表**（`commands`，protobuf `BotCommandListBody`：`320293` id / `320294` 指令 / `320295` 说明） | 已验证 |
 | 320068 | **主题色**，形如 `#1E74FF` 的 CSS 十六进制串 | 已验证 |
 | 320047 | 创建/更新时间（unix 秒） | 观测一致 |
 | 320011 | 语音配置（音色 id + 试听 URL），protobuf | 观测一致 |
 | 320084 | 合规声明（规则链接 +《…信息处理规则》标题） | 观测一致 |
 | 320086 | **模型清单**，内嵌 JSON：`{"model_list":["hy3","hy3-think","deepseek-v4-pro",…]}` | 已验证 |
 | 320066 | 功能入口列表（AI 搜索 / 画图 / 录音纪要…图标 + 文案） | 观测一致 |
-| 320065 / 320082 | 资料卡 / 聊天背景素材组 | 推测 |
+| 320065 | **聊天窗背景主题 + 开场白**（`aioTheme`，protobuf `BotAioThemeBody`，含亮/暗背景图与配色、字段 `7` 为小Q 开场白） | 已验证 |
+| 320082 | **资料卡背景主题**（`cardTheme`，protobuf `BotCardThemeBody`） | 已验证 |
 
 > 剩下 60 多个 `3200xx` 列在本机全是 0 或空。这张表 QQ 明显是按「最大化字段」建的，
 > 实际填充的不到三成 —— 与其瞎猜，不如留空。

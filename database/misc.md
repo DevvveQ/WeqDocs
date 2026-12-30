@@ -7,8 +7,8 @@
 
 | 文件 | 职责 |
 | ---- | ---- |
-| `packages/db/src/profile/misc.ts` | `MiscDb.getUserOnlineStatus` |
-| `packages/codec/src/proto/profile/48902.ts` | `48902` 列的 protobuf 定义 |
+| `packages/db/src/profile/misc.ts` | `MiscDb.getUserOnlineStatus` / `listUserOnlineStatuses` |
+| `packages/codec/src/proto/profile/48902.ts` | `48902` 列的 protobuf 定义（含自定义状态与天气扩展） |
 | `packages/service/src/account/online_status.ts` | `OnlineStatusService`：枚举翻译 + 展示文案 |
 
 > 别混淆：这份是**库里缓存的**好友在线状态。WeQ 首页的「本机 QQ 在线实例数」
@@ -28,10 +28,14 @@
 注意 `48901/48902` 这对列号在 `nt_uid_mapping_table` 里是 sortNo/uid 的身份目录，
 在这里是「uid → 状态 blob」的 KV —— 同号不同义，别跨表联想。
 
-WeQ 的读法（点对点查询，不做全表扫描）：
+WeQ 的读法（单人点查 + 批量总览）：
 
 ```sql
+-- 单人点查（getUserOnlineStatus）
 SELECT "48902" FROM online_status_kv_table WHERE "48901" = ?;
+
+-- 缓存总览（listUserOnlineStatuses）
+SELECT "48901", "48902" FROM online_status_kv_table;
 ```
 
 ## 二、`48902` — protobuf 结构
@@ -42,16 +46,27 @@ SELECT "48902" FROM online_status_kv_table WHERE "48901" = ?;
 48902 (BLOB)
 └── 48902  OnlineStatusInnerWire（外壳）
     └── 20320  OnlineStatusDetailWire（detail）
-        ├── 1002   uin         对端 QQ 号
-        ├── 20322  uid         对端 uid
-        ├── 20323  type        主状态，见下表
-        ├── 20324  subType     子状态（趣味状态 id）
-        ├── 20355  statusName  自定义状态文本
+        ├── 1002   uin              对端 QQ 号
+        ├── 20322  uid              对端 uid
+        ├── 20323  type             主状态，见下表
+        ├── 20324  subType          子状态（趣味状态 id）
+        ├── 20325  batteryStatus    uint32，电量状态（subType = 1000 时：低 7 位电量 0–100，bit 7 充电标记）
+        ├── 20355  statusName       自定义状态文本
         └── 20337  extendedPayload  扩展状态负载，按 subType 解释
-            └── subType = 2000：OnlineStatusCustomWire
-                ├── 1  faceId    uint32，表情编号
-                ├── 2  text      string，自定义状态文字
-                └── 3  faceType  uint32，表情类型
+            ├── subType = 2000：OnlineStatusCustomWire（自定义状态）
+            │   ├── 1  faceId       uint32，表情编号
+            │   ├── 2  text         string，自定义状态文字
+            │   └── 3  faceType     uint32，表情类型
+            └── subType = 1030：OnlineStatusWeatherWire（今日天气）
+                ├── 1  condition     string，天气状况
+                ├── 2  conditionCode string，状况代码
+                ├── 3  regionCode    uint32，行政区划代码
+                ├── 4  observedAt    uint32，观测时间（Unix 秒）
+                ├── 5  city          string，城市
+                ├── 6  district      string，区县
+                ├── 7  temperature   string，温度文本
+                ├── 8  flag          uint32，标志位
+                └── 9  tip           string，提示文案
 ```
 
 ## 三、type / subType 枚举
@@ -82,10 +97,12 @@ SELECT "48902" FROM online_status_kv_table WHERE "48901" = ?;
 3. `type = 10` 且 subType 有映射时，显示成 `在线 - 听歌中` 这样的组合；
 4. 行不在表里 / blob 解不出 detail，返回 `null` —— 离线好友本来就没有行。
 
-5. `type = 10`、`subType = 2000` 且自定义文字非空时，优先显示该文字。
+5. `type = 10`、`subType = 2000` 且自定义文字非空时，优先显示该文字；
+6. `type = 10`、`subType = 1030` 时解析 `OnlineStatusWeatherWire` 展示天气/地区/温度；
+   `type = 10`、`subType = 1000` 时解析 `20325`（`batteryStatus`）展示电量百分比与充电状态。
 
-扩展负载 `20337` 保留原字节，仅在已核实的自定义状态（`subType = 2000`）下按 `OnlineStatusCustomWire` 解码；
-其余类型（含天气等）结构尚未核实，不套用该 schema，避免字段类型错配阻断基础状态读取。
+扩展负载 `20337` 在已核实的自定义状态（`subType = 2000`）与今日天气（`subType = 1030`）下按对应 schema 解码；
+其余未核实类型的扩展字节跳过解析，避免字段类型错配阻断基础状态读取。
 
 ---
 

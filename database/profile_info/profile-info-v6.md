@@ -75,7 +75,7 @@
 | 列 | 字段名 | 类型 | 填充率 | 含义 | 置信度 |
 | -- | ------ | ---- | ------ | ---- | ------ |
 | 20070 | `intimacy` | INTEGER | 4.8% | **密友值**（QQ 内部字段 `kU64FriendScore`，由 `buddy_ext_mutual_mark_codec.cc` 解码写入，与亲密关系相关）。WeQ 资料卡、密友值排行、导出及关系图使用这一列 | 已验证 |
-| 20083 | `intimacyScore` | INTEGER | 4.8% | **亲密度**（QQ 内部字段 `kU64IntimacyScore`，由 `buddy_ext_intimacy_codec.cpp` 解码写入，NTQQ 用作搜索排序权重）。WeQ 资料卡可按需开启，默认关闭 | 已验证 |
+| 20083 | `intimacyScore` | INTEGER | 4.8% | **亲密度**（QQ 内部字段 `kU64IntimacyScore`，由 `buddy_ext_intimacy_codec.cpp` 解码写入，NTQQ 用作搜索排序权重）。WeQ 资料卡默认开启，可在资料卡字段设置中调整 | 已验证 |
 | 20072 | `extRelation` | BLOB | 3.3% | **密友关系**，见 [第六节](#六20072--密友关系) | 已验证 |
 | 20057 | `customStatus` | BLOB | 0.02% | **自定义在线状态**，见 [第五节](#五20057--自定义状态) | 已验证 |
 | 24104 | `sigUpdateTime` | INTEGER | 4.8% | 签名更新时间（unix 秒） | 观测一致 |
@@ -233,7 +233,7 @@ QQ 资料卡上那排「你和 TA 拍了 12 次」「一起看了 3 部电影」
 只有机器人的资料里有这一块，`29101` 是类型（1 = 第三方机器人，2 = AI 智能体 / Adelie AI 机器人，包含官方小Q 及 3889 号段 UGC 智能体，不能单凭 `2` 判定为官方小Q）。
 但它**不完整**——只有客户端回写过资料的机器人才有，很多真机器人这块还是 NULL。
 因此机器人判定要用「`21000` 里有无 botMark」+「uin 是否落在机器人号段」两路兜底
-（见 `packages/db/src/profile/profile_info.ts` 的 `BOT_UIN_RANGES`）。
+（见 `packages/codec/src/bot_source.ts` 的 `BOT_UIN_RANGE_RULES` / `BOT_UIN_SQL_RANGES`）。
 
 ### 22009 — QQ 空间相册
 
@@ -286,9 +286,9 @@ QQ 资料卡上那排「你和 TA 拍了 12 次」「一起看了 3 部电影」
 
 ## 六、`20072` — 密友关系
 
-这一列的**存在性本身就是信息**：`profile_info.ts` 里 `isFriend` 就是判断它非 NULL。
-不过实测这个判据不严谨 —— 本机 132 行有 `20072`，但好友有 195 个，对不上。
-**判定好友仍应查 `buddy_list`。**
+实测本机只有 132 行带 `20072`，但好友有 195 个，不能拿它是否非 NULL 当好友判据。
+`profile_info.ts` 的 `isFriend` 通过 `EXISTS(SELECT 1 FROM buddy_list b WHERE b."1000" = ...)` 查权威好友表；
+库里缺 `buddy_list` 时则以 `friendshipKnown = false` 标示未知。
 
 内容极简，132 行里有 129 行是**空壳**（4 字节，只有外层 tag 没有内容）：
 
@@ -393,11 +393,11 @@ QQ 资料卡上那排「你和 TA 拍了 12 次」「一起看了 3 部电影」
 
 ## 十、常见查询
 
-WeQ 实际读的列（`profile_info.ts` 的 `SELECT_COLUMNS`）：
+WeQ 实际读的列（`profile_info.ts` 的 `SELECT_COLUMNS`，查询时由 `profileColumns()` 附加 `EXISTS(SELECT 1 FROM buddy_list ...)` 判断好友关系）：
 
 ```sql
 SELECT "1000","1001","1002","20002","20004","20006","20007","20008",
-       "20009","20011","20014","20057","20070","20072","24103","24104","21000"
+       "20009","20011","20014","20057","20070","20072","20083","24103","24104","21000"
 FROM profile_info_v6
 WHERE "1000" = ?
 ```

@@ -27,15 +27,12 @@
 | 9 | BUDDY_NOTIFY | — | 好友通知（系统下发，未观测） | — |
 | 10 | FILE | `grayTipFileRecv` | **文件传输完成灰条**（接收或上传成功） | 文件族 `454xx/455xx` |
 | 11 | FEED_CHANNEL_MSG | — | 频道消息 Feed（未观测） | — |
-| 12 | XML_MSG | `grayTipInvite` | **XML 灰条**（通用 XML 消息） | `482xx` |
+| 12 | XML_MSG | `grayTipXml` | **XML 灰条**（通用 XML 消息） | `482xx` |
 | 13 | LOCAL_MSG | — | 本地消息，仅本端可见（未观测） | — |
 | 14 | BLOCK | — | 拉黑相关（未观测） | — |
 | 15 | AIO_OP | `grayTipTempSession` | **临时会话提示** | `475xx` |
 | 16 | WALLET | — | 钱包相关（未观测） | — |
 | 17 | JSON | `grayTipPoke` | **JSON 灰条**：拍一拍、互动标识 | `482xx` |
-
-> 历史上 subType=12 曾被 WeQ 当作「邀请」处理，故 kind 名叫 `grayTipInvite`；
-> 实际它是通用的 XML 灰条。
 
 ---
 
@@ -173,14 +170,14 @@ subType=12 是通用 XML 灰条。
 
 | tag | 字段名 | 类型 | 含义 |
 | --- | ------ | ---- | ---- |
-| 48210 | `actionInitiator` | message | **动作发起者**，内含 `1005: uid`、`1006: nickname` |
-| 43210 | `actionTarget` | message | **动作目标**，结构同上 |
+| 48210 | `actionUsers` | repeated message | **动作参与人列表**（`ActionUserWire`，内含 `1005: uid`、`1006: nickname`）。双人戳一戳写两条（`[0]` 发起者、`[1]` 目标），单人写一条；`registry.ts` 解码时映射为 `actionInitiator` 与 `actionTarget` |
+| 43210 | `actionTarget` | message | 旧版单目标字段，结构同上；`actionUsers` 仅有一项时作回退 |
 | 48211 | `actionId` | uint32 | 动作类型 id。观测到 12（拍一拍）、16（红包） |
 | 48212 | `detailedId` | uint32 | 详细动作 id。1=系统，1061=拍一拍，19357=红包 |
 | 48213 | `typeFlag` | uint32 | 类型标志。观测到 7 |
 | 48214 | `grayTipXmlContent` | string | **XML 预览文档** |
 | 48215 | `businessId` | uint32 | **业务 id**，见下方 `JsonGrayBusiId` 全表。观测到 1132 |
-| 48216 | `actionUniqueId` | uint32 | 本次动作的唯一 id |
+| 48216 | `actionUniqueId` | uint64 | 本次动作的唯一 id |
 | 48217 | `actionAttributes` | repeated message | 附加属性，每项 `{1005: key, 1006: value}` |
 | 48271 | `tipJson` | string | **提示的 JSON 负载**（subType=17 必有） |
 | 48273 | `tipType` | uint32 | 提示类型，1=系统，与 `detailedId` 对应 |

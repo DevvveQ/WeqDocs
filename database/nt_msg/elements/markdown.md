@@ -2,9 +2,9 @@
 
 对应 WeQ 解析实现：`packages/codec/src/proto/msg/element.ts`（`elementType = 14`）。
 
-富文本 markdown 消息，tag 段为 `487xx`。其中三个用于「QQ 闪传」的嵌套结构
-（`48707` / `48708` / `48711`）过于复杂，除 `48708` 外均保留为原始字节 ——
-它们属于可选边缘功能，逐字段维护的成本不划算。
+富文本 markdown 消息，tag 段为 `487xx`。其中 `48707` 已按 `AiMarkdownWire`
+结构化解析（与 QQ 闪传共用同一 tag，见 [AI 助手 48707 流式元数据](../ai-assistant.md#48707-流式元数据)），
+`48708` 解析为 `flashTransferInfo`，仅 `48711` 保留为原始字节。
 
 ---
 
@@ -18,6 +18,7 @@
 | 48704 | `markdownFlag48704` | string | 未知的长度分隔字段 |
 | 48705 | `markdownTextSummary` | string | 文本摘要 |
 | 48706 | `markdownFlag48706` | uint32 | 未知整数标志 |
+| 49099 | `markdownContent49099` | string | 可选。机器人 Markdown 卡片可见正文，列表预览优先使用 |
 
 ## 二、`markdownMeta`（48702）
 
@@ -43,13 +44,13 @@
 > 同一个 element 里，一个嵌套块用小 tag、另一个用绝对 tag —— 这是 QQ 的实际做法，
 > 不是解析实现的笔误。
 
-## 四、QQ 闪传
+## 四、AI 流式元数据与 QQ 闪传
 
 | tag | 字段名 | 类型 | 说明 |
 | --- | ------ | ---- | ---- |
-| 48707 | `flashTransferProto1` | bytes | 复杂嵌套结构，保留为原始字节 |
-| 48708 | `flashTransferInfo` | message | 已解析，见下 |
-| 48711 | `flashTransferProto3` | bytes | 复杂嵌套结构，保留为原始字节 |
+| 48707 | `aiMarkdown` | message（`AiMarkdownWire`） | AI 助手流式元数据（`packages/codec/src/proto/msg/ai_markdown.ts`，详见 [ai-assistant.md](../ai-assistant.md#48707-流式元数据)）；QQ 闪传复用同一 tag，按该 schema 解出为空 |
+| 48708 | `flashTransferInfo` | message | QQ 闪传文件集信息，见下 |
+| 48711 | `flashTransferProto3` | bytes | QQ 闪传扩展嵌套结构，保留为原始字节 |
 
 ### `flashTransferInfo`（48708）
 
