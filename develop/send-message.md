@@ -1,16 +1,17 @@
 # 发消息（MessageSvc.PbSendMsg + 富媒体上传 + 文件）
 
-> 实现：`packages/protocol/src/msg/send*.ts`（协议层）、
-> `packages/protocol/src/highway/*`（媒体与文件上传）、
-> `packages/protocol/src/file/*`（文件管线）、
+> 实现：`vendor/weqbot/packages/protocol/src/msg/send*.ts`（协议层）、
+> `vendor/weqbot/packages/protocol/src/highway/*`（媒体与文件上传）、
+> `vendor/weqbot/packages/protocol/src/file/*`（文件管线）、
 > `packages/service/src/account/message_send.ts`（`MessageSendService`）、
 > `apps/desktop/src/main/mcp/tools.ts`（MCP 工具 `send_text_message` /
-> `send_media_message` / `send_file_message` / `send_rich_message`）。
+> `send_media_message` / `send_file_message` / `send_rich_message` / `send_forward_message`）。
 >
-> 相邻的**轻互动**（戳一戳 / 贴表情）不走这条管线，见
-> `packages/protocol/src/oidb/send-poke.ts`、`set-reaction.ts`、
-> `packages/service/src/account/interaction.ts` 与 MCP 的 `send_poke` /
-> `set_message_reaction`。
+> 相邻的**轻互动与撤回**不走发消息管线，见
+> `vendor/weqbot/packages/protocol/src/oidb/interaction/send-poke.ts`、`set-reaction.ts`、`recall-poke.ts`、
+> `vendor/weqbot/packages/protocol/src/msg/recall.ts`、
+> `packages/service/src/account/interaction.ts`、`group_moderation.ts` 与 MCP 的 `send_poke` /
+> `set_message_reaction` / `recall_message`。
 
 ## 一、它是什么
 
@@ -19,7 +20,7 @@
 
 | 场景 | routingHead | contentHead | 备注 |
 | --- | --- | --- | --- |
-| 群聊 | `grp.groupCode` | `{ type: 1 }` | 不带 c2cCmd / subType，也不带时间戳 |
+| 群聊 | `grp.groupCode` | `{ type: 1, subType: 0, c2cCmd: 0 }`（两个 0 显式编码） | 不带时间戳 |
 | 有 UID 的纯文本私聊 | `c2c.uid` | `{ type: 1, subType: 0, c2cCmd: 0 }`（两个 0 显式编码） | 带 `syncCookie.msgFlag`（Request field 6，Unix 秒） |
 | 其余私聊 | `c2c.{uin, uid?}` | `{ type: 1, c2cCmd: 11 }` | 带 `ctrl.msgFlag`（Request field 12，Unix 秒） |
 | 群临时会话 | `grpTmp.{groupUin, toUid}` | `{ type: 1, subType: 0, c2cCmd: 0 }`（两个 0 **显式**上 wire） | 带 `syncCookie.msgFlag`（Request **field 6**，Unix 秒） |
@@ -146,7 +147,7 @@ GeneralFlags tag 19 是扩展 bytes，内部 tag 15 为 packed mobile_custom_fon
 
 ### 用菜单中选定的装扮字体发送
 
-群聊在开发装扮模式下可通过「个性字体」添加并选择字体，选择以 itemId 保存，独立于个性装扮页的本地显示覆盖。旧版启用装扮字体发送的配置继续读取原选用款，直到用户在新菜单中选择字体。普通模式下保留选择，按普通字体发送。
+群聊在开启「高级装扮工具」（`developmentDressToolsEnabled()`，可在开发环境通过 `--enable-dress-tools` 或本机设置 `dressToolsEnabled` 开启）后，可通过输入框「个性字体」添加并选择字体，选择以 itemId 保存，独立于个性装扮页的本地显示覆盖。旧版启用装扮字体发送的配置继续读取原选用款，直到用户在新菜单中选择字体。未开启高级装扮工具时保留已有选择，按普通字体发送。
 
 选款时直接用 `0x10000 | swapFontId16(itemId)` 构造 tag 15。低 16 位交换字节序，
 再置 bit 16。同一款选用字体采用固定的编码，编码与 WeqBot OneBot `send_msg` 的 `font_id` 一致
@@ -156,9 +157,9 @@ GeneralFlags tag 19 是扩展 bytes，内部 tag 15 为 packed mobile_custom_fon
 
 准备阶段（`prepareChatFont`）与真实请求共用 `resolveSendFont`。群聊通过
 `preparedChatFont` 将同一份 `{ fontId, fontId2Raw, fontSizeRaw? }` 带入请求和本地回显。
-群聊的字号特效与字体选款独立保存。启用特效时，主动选款在 tag 15 使用类型 2，低 16 位仍为交换字节序后的 itemId。账号字体沿用历史原值的类型位，没有 itemId 时以 `0x10000` 为基础编码。「大小字」把 tag 15 的最高字节设为 1。「特大字」把 tag 34 写为 2000，并清除 tag 15 的大小字标记。
+群聊的字号特效与字体选款独立保存，同样受「高级装扮工具」控制。启用特效时，主动选款在 tag 15 使用类型 2，低 16 位仍为交换字节序后的 itemId。账号字体沿用历史原值的类型位，没有 itemId 时以 `0x10000` 为基础编码。「大小字」把 tag 15 的最高字节设为 1。「特大字」把 tag 34 写为 2000，并清除 tag 15 的大小字标记。
 私聊及群临时会话不发送个性字体。群聊在发送时按宿主设置取值，客户端的字体快照或 `dress` 字体字段不参与决策。
-`--enable-dress-tools` 的启用条件见
+「高级装扮工具」与 `--enable-dress-tools` 的启用条件及持久化规则见
 [开发启动](./dev-startup.md)。
 
 ## 二、元素：收侧解码器的镜像
@@ -224,9 +225,9 @@ encode: { kind, ... } --build--> proto 树 --encode(ELEM)--> bytes
 
 ### 收发兼容与本机验证
 
-位置共享使用 `QQLBSShareSvc`。私聊键按 QQ 号升序排列，群聊操作和查询用场景 1，群聊上报用场景 2、群号和自己 QQ 号。`room_operation` 的发起和退出操作码为 1、3，加入按事件码 2 实现，尚待加入方实测。在线模式发起后补发通知卡，实时推送连接可用时由服务端投递。
+位置共享使用 `QQLBSShareSvc`。私聊键按 QQ 号升序排列，群聊操作和查询用场景 1，群聊上报用场景 2、群号和自己 QQ 号。`room_operation` 的发起、加入和退出操作码分别为 1、2、3（`operation: params.join ? 2 : 1` 已接入）。因 WeQ 经 `nt_helper` 走未注册旁路连接建房，服务端不会自动投递通知卡，因此发起时（`!input.join`）始终由宿主返回 `sendCard: true` 并补发通知卡。
 
-面板按响应间隔上报和查询（默认 2 秒和 5 秒）。首次和成员变化时查询模式为 1，周期查询为 0。遇到 10102 保留上次快照并退避。完整模式从 `OnlinePush.ReqPush` 的 528/293、732/16 和 NT `MsgPush` 的群通知中提取事件，按账号和会话去重。推送只提示刷新，坐标来自主动查询。关闭面板时停止定时器并尝试显式退房，断线时依靠上报超时清理。
+面板按响应间隔上报和查询（默认 2 秒和 5 秒）。首次和成员变化时查询模式为 1，周期查询为 0。遇到 10102 保留上次快照并退避。完整模式从 `OnlinePush.ReqPush` 的 528/293、732/16 和 NT `MsgPush` 的群通知中提取事件，按账号和会话去重。推送只提示刷新，坐标来自主动查询。共享进行中收起浮层（`collapsed`）会保持挂载与心跳，可通过聊天顶部状态条重新展开或停止；仅主动点击停止、切换会话、切换账号或关闭窗口时停止定时器并显式发送 `op=3` 退房，断线时依靠上报超时清理。
 
 临时会话、好友验证及目标来源无法确定时不启动共享位置。创建房间后切换会话，迟到的结果不会发到新会话。明确的普通好友私聊不会因旧群号被重新解释为临时会话。
 
@@ -388,7 +389,7 @@ appid 与 rkey 都是「场景 × 媒体类型」绑定的：**群 1407 / 私聊
 | 额外一步 | `0x6D9_4` 发布成群聊气泡 | `0xE37_800` finalize（拿下载路由） |
 | 发出 | （就是那条 OIDB） | `MessageSvc.PbSendMsg`（`trans0x211` 路由 + `msgContent`） |
 
-代码：`packages/protocol/src/file/file-send.ts`（`sendGroupFile` / `sendPrivateFile`），
+代码：`vendor/weqbot/packages/protocol/src/file/file-send.ts`（`sendGroupFile` / `sendPrivateFile`），
 schema 在 `src/oidb/file-upload-schemas.ts`，highway 扩展在 `src/highway/file-upload-ext.ts`。
 
 ### 四个必须照抄的地方
@@ -452,7 +453,7 @@ body 里只有 `downloadPath` / `resId`）。这说明服务端已按 md5 持有
 元素字节）完全一样。实现见 `uploadLegacyImage` 的 `fastUpload`，它会一路透传到
 `SendMediaUploadReport.fastUpload` 与服务层日志。
 
-代码：`packages/protocol/src/highway/legacy-image-upload.ts`（编排）+
+代码：`vendor/weqbot/packages/protocol/src/highway/legacy-image-upload.ts`（编排）+
 `offpic-schemas.ts`（OffPicUp 请求/响应）。元素侧是 `msg/send-elements.ts` 的
 `flashPhoto`：给 `source` 就走上传并自动拼 `pic`，给现成的 `pic` 就不上传。
 
@@ -491,7 +492,7 @@ body 里只有 `downloadPath` / `resId`）。这说明服务端已按 md5 持有
 
 ## 三之四、合并转发（SsoSendLongMsg）
 
-发「聊天记录」是**两步**，协议实现在 `packages/protocol/src/msg/send-forward.ts`
+发「聊天记录」是**两步**，协议实现在 `vendor/weqbot/packages/protocol/src/msg/send-forward.ts`
 （读侧是同目录的 `get-forward.ts`，两个方向的 schema 字段号不同）：
 
 1. **上传内容**：把每条子消息编码成 `PushMsgBody`，包进
@@ -561,39 +562,34 @@ uid 的宽松度分两档：**纯文本私聊不强制 uid**（陌生人也能�
 `tempGroupCode`（该会话行的列 60001 `tempSourceGroupCode`）：给了就走 `routingHead.grpTmp`
 （来源群号 + 对方 uid），**不是** c2c —— 对方往往不是好友，普通 c2c 会被服务端当成非好友
 消息拒收。这一支的 uid 是**必填**（`grpTmp.toUid` 只认 uid），QQ 号会在本地目录里反查。
-前端侧：会话映射带上了 `tempSourceGroupCode`（`Conversation`），输入框主链路（`sendElements`
-/ `sendVoice`）把它随 `tempGroupCode` 一起过 IPC；发文件会直接告知暂不支持（文件走私聊专用的
-`trans0x211` 管线，临时会话还没验证）。
+前端侧：会话映射带上了 `tempSourceGroupCode`（`Conversation`），主链路经 `sendProcedure`
+（`account_shared.ts` 的 `sendRouteInput`）统一校验并透传 `tempGroupCode`；群临时会话文件
+走 `0xE37_1700`（`extInfo(99999).groupTemp(93000)`）+ `trans0x211`（`c2cType=2`、`serviceType=0`、
+`groupCode=tempGroupId`）。
 
-已接线与未接线（同一会话里能点到但**仍走 c2c**的入口）：
+当前各入口在群临时会话的支持情况：
 
 | 入口 | 临时会话 | 说明 |
 | --- | --- | --- |
 | 输入框文本 / @ / 表情 / 图片 / 视频（`sendElements`） | ✅ grpTmp | 已接入 |
 | 语音（`sendVoice` → `sendMedia`） | ✅ grpTmp | 已接入（录音与 TTS 同一入口） |
-| 文件（`sendFile`）/ 闪传 | ❌ 直接提示不支持 | 私聊文件走 `trans0x211`，临时会话的对应管线未知 |
-| 合并转发 / Ark 卡片 / 推荐卡片 / 位置卡片 | ❌ 仍走 c2c | 这些入口没传 `tempGroupCode`（要接就把参数透到各自的 `sendElements`） |
+| 文件（`sendFile`） | ✅ `0xE37_1700` groupTemp + `trans0x211` | 已接入（`file-send.ts` + `account_send.ts`） |
+| 合并转发 / 自定义 Ark 卡片 / 推荐卡片 | ✅ grpTmp | 经 `account_send.ts` 的 `sendProcedure` 透传 `tempGroupCode` |
+| 闪传 / 闪照 / 位置卡片 | ❌ 暂不支持 | 闪传（`0x93d7_1`）与闪照明确拒绝；临时会话仅查看位置卡片、不提供发送入口 |
 
-这套临时会话路由**尚未真机验证**（协议层离线单测已覆盖），发一条后要看回执 `scene`
-是否为 `group-temp`、`privateSequence` 是否非 0。
+这套临时会话路由已在协议层离线单测覆盖，实发时可核对回执 `scene` 是否为 `group-temp`、`privateSequence` 是否非 0。
 
-MCP 四个发送工具（`send_text_message` / `send_media_message` / `send_file_message` /
-`send_rich_message`）在生产上应保持 `assistantOnly`（真实发送 = 有外部副作用，按仓库约定不进对外只读 MCP
-面板，只给内置助手）；真机联调期间临时摘掉了这个标记（`tools.ts` 的「发消息（真实副作用）」
-小节开头有恢复说明），
-**联调结束要装回去**。失败一律回 `ok: false` + `result` / `errMsg` / `hint`，
-**不把「调用了」当「发成功」**。媒体消息的回执额外带 `uploads[]`（见第三节的「秒传实测结论」）。
+MCP 写操作权限由 `apps/desktop/src/main/mcp/tool_permissions.ts` 的显式白名单控制：`READ_ONLY_TOOLS` 决定默认外部只读 MCP 可见集合，`MCP_WRITE_TOOLS` 收录经账号级写授权后可通过能力目录调用的真实副作用工具，包含 `send_text_message`、`send_media_message`、`send_file_message`、`send_rich_message`、`send_forward_message`、`recall_message`、`send_poke`、`set_message_reaction` 等；外部只读 MCP 默认不会注册它们。失败一律回 `ok: false` + `result` / `errMsg` / `hint`，**不把「调用了」当「发成功」**。媒体消息的回执额外带 `uploads[]`（见第三节的「秒传实测结论」）。
 
-同样在真机联调期临时开放的还有两个**轻互动**工具（真实副作用，同样应恢复
-`assistantOnly`）：`send_poke`（戳一戳）与 `set_message_reaction`（贴 / 撤表情回应）。
-它们**不是消息**，走的是独立 OIDB，与 `pokeEmoji` 互动表情消息元素是两回事：
+轻互动与撤回走独立协议，与 `pokeEmoji` 互动表情消息元素是两回事：
 
 | 能力 | 协议 | SSO | 说明 |
 | --- | --- | --- | --- |
-| 戳一戳 | 0xED3_1 | `OidbSvcTrpcTcp.0xed3_1` | 群聊戳成员 / 私聊戳对方，收端是「戳一戳」灰条 |
+| 戳一戳 | 0xED3_1 | `OidbSvcTrpcTcp.0xed3_1` | 群聊戳成员 / 私聊戳对方，收端是「戳一戳」灰条；2 分钟内可经 `0xF51_1`（`oidb/interaction/recall-poke.ts`）撤回 |
 | 戳一戳互动表情 | PbSendMsg | `MessageSvc.PbSendMsg` | `commonElem svc 2`，通过 `pokeEmoji` 发送；不再提供独立窗口抖动入口或 `poke` 别名 |
+| 撤回消息 | `msg/recall.ts` | `trpc.msg.msg_svc.MsgService.SsoGroupRecallMsg` / `SsoC2CRecallMsg` | 由 `group_moderation.ts`、`qq_actions.ts` 与 MCP `recall_message` 接入 |
 | 贴 / 撤表情回应 | 0x9082_1 / 0x9082_2 | `OidbSvcTrpcTcp.0x9082_N` | 群消息上的表情回应；`code` ≤3 位 = 小黄脸 id，>3 位 = Unicode 码点 |
-| 查某表情的回应人 | 0x9083_1 | `OidbSvcTrpcTcp.0x9083_1` | 单个表情的回应人列表，带续传 cookie 可分页；协议层 `oidb/get-emoji-likes.ts` |
+| 查某表情的回应人 | 0x9083_1 | `OidbSvcTrpcTcp.0x9083_1` | 单个表情的回应人列表，带续传 cookie 可分页；协议层 `oidb/interaction/get-emoji-likes.ts` |
 
 0x9083_1 已接到渲染层：鼠标悬停消息气泡下的某枚贴表情，就在鼠标旁弹出回应人面板
 （`components/ReactionLikersPanel.tsx`，头像 + 昵称 + QQ 号、自己那行高亮、滚到底续传）。
@@ -613,30 +609,18 @@ MCP **没有**开这条工具，要知道一条消息当前有哪些回应、各
 语音的 WAV→SILK 转换在 app 层（`apps/desktop/src/main/voice.ts` 的 `encodeFileToSilk`，
 用已在依赖里的 `silk-wasm`），wasm 不放 `@weq/service`。
 
-## 五、已知缺口
+## 五、已知边界与缺口
 
-- **文件只做了「上传 + 发送」**：群文件的列目录 / 删除 / 移动 / 重命名还没接（下载 URL 已接）。
-  真机已验证：群文件气泡能落进本地库（我们自己的解码器读成 `[文件: <name>]`）、
-  3 MiB 文件 md5 与本地一致、重发命中群文件秒传。
-- **文件转发（收 → 原样再发）没做**：私聊文件元素能解码（`kind: 'file'`），但 `buildSendElems`
-  还不接受它，需要先把 decode 的字段反向映射回 `NotOnlineFile`。
+- **已接入的周边能力**：群文件列目录 / 删除 / 移动 / 重命名与文件夹管理见 `packages/service/src/account/group_file.ts`（`GroupFileService`）及 MCP `list_group_files`；聊天文件转发见 `vendor/weqbot/packages/protocol/src/file/file-forward.ts` 与 `apps/desktop/src/main/chat_file_forward.ts`（`ChatFileForward`）；语音／视频下载 URL 解析见 `packages/service/src/account/media_url.ts`（`resolvePttUrl` / `resolveVideoUrl`）；系统表情目录（`0x9154_1` / `0x9155_1`）见 `vendor/weqbot/packages/protocol/src/oidb/sys-faces/index.ts`（`FetchSysFaces` / `FetchSysFace`）与 `packages/service/src/account/emoji.ts`；消息撤回见 `vendor/weqbot/packages/protocol/src/msg/recall.ts` 与 MCP `recall_message`。
 - **私聊文件拿不到秒传**（见上「秒传与回执」实测表）：服务端对离线文件按次发新 `uuid`，
   同一个文件重发也会再传一遍字节。想省流量得自己按 md5 缓存 `fileId`/`fileHash` 后直接重发消息。
-- **语音 / 视频的下载 rkey 拿不到**：`0x9067_202` 只给图片（见上）。要做「发完自查」的
-  语音 / 视频验收，得先接 `resolvePttUrl` / `resolveVideoUrl` 那条 OIDB。
-- **系统表情目录（0x9154_1）没内置**：`superSticker` 的 `packId` / `stickerId` 要调用方给，
-  拿不到就别走 svc 37 —— 服务端会把 faceId 静默换一张脸。
 - **@ 的显示名**：`at` 元素默认显示 `@uin`，真名由收端解析；想显示群名片得自己查 roster 再传
   `textContent`。
-- **没有撤回**：回执里有 `groupSequence` / `privateSequence`（以及 `random`），但撤回接口还没接。
 - **自发消息不会写回本地库**：真机验证过 —— 群里自发消息靠服务端 push 回显入库，
   私聊则可能延迟很久甚至不进（`result=0` + 服务端历史能拉到 ≠ 本地库有）。
   所以前端做发送时必须**自己乐观渲染**，不能等本地库。乐观条目的对账键是**客户端
   `random`**（回执带回、写进本地库 40002、服务端历史原样保留），不是 msgId / seq ——
   见第六节。
-- **私聊文本的时间戳格子还没对齐真机**：真机（群临时会话包）把 Unix 秒写在 Request field 6
-  （`syncCookie`），私聊文本目前写 field 12（`ctrl`，取自 SnowLuma）。两者都能发出去，但要
-  逐字节复刻真机得再抓一条**好友私聊**的真机包来定论 —— `c2cCmd` 该是 11 还是 0 同理。
 - **markdown 是账号级硬限制**：普通账号发的 `commonElem{serviceType:45}` 会被服务端静默丢掉
   （`result=0`，但群里没有 seq/回显；私聊只留一条 `[空消息]`）。markdown 只有官方机器人身份
   （`@tencent-connect/qqbot-nodejs` 那条通道）才发得出去。

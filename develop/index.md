@@ -24,15 +24,21 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 
 ### 内容与工具
 
-- [群资料页与成员预览](group-profile-workspace.md) — 共用资料页目录、有界成员预览、来源隔离与页内功能宿主。
+- [群资料页与成员预览](group-profile-workspace.md) — 双栏群资料页、有界成员预览、来源隔离与兼容入口。
 
 - [跨端偏好与功能状态](client-state-sync.md)：共享与设备归属、迁移、变更通知、备份及草稿冲突。
 
 - [统一联系人名片与资料页](contact-profile.md)：全局内容偏好、共享查询、按需统计与页内详情。
 
+- [统一会话页与助手运行](conversation-page.md)：共用 `ChatPane` 契约、只读来源适配器、助手设置与运行队列。
+
 - [统一媒体预览](media-preview.md)：共用浮层、图片／视频混排、聊天连续浏览、离线分页与原生控件回归。
 
-- [统一导出格式与内容范围](export-format/README.md)：待实现设计；basic/full 作为同格式的导出选项，包含未知残余及无独立正文基线的增量契约。
+- [持久分析报告](analysis-reports.md)：账号级分析报告 Worker 存储、分阶段恢复与结果版本。
+
+- [未读计数来源](unread-count-sources.md)：QQ 小表基准、共享快照、增量刷新与只读迁移边界。
+
+- [统一导出格式与内容范围](export-format/README.md)：设计与生产接入并行维护；支持结构化归档、未知残余保留及增量更新契约。
 - [联系人与群资料历史](contact-history.md)：共享读取入口、紧凑版本存储、旧缓存迁移和历史查询。
 
 ### QQ 空间
@@ -43,10 +49,13 @@ pnpm dev           # 自动补齐依赖、native 和必要构建后启动
 
 - [开发控制台日志](development-console-logging.md)：终端开关、模块过滤、关联 ID、媒体汇总与慢等待诊断。
 
-- [原生二进制与装扮资源的分发](native-artifacts.md) — `pnpm native:fetch`、发布链路
+- [原生二进制与装扮资源的分发](native-artifacts.md) — `pnpm native:fetch`、固定签名宿主与发布链路
+- [增强包更新与兼容](enhancement-updates.md) — 统一发布描述、签名索引、协调恢复与离线核验
 - [一行命令开发启动](dev-startup.md) — 自动补依赖、构建与启动，发布版／本地 native 来源配置
+- [设置注册表](settings-registry.md) — 公开设置目录、恢复差异规划器、预设同步与功能索引生成
+- [时间日期格式](datetime-formatting.md) — `@weq/time` 北京时间规范、来源精度与文案间距
 - [测试约定](testing.md) — `@weq/testkit`
-- [性能原则](performance-principles.md) — 增量刷新、前台有界工作、主线程隔离与热路径基准对照
+- [性能原则](performance-principles.md) — 增量刷新、前台有界工作、主线程卸载（Worker / AudioWorklet）与热路径基准对照
 - [发布说明与更新日志](https://github.com/DevvveQ/WeQ/blob/dev/CONTRIBUTING.md#更新日志) — 测试版累计正文、正式版归档与比较基线。
 - [WeQ 存储管理](storage-management.md)：统计范围、嵌套目录去重、只读数据与缓存清理白名单。
 - [图文 Ark 卡片发送](ark-send.md) — OIDB 0xdc2_34 的下发结果解析，以及 PC/Linux 端的已知实现缺口

@@ -8,7 +8,8 @@
 >
 > 相关实现：注册表 [`packages/service/src/common/ocr_models.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/ocr_models.ts)、
 > 通用仓库 [`model_store.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/model_store.ts)、
-> 设置页 `apps/desktop/src/renderer/src/components/settings/OcrModelsSection.tsx`。
+> 模型安装页 `apps/desktop/src/renderer/src/components/settings/EnhancementPacksSection.tsx`、
+> 识别设置页 `apps/desktop/src/renderer/src/components/settings/RecognitionSettingsSection.tsx`（含 `OcrPrefilterSetting.tsx` / `OcrAutoSetting.tsx`）。
 
 ## 共用 AI 图片处理
 
@@ -181,8 +182,8 @@ promise），筛好一张就发一张 —— 以前是「整批 56 张筛完才�
 | `@weq/service` `export/ocr_export.ts` | 三步流水线的**策略**：预筛选、新→旧排序、并发、连续失败放弃、本地兜底、失败记账、写 `ocr.json`。纯 TS，可单测 |
 | 同上 `runBatchWithFailureLimit` | 通用的「并发 + 连续失败就整体放弃」执行器（单测钉住语义） |
 | `@weq/service` `export/ocr_rewrite.ts` | 回写：TXT / CSV / ChatLab JSON 换 `[图片: 名字]`，HTML 换那行小字（多行转 `<br>`） |
-| `apps/desktop/main/ocr/local.ts` | 注入的两条本地腿：`runLocalOcrFile`（出文字）/ `runLocalOcrFilterFile`（只判断有没有文字） |
-| `apps/desktop/main/ocr/online.ts` | 注入的在线腿：0xe07_0 一张一发 + **rkey 缓存**（批量只签一条，约 45 分钟） |
+| `apps/desktop/src/main/ocr/local.ts` | 注入的两条本地腿：`runLocalOcrFile`（出文字）/ `runLocalOcrFilterFile`（只判断有没有文字） |
+| `apps/desktop/src/main/ocr/online.ts` | 注入的在线腿：0xe07_0 一张一发 + **rkey 缓存**（批量只签一条，约 45 分钟） |
 | `export/task_manager.ts` | 两个阶段 + 进度 / 日志 / 回写时序（和语音转写一样等消息文件落盘） |
 
 **几个刻意的选择**：
@@ -298,8 +299,7 @@ body。native 侧 `packer.rs` 的 `inflate_body` 已兼容带 zlib 头与裸 def
 
 ## 七、还差什么
 
-1. **打包真机验证**：用 `pnpm --filter @weq/desktop build:unpack` 检查产物，确认 `ocrWorker.mjs` +
-   `resources/node_modules/onnxruntime-node` 的布局在安装包里成立（见第四节的说明）。
+1. **打包与引擎真机验证**：基础应用不再内置 `onnxruntime-node`（见第四节与 `electron-builder.yml`）；用 `pnpm --filter @weq/desktop build:unpack` 检查 `out/main/ocrWorker.mjs` 布局，并用 `node scripts/verify-enhancement-engines.mjs --models-root <模型目录>` 验证按需下载的 ONNX 增强引擎与子进程真实推理。
 2. **取图**：本地 OCR 只解决「像素 → 文字」。字节来源要么本机 QQ 落盘，要么 rkey + CDN
    下载（需要在线 QQ），链路已在
    [`media_download.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/account/media_download.ts)；

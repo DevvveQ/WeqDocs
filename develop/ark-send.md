@@ -1,10 +1,9 @@
 # 图文 Ark 卡片发送（OIDB 0xdc2_34）
 
-当前 WeQ 与内置 WeqBot 已停用此专用发送路径，包括群反馈的 Issue／PR 卡片。下文记录停用前的协议与实测。
+当前 WeQ 仅在 **Windows（`win32`）** 开放此专用发送路径（包括群反馈的 Issue／PR 卡片），Linux 与 macOS 受平台下发规则限制而禁用（见 `apps/desktop/src/shared/qq_action_availability.ts`）。对应 MCP 工具已移除。
 
-> 实现：`packages/protocol/src/oidb/send-tuwen-ark.ts`（协议层）、
-> `packages/service/src/account/flash_transfer.ts`（`sendTuwenArk` / `sendTuwenArkToGroup`）、
-> `apps/desktop/src/main/mcp/tools.ts`（MCP 工具 `send_tuwen_ark`）。
+> 实现：`vendor/weqbot/packages/protocol/src/oidb/misc/send-tuwen-ark.ts`（协议层）、
+> `packages/service/src/account/flash_transfer.ts`（`sendTuwenArk` / `sendTuwenArkToGroup`）。
 >
 > 走这条路的调用方：群反馈的 GitHub issue/PR 卡片（`group_feedback.submitIssueArk`）与
 > 输入框 Ark 面板的**「图文」**（`account.sendTuwenArk`）。面板的「自定义 JSON」仍是
@@ -51,12 +50,12 @@ if (result.errorCode !== 0) {
 | `result.6.1` | `detail.message` | 中文文案，如 `消息下发失败(错误码:901501)` |
 | `result.6.6` | `detail.source` | 错误来源，如 `imagent error` |
 
-MCP 工具 `send_tuwen_ark` 同样据此返回 `{ ok: false, errorCode, errorMessage, detail }`，
-不再无条件回 `ok: true`。
+IPC 入口 `account.sendTuwenArk` 与 `group_feedback.submitIssueArk` 同样据此透出
+`{ ok: false, errorCode, errMsg, hint }`，不将服务端拒绝误报为成功。
 
-## 三、已知实现缺口：Linux / PC 端发不出去
+## 三、平台限制：Linux / macOS 发不出去
 
-**现状**：在 Linux（以及 PC）NTQQ 上，这条协议会被服务端拒绝：
+**现状**：只有 Windows 版 QQ 的 imagent 下发规则接受此 `appId`；在 Linux 与 macOS NTQQ 上，这条协议会被服务端拒绝：
 
 ```
 errorCode = 901501
@@ -64,30 +63,24 @@ errorMessage = imagent service_error:319_[oidb] rule type not match appid
 detail.message = 消息下发失败(错误码:901501)
 ```
 
-**原因**：`appId = 100446242` 是 **Android 端图文卡片**（`com.tencent.tuwen.lua` /
-`qqconnect.sdkshare`）的 appId。PC 端 imagent 的下发规则（rule type）里没有登记这个
-appId，`rule type not match appid` 就是「这个 appId 不属于本平台的下发规则」。
+**原因**：`appId = 100446242` 在非 Windows 端 imagent 的下发规则（rule type）里未登记，
+`rule type not match appid` 表示该 `appId` 不属于当前平台的下发规则。WeQ 因此通过
+`qqActionUnavailableOn('sendTuwenArk', process.platform)` 仅在 `win32` 放行，非 Windows 端直接提示仅支持 Windows 版 QQ。
 
-> 这条链路能跑在 PC NTQQ 上，本身就依赖腾讯的一个协议缺口；改成 Linux/PC 能接受的
-> 参数，需要先解出 **PC 端 imagent 接受的 appId / rule type**，再把 `AppInfo` 与
-> `content` 的字段对齐到那条规则。目前没有可复现的抓包样本，所以补齐难度不小。
+> 要在 Linux / macOS 上补齐支持，需要先确认对应端 imagent 接受的 `appId` / `rule type`，
+> 再将 `AppInfo` 与 `content` 的字段对齐到那条规则。
 
-**待办（想继续推进时）**：
+**后续方向**：
 
-1. 抓一次 **PC/Android 端自身成功发出的** 图文卡片（同协议 `0xdc2_34`），比对
+1. 抓一次 **Linux / macOS 端自身成功发出的** 图文卡片（同协议 `0xdc2_34`），比对
    `appId` / `field2` / `field3` / `field5` / `content` 的实际取值；
-2. 若 PC 端根本不走 `0xdc2_34`（例如改走 `0x93d7` 闪传或 markdown 卡片），就在
-   `packages/protocol` 里补对应协议，而不是硬套 Android 的 appId；
-3. 在能稳定下发前，MCP 工具保留「返回错误码」的行为 —— 失败要能被调用方看见，
-   不要再回到静默成功。
+2. 若对应端不走 `0xdc2_34`（例如改走 `0x93d7` 闪传或 markdown 卡片），就在
+   `vendor/weqbot/packages/protocol` 里补对应协议，而不是硬套不兼容的 `appId`。
 
-## 四、MCP 暴露范围
+## 四、MCP 状态
 
-`send_tuwen_ark` 是真实发送（有外部副作用）的工具，按仓库约定本该 `assistantOnly`
-（只在内置助手里可见）。**这里保留它对外部只读 MCP 面板开放**：图文卡片是纯文本 +
-链接的卡片消息，不是可执行的载荷，且工具本身已经把服务端的业务错误码如实透出
-（见第二节），外部客户端拿到的是「发失败 + 原因」而不是假成功。已知的
-`901501` 缺口意味着它在 PC/Linux 上大概率发不出去，保留透出错误码，不要吞掉失败信息。
+早期的 `send_tuwen_ark` MCP 工具已从 `apps/desktop/src/main/mcp/tools.ts` 与
+`tool_permissions.ts` 移除；当前仅保留桌面／Web 界面的 Windows 专用 IPC 路径。
 
 ---
 

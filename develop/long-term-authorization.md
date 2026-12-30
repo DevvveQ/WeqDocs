@@ -96,7 +96,7 @@ Windows 的 Npcap 依赖照旧生效，长期授权不能绕过它们。
 | --- | --- |
 | `packages/native/authorization.mjs` | 版本常量、清单校验、契约校验 |
 | `apps/desktop/src/shared/long_term_authorization.ts` | IPC 桥类型与状态枚举 |
-| `apps/desktop/src/main/index.ts` | 状态查询 / 安装 / 撤销的宿主实现 |
+| `apps/desktop/src/main/authorization/`（`ipc.ts`、`install.ts`、`client.ts`、`protocol.ts`、`helper_path.ts`） | 状态查询 / 安装 / 撤销的宿主实现与 IPC 注册（`apps/desktop/src/main/index.ts` 仅调用 `registerLongTermAuthorizationIpc`） |
 | `apps/desktop/src/renderer/src/components/settings/LongTermAuthorizationSection.tsx` | 设置页 UI |
 | `apps/desktop/src/renderer/src/lib/authorizationError.ts` | 助手英文 bail → 用户可照做的中文说明 |
 | `scripts/check-authorization-helper.mjs` | 打包后的体积 / 内容校验 |

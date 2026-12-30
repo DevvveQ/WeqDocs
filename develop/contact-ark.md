@@ -1,6 +1,6 @@
 # 推荐联系人 / 推荐群 Ark 卡片（取卡 + 发送）
 
-> 实现：`packages/protocol/src/oidb/send-contact-ark.ts`（取卡 + 发送二合一）。
+> 实现：`vendor/weqbot/packages/protocol/src/oidb/misc/send-contact-ark.ts`（取卡 + 发送二合一）。
 > 搬运自 SnowLuma 的 `oidb-services/contacts/get-buddy-recommend-ark.ts` /
 > `get-group-recommend-ark.ts`；那边只**取**卡，WeQ 把「取」和「发」接成一步。
 
@@ -62,7 +62,7 @@ uin-form（`reserved=1`）。
 ## 四、用法
 
 ```ts
-import { sendContactArk, sendBuddyContactArk, sendGroupContactArk } from '@weq/protocol';
+import { sendContactArk, sendBuddyContactArk, sendGroupContactArk } from '@weqbot/protocol';
 
 // 往群里发一张推荐好友 10000 的卡片
 const r1 = await sendContactArk(nt, pid, {

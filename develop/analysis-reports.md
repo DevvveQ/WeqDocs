@@ -20,6 +20,6 @@
 保存时间投影，已读结果不会因重启换 ID 而重复提醒。删除任务只隐藏任务；报告仍可从分析工具
 的历史列表打开。删除报告独立确认，不删除聊天记录。报告没有自动淘汰期限。
 
-`account.analysisReports` 提供 create、list、get、versions、version、resume、retry、revise、
+`account.analysisReports` 提供 create、list、get、versions、version、resume、background、pauseForeground、retry、revise、
 cancel、remove、position、onChange。请求绑定 `expectedAccountConfigId + expectedAccountUin`。旧即时分析接口仍保留给
 原有调用者，年度报告保持独立入口；图片导出继续使用可见报告已经取得的数据。

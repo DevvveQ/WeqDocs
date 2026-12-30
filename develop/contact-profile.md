@@ -77,7 +77,7 @@ UID 仅在开启该字段时进入身份区。`styles/contact-workspace.css` 承
 - 资料对比向所有有有效 QQ 号的他人联系人挂载，不按好友／非好友／关系未知或机器人／企业账号筛选；本人通过共享身份目录识别并排除，没有 QQ 身份的本地对象不发请求。当前 macOS 真实好友查询已通过正式服务返回非空文案。普通共同好友／共同群和互动画像不受影响；所有补全只读，均不写 QQ 原库或会话名称缓存。
 - 读取使用现有中央签名策略，不更换登录身份或伪装 Android，也不使用好友扩展备注接口。
 
-针对性协议用例在 `profile_similarity.test.ts`、`profile_details.test.ts`；`sign_policy.test.ts` 保证资料对比不依赖资料卡聚合策略或默认探测入口。账号绑定和在途检查沿 `profile_extras.test.ts` 与 `profile_extras_router.test.ts`；界面／路由回归为 `profile_summary_ui.test.ts`、`contact_workspace_sections.test.ts` 和 `contact_workspace_model.test.ts`，并核对勋章墙没有导航或路由、旧页签正确回退。浏览器入口 `run-profile-summary.mjs` 使用既有 Playwright／浏览器环境变量，以 `WEQ_PROFILE_APPROVED_QA` 保存证据，覆盖本人／他人格式一致、无勋章入口或查询、所有他人联系人的资料对比与本人排除、空态及失败重试，退出时关闭自身服务器及浏览器。
+针对性协议用例在 `profile-similarity.test.ts`、`profile_details.test.ts`；`sign-policy.test.ts` 保证资料对比不依赖资料卡聚合策略或默认探测入口。账号绑定和在途检查沿 `profile_extras.test.ts` 与 `profile_extras_router.test.ts`；界面／路由回归为 `profile_summary_ui.test.ts`、`contact_workspace_sections.test.ts` 和 `contact_workspace_model.test.ts`，并核对勋章墙没有导航或路由、旧页签正确回退。浏览器入口 `run-profile-summary.mjs` 使用既有 Playwright／浏览器环境变量，以 `WEQ_PROFILE_APPROVED_QA` 保存证据，覆盖本人／他人格式一致、无勋章入口或查询、所有他人联系人的资料对比与本人排除、空态及失败重试，退出时关闭自身服务器及浏览器。
 
 服务测试覆盖字段默认、归一化、排序、持久化、备份恢复及等级与获赞的实际读取选择；渲染测试覆盖名片浮层、头像补全、来源隔离、备注及群资料编辑和既有互动能力。
 

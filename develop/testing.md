@@ -67,15 +67,15 @@ pnpm --filter @weq/desktop exec vitest run test/startup_settings.test.ts # 指�
 避免无谓串行等待，以及上游测试失败后下游测试未执行。完整模式还会继续运行其余包。
 
 不打标签时，可在 GitHub Actions 的 `Release` 工作流中选中已同步的候选分支，启用
-`package_candidate`。它对该提交运行完整 CI 和 Windows 安装包构建，用包内的 native 和进程验证数据库维护流程，
-并核对发布索引的签名密钥，不创建、上传或公开 Release。其他平台的正式打包仍由标签触发。
+`package_candidate`（可选同时启用 `all_platforms` 并行预检五平台桌面和独立 Web）。默认对该提交运行完整 CI 和 Windows 安装包构建，用包内的 native 和进程验证数据库维护流程，
+并核对发布索引的签名密钥，不创建、上传或公开 Release。正式打包与发布仍由标签触发。
 
 ## CI 分片
 
-Actions 将 desktop 拆为 6 片、service 拆为 2 片，使用 Vitest 的
-`--shard=i/n` 入口，各自最多 2 个 worker；其余包（包括 Web 服务端断言）在独立任务中完整运行。
+Actions 将 desktop 拆为 4 片，使用 Vitest 的 `--shard=i/4 --pool=forks --maxWorkers=4`；
+service 在独立任务中整包运行（`--maxWorkers=4`，不拆分）；其余包（包括 Web 服务端断言）在 `core` 任务中完整运行。
 desktop 的自定义 sequencer 按文件成本从高到低，把文件放入当前总成本最低的一片，
-每片内也先执行高成本文件；service 保留 Vitest 原生分片。不指定 `--shard` 的本地运行
+每片内也先执行高成本文件。不指定 `--shard` 的本地运行
 仍使用 Vitest 默认排序。
 不减少测试范围、不关闭文件隔离、不重试掩盖失败。矩阵不因某片失败取消其余片，
 最终由稳定名称 `test` 汇总门禁检查全部任务；失败、取消或意外跳过均不能通过。
@@ -84,8 +84,8 @@ desktop 的自定义 sequencer 按文件成本从高到低，把文件放入当�
 可单独复现某片：
 
 ```bash
-pnpm --filter @weq/desktop test --shard=1/6 --maxWorkers=2
-pnpm --filter @weq/service test --shard=1/2 --maxWorkers=2
+pnpm --filter @weq/desktop test --shard=1/4 --pool=forks --maxWorkers=4
+pnpm --filter @weq/service test --maxWorkers=4
 node --test scripts/test-ci.test.mjs
 ```
 
@@ -115,12 +115,10 @@ WEQ_TEST_TIMINGS="$PWD/tmp/desktop-timings.json" pnpm --filter @weq/desktop test
 
 ## CI 类型检查
 
-类型检查使用四组独立 runner：桌面主进程、桌面渲染、Web 服务端、`packages/*`。
-各组失败不会取消其他组，稳定名称 `typecheck` 汇总全部结果；失败、取消或跳过均不能通过。
-根目录 `pnpm typecheck` 保留原来的本地入口，不在本机同时启动四组。
+类型检查（TypeScript 7 / `tsgo`）将四组检查合并在单个 `ubuntu-latest` runner 内顺序执行：桌面主进程（`typecheck:node`）、桌面渲染（`typecheck:web`）、Web 服务端、`packages/*`，由稳定任务名 `typecheck` 报告结果。根目录 `pnpm typecheck` 保留原来的本地入口。
 
-CI 仅缓存 `.tsbuildinfo` 编译图，不缓存通过结论，每次仍执行所有分组的 `tsc --noEmit`。
-缓存按系统、架构、Node 主版本、分组、锁文件、workspace 清单和 TS 配置隔离，
+CI 仅缓存 `apps/web/*.tsbuildinfo` 与 `packages/*/*.tsbuildinfo` 编译图（desktop 两个配置在 TypeScript 7 下全量检查更快，已关闭 `incremental`），不缓存通过结论，每次仍执行全部四组 `tsc --noEmit`。
+缓存按系统、架构、Node 版本、锁文件、workspace 清单和 TS 配置隔离，
 每个提交保存一份，通过同配置前缀复用上一轮状态。缓存缺失时执行正常冷检查，
 源码变化由 TypeScript 增量失效机制重新检查；编排测试还实际编译依赖变化、文件删除和
 编译选项收紧的反例，避免缓存掩盖错误。
@@ -211,7 +209,7 @@ HTML 导出图片比例可运行 `node apps/desktop/test/browser/run-export-imag
 
 编写单测时注意两条边界：
 
-- **断言别复制常量的字面量**。`scupdate.test.ts` 曾把 QQ 版本号写死成 `'8.8.17.5770'`，
+- **断言别复制常量的字面量**。早期测试曾把 QQ 版本号写死成 `'8.8.17.5770'`，
   src 里升到 `9.3.5.37250` 后测试就成了假警报。要断言就 import 那个常量。
 - **拿「未声明字段」举例时挑个远离已用区间的 tag**。`registry.test.ts` 曾用 tag 47608 当
   未知字段，后来 47608 被建模成 `surpriseId`，测试就炸了。

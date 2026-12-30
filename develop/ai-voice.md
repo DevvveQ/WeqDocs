@@ -1,16 +1,15 @@
 # AI 声聊（声线目录 0x929d_0 + 语音合成 0x929b_0）
 
-> 合成实现：`packages/protocol/src/oidb/send-ai-voice.ts`（协议层，`SendAiVoice`）。
+> 合成与发送实现：`vendor/weqbot/packages/protocol/src/oidb/misc/send-ai-voice.ts`（协议层，`SendAiVoice`）；
+> 声线目录协议实现：`vendor/weqbot/packages/protocol/src/oidb/misc/fetch-ai-voice-list.ts`（`FetchAiVoiceList`）。
 > 本文记录**声线目录**（命令、分组、中文名）与**试听音频的 URL 构造**。
 >
-> 两条命令是分开的：**0x929d_0 列声线**、**0x929b_0 合成语音**。我们只实现了后者，
-> 目录目前硬编码在前端（`apps/desktop/src/renderer/src/im-template/template/aiVoicePanel.tsx`）。
+> 两条命令是分开的：**0x929d_0 列声线**、**0x929b_0 合成并发送语音**。协议层已实现两者；
+> 当前前端目录静态定义在 `apps/desktop/src/renderer/src/im-template/template/aiVoicePanel.shared.ts`（`AI_VOICE_CATALOG`）。
 
 ## 一、它是什么
 
-`0x929b_0` 把「文字 + 声线 id」交给服务端合成语音，回包只带**音频文件索引**
-（md5 / sha1 / 文件名 / 大小 / 下载票据）——它**不发送消息**，要发出去还得再走
-`MessageSvc.PbSendMsg`（`send_media_message` 的 `record` 管线）。**只支持群聊**。
+`0x929b_0` 把「文字 + 声线 id」交给服务端合成语音并**直接发送到目标群聊**，一步完成合成与发送，不需要再走第二步 `MessageSvc.PbSendMsg`（回包同时携带音频文件索引 md5 / sha1 / 文件名 / 大小 / 下载票据）。**只支持群聊**。
 
 请求内层字段（详见源文件头注释，由真机抓包 + 服务端错误回显反推）：
 
@@ -96,7 +95,7 @@ https://res.qpt.qq.com/qpilot/tts_sample/group/<样音文件名>.wav
 **不要拿 `voiceId` 直接拼样音 URL。** 两者**通常**相同，但不保证：
 `lucy-voice-lizeyan`（霸道总裁）的样音文件是 `lucy-voice-lizeyan-2.wav`。
 以目录响应里的 `item.f3` 为准（前端因此把样音文件名单独记了一份，见
-`aiVoicePanel.tsx` 的 `AI_VOICE_CATALOG[].sample`）。
+`aiVoicePanel.shared.ts` 的 `AI_VOICE_CATALOG[].sample`）。
 
 :::
 
@@ -107,10 +106,11 @@ https://res.qpt.qq.com/qpilot/tts_sample/group/<样音文件名>.wav
 
 ## 四、与合成（0x929b_0）的关系
 
-目录（0x929d_0）只负责「有哪些声线、叫什么、样音在哪」；真正把文字合成语音的是
-前面第一节的 `0x929b_0`。两者是**两条独立的 OIDB**，我们目前只实现了后者
-（`packages/protocol/src/oidb/send-ai-voice.ts`）—— 目录是硬编码在前端
-（`aiVoicePanel.tsx` 的 `AI_VOICE_CATALOG`），没有走协议。
+目录（0x929d_0）只负责「有哪些声线、叫什么、样音在哪」；把文字合成语音并直接发送到群聊的是
+前面第一节的 `0x929b_0`。两者是**两条独立的 OIDB**，协议层分别在
+`vendor/weqbot/packages/protocol/src/oidb/misc/fetch-ai-voice-list.ts` 与
+`vendor/weqbot/packages/protocol/src/oidb/misc/send-ai-voice.ts` 实现；前端面板的默认声线目录
+静态保存在 `aiVoicePanel.shared.ts` 的 `AI_VOICE_CATALOG`。
 
 ---
 

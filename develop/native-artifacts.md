@@ -249,3 +249,8 @@ node scripts/verify-enhancement-engines.mjs --models-root "$MODEL_ROOT"
 ```
 
 验证脚本在临时用户目录走真实流式下载、安装及子进程推理，模型仅从指定目录读取，不访问 QQ 数据库。它关闭自己创建的 HTTP 服务和 worker，并清理临时安装。平台、Node 与 Electron 版本随回执输出；未运行过的平台不据此视为验证通过。
+
+## 固定签名宿主与动态签名命令表
+
+- **固定 Bot 宿主隔离**：`pnpm build:weqbot-host`（`scripts/build-weqbot-host.mjs`）使用 Node SEA 构建桌面固定 WeqBot 宿主，并在 `apps/desktop/.artifacts/weqbot-host-<platform>-<arch>.json` 写入源码提交与文件 SHA-256 绑定记录；macOS 另由 `scripts/sign-macos-weqbot-host.mjs` 校验绑定并完成签名，桌面打包前置阶段（`scripts/prepare-desktop-package.mjs`）核对预构建宿主绑定。打包后的固定工作进程统一经 `packages/native/src/fixed_worker.ts`（`fixedWorkerInvocation`）启动，仅允许白名单内的固定入口，不回落到外部 `node -e` 或任意脚本。
+- **动态签名命令表采集**：`qq-version-watch.yml` 在提取新版 QQ `wrapper.node` 后调用 `node scripts/scan-qq-sign-list.mjs`（通过隔离工作进程 `scripts/scan-qq-sign-list-worker.mjs` 加载已校验的 pinned `nt_helper`，执行只读 `scanSignList`），不执行 `wrapper` 或计算签名，严格校验版本与排序后产出签名命令表；客户端运行时同步按当前 `wrapper.node` 切换或回退内置表（详见 [nt_helper.node 接口文档](nt-helper-interface.md) §6.2）。

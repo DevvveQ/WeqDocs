@@ -1,6 +1,6 @@
 # nt_helper.node 接口文档
 
-> `nt_helper.node` 是一个用 Rust（napi-rs）编译的原生 N-API 模块，已经把「QQ 进程检测、数据库解密 / 直查 / 导出、ptlogin2 cookie、只读内存取会话物料、原生 SSO 发包、商城表情 / 字体 / 装扮资源」这些重活全部封装好了。Node 侧（主进程、`@weq/db`、`@weq/protocol`、各种 worker）**直接加载调用即可**，不要重新实现里面的任何一个能力。
+> `nt_helper.node` 是一个用 Rust（napi-rs）编译的原生 N-API 模块，已经把「QQ 进程检测、数据库解密 / 直查 / 导出、ptlogin2 cookie、只读内存取会话物料、原生 SSO 发包、商城表情 / 字体 / 装扮资源」这些重活全部封装好了。Node 侧（主进程、`@weq/db`、`@weqbot/protocol`、各种 worker）**直接加载调用即可**，不要重新实现里面的任何一个能力。
 >
 > 下面每个接口往下翻——如果在写代码时发现某件事「看起来很底层」，大概率这里已经提供了现成函数。先搜文档，再决定要不要动手。
 
@@ -45,7 +45,9 @@ const nt = requireFn('native/linux/x64/nt_helper.node');
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `getInitStatus()` | — | `number` | 全局初始化状态：`0`=可用，`-1`=过期，`-200`=损坏，`-201`=被篡改，`99`=未知。 |
-| `getBuildInfo()` | — | `BuildInfo` | 构建时间 / 有效期窗口：`{ buildTime: number \| null; expireTime: number \| null; validitySecs: number; isDev: boolean; authorizationInterface: number }`（Unix 秒）。`expireTime = buildTime + validitySecs`。有效期长度只在 native 侧定义一处。**不经过初始化校验**，过期后仍可查询（用于驱动更新提示）。`authorizationInterface` 是[权限助手接口版本](long-term-authorization.md)，用来判断系统里已装的长期授权助手是否还兼容。 |
+| `getBuildInfo()` | — | `BuildInfo` | 构建时间 / 有效期窗口：`{ buildTime: number \| null; expireTime: number \| null; validitySecs: number; isDev: boolean; authorizationInterface: number; hostAuthorization: string; dressKeyIds: string[] }`（Unix 秒）。`expireTime = buildTime + validitySecs`。有效期长度只在 native 侧定义一处。**不经过初始化校验**，过期后仍可查询（用于驱动更新提示）。`authorizationInterface` 是[权限助手接口版本](long-term-authorization.md)，`hostAuthorization` 反映当前进程宿主授权状态，`dressKeyIds` 列出内置 NTDR v2 密钥标识。 |
+| `beginHostAuth(publicKey)` / `authenticateHost(nonce, signature)` / `getHostCapabilities()` | 公钥 / 挑战与签名 / — | `Buffer \| null` / `boolean` / `HostCapabilities` | 宿主身份认证与能力查询；固定签名宿主（桌面、Web 与 WeqBot SEA 宿主）启动后借此向 native 证明来源并声明可调用的能力范围。 |
+| `getNetworkCost()` | — | `NetworkCost` | 查询本机当前网络计费／受限状态（`constrained` / `metered` / `unknown` 等），供省流量策略消费。 |
 | `setLogPath(path)` | `path: string` | `void` | 配置日志输出路径；内部 `logger::set_log_path`。**同步**，不返回 Promise。 |
 | `setDebugLog(enabled)` / `isDebugLogEnabled()` | `boolean` | `void` / `boolean` | 运行时可切底层调试日志（`trace` 级），不用重启、不用改环境变量。报文与认证数据只记状态和长度，不写原始字节。默认关闭。 |
 | `resolveAppidFromMajor(majorPath)` | `majorPath: string` | `AppidInfo` | 从 QQ NT 的 `resources/app/major.node` 直接扫描出 `appid` / `qua` / `version` / `build`，所见即所得，无静态版本表。**同步**。 |
@@ -53,7 +55,9 @@ const nt = requireFn('native/linux/x64/nt_helper.node');
 | `convertFont(inputPath, outputPath, options?)` | 俩字符串路径 + 可选 `ConvertFontOptions` | `string` | FTF → 标准 TTF 转换（**同步**版）；本来就是 TTF 则直接拷贝。耗时场景用 `convertFontAsync`（语义、返回值相同，丢到阻塞线程池）。默认还会把 `brsh`/`cglf` 编译成彩色字体（`COLR` v1 + `CPAL` v0）、把 `eimg` 炫彩帧导到 `<输出名>_assets/`（`frame_<槽位>.png`）、并用本机 `ots-sanitize` 预检产物。返回说明消息，如 `converted FTF to TTF; exported 109 eimg frame(s) (350x141) to …; OTS ok`。 |
 | `getFontPipelineVersion()` | — | `number` | native 侧字体转换链的版本号（`font::FONT_PIPELINE_VERSION`）：改 `src/font/**` 的产物字节就 +1。宿主把产出 `fonts/<id>.ttf` 时的这个号写进 sidecar，读缓存时对不上就地重解，native 修复字体表处理后无需宿主手工 bump 版本号。 |
 | `getMarketFaceKey(packetId)` | `packetId: string` | `Promise<MarketFaceKey \| null>` | 恢复商城表情包 QQTEA 密钥（自包含：抓 android.json 提示 → xydata 快路径 → 采样爆破）。返回 `null` 表示拿不到。 |
-| `queryDressResourceUrl(dtype, itemId, name)` | 三个字符串 | `DressResourceUrl \| null` | 纯本地查装扮资源下载 URL（font/bubble/widget × 部件名），不联网、不依赖协议。`null` = 本地索引缺失、密钥不匹配或未命中；索引下载与在线协议补全由共享服务层编排。 |
+| `queryDressResourceUrl(dtype, itemId, name, identity?)` | 三个字符串 + 可选身份 | `DressResourceUrl \| null` | 纯本地查装扮资源下载 URL（font/bubble/widget × 部件名），不联网、不依赖协议。`null` = 本地索引缺失、密钥不匹配或未命中；索引下载与在线协议补全由共享服务层编排。 |
+| `getDressResourceKeyId()` / `getDressResourceKeyIds()` | — | `string` / `string[]` | 查询当前 native 活跃／全部内置装扮密钥标识（NTDR v2）。 |
+| `validateDressResourceIndexes(dir, identity?)` / `reloadDressResourceIndexes(dir, identity?)` / `clearDressResourceIndexes()` | 目录路径 + 可选身份 | `Promise<unknown>` / `Promise<unknown>` / `void` | 异步校验、原子热重载与清空内存中的装扮索引缓存（失败保留旧缓存）。 |
 
 装扮业务复用 `@weq/service` 的 `DressSharedCache` 与索引管理器，不应在各调用方重复实现下载。
 native 的上述同步函数自身不会自动取索引；共享服务按固定清单下载、校验和迁移旧索引，在线 QQ 协议不等待后台下载。
@@ -62,7 +66,7 @@ native 的上述同步函数自身不会自动取索引；共享服务按固定�
 **携带数据的封箱类型**
 
 - `AppidInfo = { appid: string; qua?: string; version?: string; build?: string }`
-- `BuildInfo = { buildTime: number | null; expireTime: number | null; validitySecs: number; isDev: boolean; authorizationInterface: number }`
+- `BuildInfo = { buildTime?: number; expireTime?: number; validitySecs: number; isDev: boolean; authorizationInterface: number; hostAuthorization: string; dressKeyIds: string[] }`
 - `MarketFaceKey = { timestamp: number; key: string; source: 'xydata' | 'brute-force' }`
 - `DressResourceUrl = { url: string; size: number }`
 - `ConvertFontOptions = { color?: boolean; colorChars?: string; assetsDir?: string; checkOts?: boolean }`（缺省即全开；`assetsDir: ''` 关图包，`color: false` 关彩色，`checkOts: false` 关校验）。早于该开关的 nt_helper 会忽略第三个参数（只做转换），调用方不必探测版本。
@@ -75,15 +79,12 @@ native 的上述同步函数自身不会自动取索引；共享服务按固定�
 
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
-| `getQqProcesses(headless?)` | `headless?: boolean` | `Promise<number[]>` | 全部 QQ 主进程 PID。macOS 按 `headless` 二选一：默认走 bundle id 直查（需 GUI），`true` 走 `libproc` 全量枚举。 |
-| `probeQqLoginInfo(pid)` | `pid: number` | `Promise<QqPortLoginInfo \| null>` | 通过本地端口探测登录态 / UIN / 昵称。`null` = 没拿到信息。 |
 | `probePtLoginPort(pid)` | `pid: number` | `PtLoginPortProbeResult` | 探测 pt_login 端口（奇数 HTTPS / 偶数 HTTP，优先 HTTPS）。 |
 | `probeDbLock(dbPath)` | `dbPath: string` | `DbLockProbeResult` | 反查哪些进程占用了数据库文件（`success`+`locked`+`holders`）。Windows 用 Restart Manager，Unix 用 fcntl 写锁探测。只读。 |
 | `isQqLoggedIn(dbPath)` | 该账号 `nt_msg.db` 的绝对路径 | `boolean` | 某账号是否登录中。**三端同一套机制**：只看这个库有没有被 QQ 独占持有（Windows 打开句柄 / Unix POSIX advisory 写锁），命名互斥体、端口探测那套已删。数据目录由调用方解析，native 不猜。 |
 
 **返回类型**
 
-- `QqPortLoginInfo = { port: number; uin: string; uid?: string; nickName?: string; loggedIn: boolean }`
 - `PtLoginPortProbeResult = { success: boolean; msg: string; port: number }`
 - `DbLockProbeResult = { success: boolean; msg: string; locked: boolean; holders: DbLockHolder[] }`
 - `DbLockHolder = { pid: number; name: string }`
@@ -99,7 +100,8 @@ QQ 进程实际持有该账号的 `nt_msg.db`，不以进程存在或端口信�
 
 QQ 运行态未读计数另有三个可选导出：`getQqUnreadCapability()`、
 `readQqUnreadCounts({ pid, databasePath, targets?, timeoutMs? })`、`clearQqUnreadCache(pid?)`。
-当前提供 macOS arm64／QQNT `7.0.3-54395` 和 Windows x64／x64 QQ `9.9.37-54395` 布局，
+当前提供五组平台布局：macOS arm64（QQNT `7.0.3-54395`）、macOS x64（`7.0.1-52892`）、
+Linux x64 / arm64（`3.2.35-54395`）与 Windows x64（QQ `9.9.37-54395`），
 实际加载模块、进程代和账号持库关系由 native 核验；缺失目标不等于零，快照没有 QQ 有效阅读位置。
 WeQ 仅显式诊断调用内存路径，不接管数据库小表角标；来源和验证范围见[未读计数来源](unread-count-sources.md)。
 
@@ -154,7 +156,7 @@ OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 d
 | `ptFetchWebSkey(uin, clientKey, keyIndex)` | 账号与 OIDB ClientKey | `Promise<PtFetchWebSkeyResult>` | 执行一次 QZone Web 跳转，返回全局 skey 与 QZone CookieJar，不返回跳转中的 p_skey。票据在 `/jump` 与 `check_sig` 下发后即生效，落地页 503 或网络失败不影响结果；跳转未下发完整票据时报 clientKey 失效或被拒。 |
 | `ptFetchClientKey(pid, uin)` | `pid` / `uin` | `Promise<PtClientKeyResult>` | 只发 OIDB `0x102a_1`。 |
 | `ptFetchJumpUrl(pid, uin, landingUrl)` | `pid` / `uin` / https 落地页 | `Promise<PtJumpUrlResult>` | 生成一次性免登录跳转地址；`clientKey` 只应在本次点击使用。 |
-| `ptFetchMailSession(pid, uin)` | `pid` / `uin` | `Promise<PtMailSessionResult>` | 邮箱登录仅使用客户端 delegateCode → `auth_type=7` → `sid`，并通过 OIDB 获取独立提醒票据 `panelPskey`。 |
+| `ptFetchMailDelegateCode(pid, uin)` | `pid` / `uin` | `Promise<PtMailDelegateCodeResult>` | 通过客户端获取邮箱登录 `delegateCode`，后续由 TS 共享传输层完成 `auth_type=7` 换取 `sid`，并独立经 OIDB 获取 `mail.qq.com` 提醒票据 `panelPskey`（旧版内置 HTTP 的 `ptFetchMailSession` 已移除）。 |
 
 **返回类型**
 
@@ -162,7 +164,7 @@ OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 d
 - `PtFetchWebSkeyResult = { success; msg; skey; cookie }`
 - `PtClientKeyResult = { success; msg; clientKey; keyIndex; ttlSeconds }`
 - `PtJumpUrlResult = { success; msg; url; clientKey; keyIndex }`
-- `PtMailSessionResult = { success; msg; sid; panelPskey; cookie; errorKind }`
+- `PtMailDelegateCodeResult = { success; msg; delegateCode; errorKind? }`
 
 `ptFetchWebSkey.cookie` 只属于 QZone；`ptFetchPskey.cookie` 只属于所请求的域，
 不得跨域复用。`panelPskey` 是邮箱面板提醒专用票据，独立使用 `mail.qq.com` p_skey。
@@ -227,7 +229,9 @@ SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`
 | `checkpointWal(dbPath, key, algo)` | 路径 + key + algo | `Promise<WalCheckpointResult>` | 把 `-wal` 里的帧并回主库。报告里的 `merged` 是**结论**：为 `false` 时那批改动还没进主文件，不能声称「修复包含了全部消息」。 |
 | `checkDatabaseHealth(dbPath, key, algo, onProgress?)` | 路径 + key + algo + 可选进度回调 | `Promise<DatabaseHealthResult>` | 完整 `PRAGMA integrity_check` 体检；页结构与引用、各表记录与索引对应、索引条目数量复核分别回报真实进度，整体失败时仍逐表定位。 |
 | `recoverDatabase(options, onProgress?)` | `RecoverOptions`，必须提供已完成的 `sourceScan` | `Promise<RecoverReport>` | 直接消费同一维护锁内的页扫描，执行解密、SQLite recover、重新加密、补 QQ 头与产物自检；不再扫描源库，缺扫描结果直接拒绝。源库只读，是否提交产物由宿主决定。`sourceLayout` / `targetLayout` 默认 `qq`，布局迁移传 `standard` → `qq`，报告回显实际布局。 |
-| `assessDatabaseQuickRepair(dbPath, key, algo, scan, sourceLayout, references)`（可选） | 同一维护锁内的页扫描、源库布局和可用历史备份路径 | `Promise<QuickRepairAssessment>` | 与快修执行共用页扫描资格判断。核验坏页依据后探测原库卷的克隆能力，满足条件时返回 `budgetBytes`。失败原因包括 `scan-ineligible`（页检查结果超出快修范围）、`page-evidence-missing`（缺少可核验的坏页依据）、`clone-unavailable`（原库卷无法克隆）。`evidence` 可供宿主显示已核验的空闲叶页、备份匹配页和单字节修正候选。 |
+| `recoverDatabaseStreaming(options, onProgress?)` | 同上 | `Promise<RecoverReport>` | 流式重建变体：按需读取密文页执行重建，不先产出完整明文临时副本，大幅降低磁盘峰值占用。 |
+| `assessDatabaseQuickRepair(dbPath, key, algo, scan, sourceLayout, references, onProgress?)`（可选） | 同一维护锁内的页扫描、源库布局和可用历史备份路径 | `Promise<QuickRepairAssessment>` | 与快修执行共用页扫描资格判断。核验坏页依据后探测原库卷的克隆能力，满足条件时返回 `budgetBytes`。失败原因包括 `scan-ineligible`（页检查结果超出快修范围）、`page-evidence-missing`（缺少可核验的坏页依据）、`clone-unavailable`（原库卷无法克隆）。`evidence` 可供宿主显示已核验的空闲叶页、备份匹配页和单字节修正候选。 |
+| `repairDatabaseQuick(options, onProgress?)` / `probeDatabaseCloneBudget(source, targetDir)` / `cloneDatabaseRepairBackup(source, target)` | 快修参数 / 源库与目标路径 | `Promise<RecoverReport>` / `Promise<CloneBudget>` / `Promise<void>` | 基于同卷 CoW 克隆执行物理页级快速修复，以及克隆空间预算探测与备份克隆。 |
 | `beginDatabaseMaintenance(id, targets)` | 会话标识 + 此数据源全部目标的路径、密钥、算法 | `Promise<MaintenanceDatabase[]>` | 专用持锁进程中取得 SQLite 保留锁、WAL 写入及检查点锁；准备时合并 WAL，无法合并的库单独返回未就绪原因。禁止在普通主进程直接创建持续锁。 |
 | `protectDatabaseMaintenanceProduct(id, dbPath, product)` | 已持锁源库 + 本轮临时产物 | `void` | 先给产物加保留锁，再允许宿主替换；原文件锁继续保留到账号维护结束。 |
 | `endDatabaseMaintenance(id)` | 会话标识 | `boolean` | 统一释放本次账号维护的源库与产物锁。 |
@@ -415,32 +419,35 @@ Linux 宿主**总是先试免密直连**：`yama ptrace_scope=0`（或 `CAP_SYS_
 
 :::
 
-### 6.2 发包（`pid` 需先经 `setSsoSession` 登记）
+### 6.2 发包与签名（会话接口与按 PID 兼容）
+
+原生发包同时提供**独立会话接口**（`openSession` / `closeSession` / `getSession` / `attachPushSink` / `attachStatusSink` + `sendOidbPacket` / `sendPacket`）与**按 PID 借用接口**（`setSsoSession` + `sendOidbPacketByPid` / `sendPacketByPid`）。WeQ 侧经 `packages/native/src/process_transport.ts` 包装后，会在业务调用面把 `sendOidbPacketByPid` / `sendPacketByPid` 映射回 `sendOidbPacket` / `sendPacket`，保留原有的按 `pid` 传参习惯。
 
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
-| `sendOidbPacket(pid, command, subCommand, body, isUid, needSign?, mode?)` | OIDB 命令/子命令/protobuf body/isUid | `Promise<Buffer>` | **通用 OIDB 发包**：任何 OIDB 请求都行，无需改 native。`isUid=true` 走 UIN-form 变体（reserved=1）。`needSign`（缺省 true）与 `mode`（签名器 VM mode，缺省 3）由 `@weq/protocol` 的签名表解析后传入。 |
-| `sendPacket(pid, cmd, body, needSign?, mode?)` | 完整 SSO 命令串 + protobuf body | `Promise<Buffer>` | 通用原始发包，给**不是 OIDB 的 trpc 服务**用（命令串如 `QunAlbum.trpc.qzone.webapp_qun_media.QunMedia.GetMediaList`）。`needSign` / `mode` 同上。 |
-| `resetPacketSequence()` / `currentPacketSequence()` | — | `number` | 全局发包序号。重连 / 换会话时先 `resetPacketSequence()` 回收起点；`currentPacketSequence()` 仅供诊断。 |
+| `openSession(config)` / `closeSession(sessionId, reason?)` / `getSession(sessionId)` | 会话配置 / `sessionId` | `Promise<number>` / `Promise<boolean>` / `SessionInfo \| null` | 管理独立原生 SSO 长连接会话；`attachPushSink` / `detachPushSink` 与 `attachStatusSink` / `detachStatusSink` 订阅下行推送与连接状态。 |
+| `sendOidbPacket(sessionId, command, subCommand, body, isUid, needSign?, mode?, requestType?)` | 会话 ID + OIDB 命令/子命令/protobuf body/isUid + 可选签名与 `requestType` | `Promise<Buffer>` | **通用 OIDB 发包**（会话版）：任何 OIDB 请求都行，无需改 native。`isUid=true` 走 UIN-form 变体（reserved=1）。`needSign`（缺省 true）与 `mode`（签名器 VM mode，缺省 3）由 `@weqbot/protocol` 的签名策略解析后传入。 |
+| `sendPacket(sessionId, cmd, body, needSign?, mode?, requestType?)` | 会话 ID + 完整 SSO 命令串 + protobuf body | `Promise<Buffer>` | 通用原始发包（会话版），给**不是 OIDB 的 trpc 服务**用（命令串如 `QunAlbum.trpc.qzone.webapp_qun_media.QunMedia.GetMediaList`）。`needSign` / `mode` 同上。 |
+| `sendOidbPacketByPid(pid, command, subCommand, body, isUid, needSign?, mode?)` / `sendPacketByPid(pid, cmd, body, needSign?, mode?)` | 已通过 `setSsoSession` 登记的 `pid` + 同上 | `Promise<Buffer>` | 按在线 QQ 进程 `pid` 借用凭据发包；经 `packages/native/src/process_transport.ts` 包装后对外暴露为进程级 `sendOidbPacket` / `sendPacket`。 |
+| `resetPacketSequence(minStart?)` / `currentPacketSequence()` | 可选下限 / — | `number` | 全局发包序号。重连 / 换会话时先 `resetPacketSequence()` 回收起点；`currentPacketSequence()` 仅供诊断。 |
 | `locateSignFunction(wrapperPath)` / `signPacket(wrapperPath, cmd, src, seq)` | `wrapper.node` 路径 + 命令 + 明文 + 序号 | RVA / `SignOutput` | `wrapper.node` 签名函数的定位与调用：`needSign` 的命令靠它算 `SecSign`（以及本进程里恒为空的 `SecToken / SecExtra`）。离线逐字节核对抓包用 `buildSsoPacket(req)`。 |
-| `warmupSigner(wrapperPath, signCoreRva?, vmRva?)` / `checkSigner(wrapperPath, repeat?)` | `wrapper.node` 路径 + 可选 RVA / 重复次数 | `Promise<boolean>` / `SignCheckReport` | 预热签名器与自检：首次调用要建 VM 解释器，几百毫秒；自检报告用来看签名是否稳定（新旧 wrapper 兼容性排障）。 |
+| `warmupSigner(wrapperPath, signCoreRva?, vmRva?)` / `checkSigner(wrapperPath, repeat?)` | `wrapper.node` 路径 + 可选 RVA / 重复次数 | `Promise<boolean>` / `SignCheckReport` | 预热签名器与自检：首次调用要建 VM 解释器，几百毫秒；`checkSigner` 为同步调用，返回稳定性诊断报告。 |
 | `signerRvas(wrapperPath)` | `wrapper.node` 路径 | `SignerRvas \| null` | 只探测、不预热：返回签名核心与 VM 的 RVA，供诊断页展示。 |
+| `scanSignList(wrapperPath, target)` / `signListScannerVersion()` | `wrapper.node` 路径 + 目标平台 / — | `Promise<SignScanResult>` / `string` | 只读静态扫描当前 `wrapper.node` 内置的需要签名命令集合（不执行 `wrapper`、不计算签名）；`signListScannerVersion()` 同步返回扫描器版本用于缓存失效与能力校验。 |
 | `signPacketWithToken(wrapperPath, cmd, src, tokenHex, extraHex, mode?)` | + 外部传入的 token / extra | `SignOutput` | 已有 `SecToken` / `SecExtra` 时直接签名（不需要自己算）。 |
 | `signRedBagRequest(signInput)` | 待签字节 | `Buffer` | 红包请求的专用签名，与主签名链分开。 |
 
-原生发包按 PID 复用连接。已开始发送的请求超过 30 秒仍未收到应答时，回收该连接并唤醒其余等待者；凭据登记保留，后续请求懒建新连接，不自动重发旧请求。超时仍返回 `sso_request_outcome_unknown_timeout`，表示无法确认本次动作是否已生效；正常收到的业务拒绝不因此断线。该恢复行为需要包含此修复的 native，只有更新 WeQ 的 TypeScript 代码或刷新页面不会替换已加载的原生产物。
+原生发包按会话 / PID 复用连接。已开始发送的请求超过 30 秒仍未收到应答时，回收该连接并唤醒其余等待者；凭据登记保留，后续请求懒建新连接，不自动重发旧请求。超时仍返回 `sso_request_outcome_unknown_timeout`，表示无法确认本次动作是否已生效；正常收到的业务拒绝不因此断线。该恢复行为需要包含此修复的 native，只有更新 WeQ 的 TypeScript 代码或刷新页面不会替换已加载的原生产物。
 
-::: warning `needSign` 只收当前平台的值
+::: warning `needSign` 动态命令表与回退
 
-QQ 的签名集合**按平台不同**（Linux / Windows / macOS），`@weq/protocol` 的 `sign-policy.ts`
-按 wire 命令查表再解析成本平台的值传进来；不要在这里按白名单或并集推导，业务代码也不要
-绕过 `transport.ts` 直接调这两个接口。
+QQ 的签名集合**按平台及 QQ 版本不同**（Linux / Windows / macOS）。运行时由 `packages/service/src/bootstrap/sign_policy_runtime.ts` 通过 `resolveNativeSignScanner` 同步核对 `scanSignList` 与 `signListScannerVersion`，按当前 `wrapper.node` 的 SHA-256 与扫描器版本缓存动态命令表并绑定到 `@weqbot/protocol` 的 `SignPolicyRegistry`（普通链路按 PID 绑定，群通话按独立 `group:<id>` 键与请求级 resolver 绑定，避免数字空间撞号）。当旧 native 缺少扫描能力、扫描失败或尚未完成时，自动回退到同平台的内置签名快照，不跨平台混用；业务代码不要绕过 `transport.ts` 直接调原生发包接口。
 
 :::
 
 ::: info OIDB 业务协议通常在 TypeScript
 
-常规 OIDB 命令的请求构造与解析在 `@weq/protocol` + `@weq/service` 中实现，通过上面的通用
+常规 OIDB 命令的请求构造与解析在 `@weqbot/protocol` + `@weq/service` 中实现，通过上面的通用
 接口发包。Web 凭据是例外，账号级 skey 跳转和按域 OIDB p_skey 由上文列出的 native 接口
 提供。新增常规 OIDB 业务继续走 `sendOidbPacket` / `sendPacket` + TS schema。
 
@@ -505,18 +512,18 @@ startCapture(pid)                       // 直到网卡已打开、BPF 已装、
 
 **类型**
 
-- `CaptureOptions = { d2key?; iface?; port?; ringFrames?; pcapFile? }`
-  - `d2key`：32 字符 hex；省略时回退到该 pid 已登记的 `setSsoSession` 物料里的 d2key。
+- `CaptureOptions = { d2Key?; iface?; port?; ringFrames?; pcapFile?; transport? }`
+  - `d2Key`（**注意大写 `K`**，NAPI 将 Rust 字段转为驼峰 `d2Key`，写成小写 `d2key` 会被静默忽略并导致解密失败）：32 字符 hex；省略时回退到该 pid 已登记的 `setSsoSession` 物料里的 d2key。
   - `iface`：默认 `auto`（自动选默认路由出口网卡），也可填 `eth0`/`en0`/Npcap 设备名。
   - `port`：默认 `auto`（持续按 MSF 帧签名识别，端口中途切换也不漏）；也可 `14000` / `14000,443,80` / `auto,443`。
   - `ringFrames`：环形缓冲帧数上限（默认 512）。
 - `CaptureSession = { pid; iface; port; linktype }`
 - `TakeOptions = { cursor?; waitMs?; minFrames?; maxFrames?; matchCmd? }`
-- `CapturedFrame = { cursor; ts; direction; proto; encryptType; seq; cmd?; body?: Buffer; plain?: Buffer; raw: Buffer }`
+- `CapturedFrame = { cursor; ts; direction; proto; encryptType; seq; cmd?; body?: Buffer; plain?: Buffer; raw: Buffer; udp?: CapturedUdp }`
   - `cmd` / `body` / `plain` 在 TEA 解密 + SSO 头解析成功后才有；`raw` 永远是完整原始帧（含 4 字节长度前缀）。
-  - `body` 是**解密后的 protobuf 原始字节**，展开交给 `@weq/protocol` —— native 不引 protobuf 描述符。
-- `FrameBatch = { frames; nextCursor; dropped }`：`dropped` 是**累计**溢出淘汰帧数；`nextCursor` 下次原样传回来即可续取。
-- `CaptureStats = { frames; dropped; packets }`
+  - `body` 是**解密后的 protobuf 原始字节**，展开交给 `@weqbot/protocol` —— native 不引 protobuf 描述符。
+- `FrameBatch = { frames; nextCursor; dropped; kernelLost; discardedStreams }`：`dropped` 是**累计**溢出淘汰帧数；`nextCursor` 下次原样传回来即可续取。
+- `CaptureStats = { frames; dropped; kernelLost; packets; discardedStreams }`
 - `CaptureSupport = { available; backend; elevated; hint }`
 
 ### 7.3 语音转录（异步结果）的用法
@@ -524,9 +531,9 @@ startCapture(pid)                       // 直到网卡已打开、BPF 已装、
 服务端的异步推送落在 `startCapture` 之后，所以「请求 → 监听 10 秒 → 自己筛」是安全的：
 
 ```ts
-await nt.startCapture(pid, { d2key });        // 先 armed（早于发包）
+await nt.startCapture(pid, { d2Key });        // 先 armed（早于发包；字段名严格为 d2Key）
 try {
-  await nt.sendPacket(pid, 'pttTrans.TransC2CPttReq', body);
+  await nt.sendPacketByPid(pid, 'pttTrans.TransC2CPttReq', body);
   const batch = await nt.takeFrames(pid, { waitMs: 10_000 });  // 窗口内全部帧
   // batch.frames 里自己按 cmd / body 筛出 TransC2CPttRsp 与 OlPushService.MsgPush
 } finally {
@@ -623,9 +630,8 @@ listProcessesWithModule(moduleHint: string): ProcessScanEntry[]
 | `openCallCodec(modulesDir)` / `closeCallCodec()` / `isCallCodecOpen()` | QQ `resources/app` | `Promise<void>` / `void` / `boolean` | 语音编解码器。 |
 | `encodeCallFrame(pcm)` | **640 字节** 16 kHz 单声道 16-bit PCM（小端） | `Buffer`（Opus） | 一帧固定 20 ms（320 采样），**不接受其它长度** —— 服务端按 20 ms 排帧。 |
 | `decodeCallFrame(opus)` | 一帧 Opus | `Buffer`（640 字节 PCM） | 反过来解一帧。 |
-| `openVideoEncoder(modulesDir, width?, height?, fps?, bitrateKbps?, keyint?, allIntra?)` | 可选参数缺省用与客户端一致的 640×360 / 15 fps / 400 kbps | `Promise<void>` | 原生 H.265 / `t265` 视频编码接口。 |
+| `openVideoEncoder(modulesDir, width?, height?, fps?, bitrateKbps?, keyint?, allIntra?)` / `closeVideoEncoder()` / `isVideoEncoderOpen()` | 可选参数缺省用与客户端一致的 640×360 / 15 fps / 400 kbps | `Promise<void>` / `void` / `boolean` | 原生 H.265 / `t265` 视频编码接口。 |
 | `encodeVideoFrame(y, u, v)` | I420 三个平面（Y 全尺寸，U/V 各 1/4） | `VideoFrameResult \| null` | Annex B 裸流。编码器还在 lookahead 里攒帧时返回 `null`，下一帧再取。 |
-| `openH264Encoder(...)` / `encodeH264Frame(y, u, v)` / `closeH264Encoder()` / `isH264EncoderOpen()` | 同上 | 同上 | Linux 原生 H.264 编码接口，使用 QQ 的 `libopenh264.so`。 |
 
 `VideoFrameResult = { data: Buffer; keyframe: boolean }`（含 `00 00 00 01` 起始码）。
 
@@ -635,8 +641,8 @@ listProcessesWithModule(moduleHint: string): ProcessScanEntry[]
 
 | JS 函数 | 参数 | 返回 | 说明 |
 | ---- | ---- | ---- | ---- |
-| `checkWindowsHelloAvailability()` | — | `Promise<{ code: number; available: boolean }>` | 查询 Windows Hello 可用性。非 Windows 恒返回 `NotSupported(100)`。 |
-| `verifyWindowsHello(message, hwnd?)` | 提示文案 + 可选 `hwnd`（预留） | `Promise<{ code: number; success: boolean }>` | Windows Hello 弹窗验证。**实现细节勿改**：native 在专用 MTA 线程执行 WinRT 异步，避免 Electron STA 主线程死锁。 |
+| `checkWindowsHelloAvailability()` / `checkWindowsHelloAvailabilityAsync()` | — | `WindowsHelloAvailabilityInfo` / `Promise<WindowsHelloAvailabilityInfo>` | 查询 Windows Hello 可用性（`{ code: number; available: boolean }`）。同步版直接返回结构体，异步版返回 `Promise`；非 Windows 恒返回 `NotSupported(100)`。 |
+| `verifyWindowsHello(message, hwnd?)` / `verifyWindowsHelloAsync(message, hwnd?)` | 提示文案 + 可选 `hwnd`（预留） | `WindowsHelloVerifyInfo` / `Promise<WindowsHelloVerifyInfo>` | Windows Hello 弹窗验证（`{ code: number; success: boolean }`）。同步版直接返回结构体，异步版返回 `Promise`。**实现细节勿改**：native 在专用 MTA 线程执行 WinRT 异步，避免 Electron STA 主线程死锁。 |
 
 ---
 
@@ -648,9 +654,9 @@ listProcessesWithModule(moduleHint: string): ProcessScanEntry[]
 4. **SQL 只读优先**：`executeSql` 注释明确“SELECT only recommended”；写接口存在且可用，但改动 QQ 运行时数据库前务必先备份。
 5. **`algo` 别假设**：QQ NT 各库、各客户端版本的 page/KDF HMAC 不固定。未知库一律先 `testDatabaseKey`，得到 `CipherAlgo` 再喂给其它函数；不要硬编码 `SHA1/SHA1`。
 6. **在线发包需先登记物料**：`sendOidbPacket` / `sendPacket` 的前提是「该 pid 已 `setSsoSession` 登记过、且物料来自在线 QQ」。
-7. **常规 OIDB 业务命令去 TS 找**：见 `packages/protocol` 与 `packages/service`；Web 凭据接口见本页
+7. **常规 OIDB 业务命令去 TS 找**：见 `vendor/weqbot/packages/protocol` 与 `packages/service`；Web 凭据接口见本页
    §3.2，不要为这些接口另写第二套流程。
-8. **不要重复造轮子**：上面列的每一项 native 能力都已实现并经过验证。给 WeQ 加功能前，先在本页 / `packages/db` / `packages/protocol` 里找现成能力
+8. **不要重复造轮子**：上面列的每一项 native 能力都已实现并经过验证。给 WeQ 加功能前，先在本页 / `packages/db` / `vendor/weqbot/packages/protocol` 里找现成能力
 
 ---
 

@@ -5,13 +5,9 @@
 在群里发一张「群报名」卡片（也叫「群收集表」）：标题 + 详情，可带**报名截止时间**、
 **报名方式**、**附带图片**、**报名人数上限**（字段基于真机抓包核对）。
 
-- 协议实现：`packages/protocol/src/oidb/send-group-signup.ts`（`SendGroupSignup`）
+- 协议实现：`vendor/weqbot/packages/protocol/src/oidb/misc/send-group-signup.ts`（`SendGroupSignup`）
 - 服务封装：`InteractionService.sendGroupSignup`（`packages/service/src/account/interaction.ts`）
-- MCP 工具：`send_group_signup`（`apps/desktop/src/main/mcp/tools.ts`）
-- 输入框 Ark 面板：**「报名」** tab（`arkPanel.tsx`）→ `account.sendGroupSignup`（IPC）→
-  上面的服务封装。面板只收字段，真卡片由服务端按 0x921b_0 生成；本地拼的
-  `com.tencent.activity.md` ark JSON 只用于预览与乐观卡片（见 `arkCards.ts` 的
-  `buildGroupSignupArkJson`）。
+- 历史入口（已停用/移除）：原 MCP 工具 `send_group_signup` 与输入框 Ark 面板的「报名」tab（原 `arkPanel.tsx`）已随功能停用移除；预览与乐观卡片的本地 JSON 构造仍在 `apps/desktop/src/renderer/src/im-template/template/arkCards.ts`（`buildGroupSignupArkJson`），`account.sendGroupSignup` 由 `qqActionUnavailableOn('sendGroupSignup', ...)` 拦截。
 
 ## 信封与请求体
 
@@ -56,7 +52,7 @@ md5 是 **32 位小写 hex 字符串**，加上像素宽高。抓包里 url 落�
 ## 图片怎么来
 
 对外只收 **图片 URL**：服务层（`InteractionService.resolveSignupImage`）会请求一次该 URL，
-用 `detectImageFormat`（`@weq/protocol` 的 highway 工具）取宽高、`node:crypto` 算 md5，
+用 `detectImageFormat`（`@weqbot/protocol` 的 highway 工具）取宽高、`node:crypto` 算 md5，
 再上 wire。**请求不到 / 空响应就直接报错、不发**。
 
 > 仓库现有的图片上传（`0x11c4` → highway）产物是 `multimedia.nt.qq.com.cn` 的富媒体索引，
@@ -99,8 +95,7 @@ md5 是 **32 位小写 hex 字符串**，加上像素宽高。抓包里 url 落�
   `errorCode`/body。当前服务层只将 319 转为可读提示，没有原始 body 可附。
 - **成功回包结构尚未抓到**：成功时按空 ack 处理（`deserialize` 返回 void）。发出后无法
   从回执确认是否上屏；如需撤回/编辑/查列表，要另抓 0x921b 的响应或相关查询命令。
-- **字段布局已校对、发送未通过**：`packages/protocol/test/send-group-signup.test.ts` 用抓包
-  request 做了 decode + 逐字节 re-encode 校验；真机发送在 PC/Linux 上被上面那条 319 拦住。
+- **字段布局已校对、发送未通过**：协议字段在停用前已用抓包 request 做过 decode + 逐字节 re-encode 校验（原 `send-group-signup.test.ts` 已随功能停用移除）；真机发送在 PC/Linux 上被上面那条 319 拦住。
 
 ---
 
