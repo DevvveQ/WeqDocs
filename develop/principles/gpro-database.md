@@ -18,7 +18,8 @@ db_key      = md5( header_seed + user_seed )
 1. **参与运算的是 QQ 号（uin），不是文件名里的 uid。** 文件名 `<uid>` 只是给人看的。
 2. `sha1(uin)` 取的是**原始 20 字节**，不是 hex 字符串。这一步弄错，结果会是一串看起来
    很像但完全解不开的 hash。
-3. 头部随机串是**前 16 个可打印字符**，位于 1024 字节私有头里。
+3. 头部随机串取自文件开头 **128 字节**内**首个连续 16 字节可打印 ASCII**（`0x20..0x7e`），
+   位于 1024 字节私有头里（会跳过长度不足 16 字节的短可打印前缀）。
 
 已知测试向量（可用来核对实现）：
 
@@ -26,7 +27,7 @@ db_key      = md5( header_seed + user_seed )
 | --- | --- |
 | uin | `100000004` |
 | 头部随机串 | `ExampleHeaderStr` |
-| 结果 | `6fa31d8e977aa29a43e4eded85d8ad70` |
+| 结果 | `fc2931de80b9549aa953b024894e4f68` |
 
 ::: info 测试向量是构造的
 
@@ -57,8 +58,12 @@ WeQ 的 `testDatabaseKey` 会穷举 12 种组合，`getGuildDbKey(dbPath, uin)` 
 
 ## 三、库里有什么
 
-频道账号自己的资料和部分频道消息。**真正的频道消息在 `guild_msg.db`**，gpro 库更像频道
-模块的配置与索引。表结构还没人系统整理，`WeQ` 目前只用它做频道相关读取。
+频道用户资料缓存表 `t_GPro_CommonUserProfile_v2` 在 PC 端位于 `guild1.db`，在安卓备份中
+位于 `gpro_v1-6_<uid>.db`（表结构与读取方式见 [guild — QQ 频道](/database/guild)）。
+**真正的频道消息在 `guild_msg.db`**，gpro 库偏重频道模块的用户资料与配置索引。
+
+安卓备份目录里 `gpro_v1-6_<uid>.db` 的文件名直接携带账号 `uid`，WeQ 在推导安卓
+主数据库密钥时也会优先从该文件名解析 `uid`。
 
 ## 相关
 

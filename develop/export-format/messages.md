@@ -1,6 +1,6 @@
 # 消息与频道
 
-状态：待实现设计。统一入口：`message.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档读写与原生字段提取（`archive_message.ts`、`archive_native.ts`、`packages/db/src/msg/export_source.ts`）。统一入口：`message.schema.json`；basic/full 仅为导出内容范围。
 共同外壳及类型见 [common](common.md)。以下均指 Record.data。
 
 ## 基本内容字段
@@ -60,10 +60,14 @@ ForwardMsgService 的实际取图/取转发链路，不在新 schema 里另造�
 
 ## 来源与示例
 
-- 当前 `packages/service/src/account/export/types.ts` 只保留 msgId/msgSeq/sendTime、
-  senderUin/senderUid、RenderElement 和可选 decoration，不能作为 full 的输入。
-- `packages/db/src/msg/types.ts` 已有部分行属性；`packages/codec/src/domain/msg/row_to_message.ts`
-  与 `packages/codec/src/raw/` 可用于核对字段，但当前 sanitize/decode 容错会丢弃内容，需补接残余提取。
+- `packages/service/src/account/export/archive_message.ts`（`exportArchiveConversation`，由
+  `json_meta_exporter.ts` 与 `task_manager.ts` 调用）负责产出正式 `weq-export/1.0` 消息归档；
+  `packages/service/src/account/export/types.ts` 的 `ExportedMessage` 仅作跨格式渲染中间层，
+  不作为 full 原始字段来源。
+- `packages/db/src/msg/export_source.ts`（`readMessageSourceRows`）按 `pragma_table_info`
+  动态枚举消息表全部 SQL 列，`packages/service/src/account/export/archive_native.ts`
+  （`extractNativeProto`、`attachNativeMessageSource`）绕过 sanitizer 直接遍历 protobuf wire，
+  输出已消费映射与未知残余。
 - `packages/db/src/guild/types.ts` / `account/export/guild_source.ts` 提供频道专用字段与迭代，
   不套普通私聊的 SQL 身份。
 

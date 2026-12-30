@@ -47,7 +47,7 @@ for (let i = 0; i < input.length; i += 50) {
 最大的坑就在这里：**混淆的 GIF 和明文 PNG 混在同一目录**，把 PNG 也「解密」一遍只会
 得到乱码。WeQ 的 `getMarketFace` 链路按 `GIF 优先 → PNG 兜底` 的顺序取用：
 
-1. WeQ 自己的解密缓存（`cache/marketface/<hash>.gif` / `.png`）；
+1. WeQ 自己的解密缓存（依次查 `cache/marketface/<hash>.gif` → `cache/marketpack/<itemId>/<hash>.gif` → `cache/marketface/<hash>.png`）；
 2. QQ 本地缓存：`<hash>` 无扩展名 → XOR 解密落盘；`<hash>_aio.png` 等明文 PNG → 原样拷贝；
 3. 都没有 → CDN 明文兜底（见下）。
 
@@ -102,31 +102,42 @@ key = md5( String(seed) )[: 16 ]     // seed 是 unix 秒级时间戳
 
 ### 1. xydata 快路径（免费 / VIP 包）
 
-拉包元数据 `https://i.gtimg.cn/club/item/parcel/<packId % 10>/<packId>_android.json`，
-其中部分包直接带了种子时间戳——读出来按公式派生即可，零成本。
+先拉包元数据 `https://i.gtimg.cn/club/item/parcel/<packId % 10>/<packId>_android.json`
+取首个表情 hash 和 `updateTime`，再下载样本密文的前 16 字节（前两个 8 字节块）作为校验基准。
+`android.json` 同时给出包名、介绍与 **`feetype` 收费类型**（1 免费 / 2 付费 / 4 VIP /
+5 SVIP，实测只有 2/4/5 是真付费门禁）。
 
-`android.json` 还顺带给出包名、介绍、**`feetype` 收费类型**（1 免费 / 2 付费 / 4 VIP /
-5 SVIP，实测只有 2/4/5 是真付费门禁）和 `updateTime`（上架时间）。
+快路径单独请求 `https://i.gtimg.cn/qqshow/admindata/comdata/vipEmoji_item_<packId>/xydata.json`，
+读取其中的毫秒级 `timestamp` 并除以 1000 转为秒级种子。由于 `xydata` 时间戳并不完全可信，
+派生出密钥后仍必须用样本密文前 16 字节校验能否解出 `GIF89a` / `GIF87a` 头；校验通过才直接返回，
+否则回退到爆破路径。
 
-### 2. updateTime 附近爆破（付费包）
+### 2. updateTime 附近爆破（付费包或 xydata 校验失败）
 
-付费包的元数据不带种子。但 seed 是**生成加密 GIF 时的时间戳**，必然落在包的
-`updateTime`（上架时间）附近的一个窗口里：
+付费包的元数据不带种子。seed 是**生成加密 GIF 时的秒级时间戳**，通常落在包的 `updateTime`
+附近。native 侧用 rayon 分三阶段并行扫描，命中即停：
+
+1. `[updateTime - 14 天, updateTime + 14 天]`（绝大多数包在此命中）；
+2. `[2013-01-01, updateTime - 14 天)`（向更早时间下探）；
+3. `(updateTime + 14 天, now]`（向当前时间上探兜底；无 `updateTime` 时直接扫 `[2013-01-01, now]`）。
 
 ```text
-for ts in updateTime ± 窗口:
+for ts in 阶段区间:
     key = md5(str(ts))[:16]
-    TEA 解密密文的前两个块
-    若明文开头是 "GIF8" → 命中
+    TEA 解密密文的前两个块（16 字节）
+    去头后检查前 6 字节是否为 "GIF89a" 或 "GIF87a" → 命中
 ```
 
-验证用**已知明文**：加密 GIF 解对后开头必然是 `GIF8`，只需解前 2 块（16 字节），
-单个候选是微秒级的。窗口耗尽仍无命中 → 返回 null（未知包 / 网络失败 / 时间戳离得太远）。
+验证用**已知明文**：加密 GIF 解对后跳过控制位、填充与 2 字节 salt，正文开头必然是
+`GIF89a` 或 `GIF87a`，只需解前 2 块（16 字节），单个候选是微秒级的。全部区间耗尽仍无命中 →
+返回 null（密钥非时间戳派生 / 未知包 / 网络失败）。
 
-### 3. 手动输入
+### 3. 手动输入与门控
 
-前端允许用户手动给一个时间戳，`EmojiService.getMarketPackKey(packId, timestamp)` 直接
-本地派生（`source: 'manual'`），不查网络、不缓存——用户会反复试不同的值。
+在开启**高级装扮工具**（`requireDevelopmentDressTools()`，仅开发环境可通过 `--enable-dress-tools`
+或本机设置页 `dressToolsEnabled` 开启，正式打包版默认关闭）时，前端与 IPC 才开放包密钥查验
+（`marketEmoji.getPackKey`）、手动输入时间戳派生（`EmojiService.getMarketPackKey(packId, timestamp)`，
+`source: 'manual'`，不查网络、不缓存）以及表情包独立下载（`downloadPackToLocal` / `marketpack` 导出）。
 
 ### 缓存
 

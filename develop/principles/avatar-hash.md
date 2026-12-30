@@ -22,12 +22,19 @@ const avatarHashForUid = (uid) => md5(md5(md5(uid) + uid) + uid);
 ## 二、文件落在哪
 
 ```text
+# Windows / 分桶布局
 <QQ 数据根>/nt_data/avatar/<scope>/<hash 前两位>/b_<hash>
 <QQ 数据根>/nt_data/avatar/<scope>/<hash 前两位>/s_<hash>
+
+# Linux 扁平布局（直接落在作用域目录下）
+<QQ 数据根>/nt_data/avatar/<scope>/b_<hash>
+<QQ 数据根>/nt_data/avatar/<scope>/s_<hash>
 ```
 
 - `<scope>` 有 `user`（好友 / 陌生人）、`group`（群）、`cover`（资料卡封面）三类
-- 文件按 hash 的前两个 hex 字符分桶，避免单目录塞十万个文件
+- Windows 等分桶布局按 hash 的前两个 hex 字符分桶，避免单目录塞十万个文件；Linux QQ 将
+  `b_`/`s_` 直接平铺在 `<scope>/` 下；此外部分暂存文件会落在 `<scope>/temp/`（偶见不带
+  `b_`/`s_` 前缀的裸 `<hash>`），`AvatarResourceService` 会按顺序兼容查找
 - `b_` = big，640×640 大图；`s_` = small，缩略图
 - 文件**没有扩展名**，内容是 JPEG
 
@@ -50,9 +57,11 @@ const avatarHashForUid = (uid) => md5(md5(md5(uid) + uid) + uid);
 所以判据很干净：**mtime 差超过 1 天，就认定换过头像**。
 这个阈值避开同一张图两次下载的秒级抖动。
 
-`resolveByUidFile` 因此取两者中**更新的那个**，并回报取到的是哪一档 ——
-调用方拿到「只有缩略图是新的」这一信息时，应该优先用 CDN 地址
-（更新、分辨率也更高）。
+`resolveByUidFile` 按所请求的档位分别处理：
+
+- 请求 `big` 时，只有当 `s_` 比 `b_` 新超过 1 天（`AVATAR_VARIANT_STALE_MS`），才改返回 `s_`
+  并标记 `stale: true` —— 调用方据此优先回源 CDN（更新、分辨率也更高），仅在离线时拿缩略图兜底；
+- 请求 `small` 时，绝不升级返回 `b_`（若本地 `b_` 更新，仅沿用较新的 `mtimeMs` 避免旧 CDN 缓存反超）。
 
 ## 四、这个公式**不是**什么
 

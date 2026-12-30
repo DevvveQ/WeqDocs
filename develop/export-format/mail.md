@@ -1,6 +1,6 @@
 # 邮箱
 
-状态：待实现设计。统一入口：`mail.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档写出（`account/mail/export.ts`）。统一入口：`mail.schema.json`；basic/full 仅为导出内容范围。
 
 ## 基本内容字段
 
@@ -51,10 +51,11 @@ unread/total/locked 等进入 native。未知 JSON 字段、缓存记录及 MIME
 
 ## 来源与示例
 
-`account/mail/types.ts` 已有上述地址、目录、状态和 HTML；`wire.ts` 解析时会舍弃其他
-响应字段，full 需在转换前接入残余。`client.ts` 的 read 和附件服务应复用，不重写认证。
-当前 `export.ts` 把图片替为占位、删除属性后生成 body.html，message.json 又不含 html，
-因此当前输出不能迁移为声称完整的原邮件。原始 MIME/完整头部当前是否可得须逐接口核验。
+`account/mail/types.ts` 定义了上述地址、目录、状态和 HTML；`client.ts` 的 read 和附件服务
+直接复用，不重写认证。`account/mail/export.ts` 已通过 `DomainArchive` 输出正式 `weq-export/1.0`
+归档 `index.{json,jsonl,jsonl.gz}`，在 `content` 中保留原始 HTML、附件资源回执与 `source.*`
+元数据，同时另存清理后的 `body.html` 供直接浏览。`wire.ts` 解析前残余、CID 内联资源映射
+以及原始 MIME/完整头部是否可得仍需逐接口补接核验。
 
 正例包含 HTML、CID 图片、附件、会话身份；full 增加状态与未知响应字段。反例：成功
 附件无 hash/path、CID 指向不存在资源、会话摘要代替子邮件而声称 complete。

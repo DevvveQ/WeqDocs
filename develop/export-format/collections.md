@@ -3,7 +3,7 @@
 历史 QQ 收藏 bizKey/qzoneUgcKey/topTime 的登记属性见[历史兼容契约](historical.md)。
 它们不替代 CID；topTime=0 不证明有置顶历史。空间收藏是 qzone/type=favorite，不混入此领域。
 
-状态：待实现设计。统一入口：`collection.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档写出（`archive_domain.ts`、`collection_export.ts`）。统一入口：`collection.schema.json`；basic/full 仅为导出内容范围。
 
 ## 基本内容字段
 
@@ -51,10 +51,12 @@ wire type、尾部填充及未解析详情保留为 residual。不得同时导�
 
 ## 来源与示例
 
-`packages/db/src/collection/collection.ts` 已识别 PicInfo/FileInfo/Author 等丰富字段；
-`assemble.ts` 当前只组装 schema 字段，尾部和未知 tag 没有进入 CollectionExportRow。
-`account/collection_detail_store.ts` / `collection_history.ts` 保存 raw 批次与详情；
-`account/export/collection_export.ts` 的行已拍平且注明丢弃 blob，不能承担 full 输入。
+`packages/db/src/collection/collection.ts` 已识别 PicInfo/FileInfo/Author 等丰富字段并读取
+`content_list_info_table` 详情缓存；`assemble.ts` 当前只组装 schema 字段，尾部和未知 tag 尚未
+进入 `CollectionExportRow`。`account/collection_detail_store.ts` / `collection_history.ts` 保存
+raw 批次与详情；`account/export/collection_export.ts` 已通过 `writeCollectionArchive`
+（`archive_domain.ts`）输出 `weq-export/1.0` 的 JSON / JSONL / JSONL.GZ，但输入仍经拍平的
+`CollectionExportRow`，绕过拍平直接提取原始 BLOB 与未消费残余仍待补接。
 
 合成正例覆盖八类及 unknown，full 有 sequence 与未知详情片段。反例包括缺 CID、把
 未知正文默认为 complete、原始片段与已知映射重叠；后两者还需要覆盖契约及来源夹具验证。

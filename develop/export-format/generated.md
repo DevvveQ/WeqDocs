@@ -1,6 +1,6 @@
 # 本地生成对话
 
-状态：待实现设计。统一入口：`generated.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档写出（`archive_domain.ts`、`generated_export.ts`）。统一入口：`generated.schema.json`；basic/full 仅为导出内容范围。
 
 | data 字段 | 必填 | 含义 |
 | --- | --- | --- |
@@ -26,7 +26,9 @@ sessionProperties(json)、source.<字段名>(Value)，只记录来源实际持�
 未解释步骤对象可以作为唯一 process Value 原样保留，此时 parsing 不写 complete；
 若按已知字段拆过，则余项放 residual，禁止再附一份整个 step。不重新调用模型补数据。
 
-来源：`account/generated_content.ts` / `generated_search.ts` 的 GeneratedContentSnapshot、
-GeneratedMessage；`account/export/generated_export.ts` / `generated_resources.ts`。
-当前 generated JSON 已有专用 schema 字符串，迁移时保留 local-generated 来源和旧会话 null，
-不经普通 QQ 消息导出器。正例包含工具过程、助手附件；反例：origin=qq、助手 sessionId=null。
+来源：`account/generated_content.ts` / `generated_search.ts` 的 `GeneratedContentSnapshot`、
+`GeneratedMessage`；`account/export/generated_export.ts` 已对 JSON / JSONL / JSONL.GZ 直接调用
+`writeGeneratedArchive`（`archive_domain.ts`）输出 `weq-export/1.0` 正式归档（配合
+`generated_resources.ts` 资源清单），不经普通 QQ 消息导出器。旧版 `generated-content/1` 仅作
+历史迁移输入，迁移时保留 `local-generated` 来源和旧会话 `null`。正例包含工具过程、助手附件；
+反例：origin=qq、助手 sessionId=null。

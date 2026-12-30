@@ -9,7 +9,9 @@ FTF 的思路很直接：**整体还是那个 SFNT 容器（标准 TTF 头 + 表
 - 字体文件的其它部分（`cmap`、`hmtx`、`head`、`maxp` 等）浏览器、系统自带的字体引擎还是能读；
 - 只有真正「画轮廓」的部分走了私有格式，压缩收益都来自这里。
 
-`font_convert`（`nt_helper/src/font_convert.rs`）做的就是把这份私有轮廓数据**反编码回标准 `glyf` 表**，并顺手修复一堆因魔改导致的“不合规”之处，让你拿到一份干净、可直接被 OTS（OpenType Sanitizer，Chromium 校验依赖它）接受的 TTF。
+`font_convert`（`nt_helper/src/font/convert.rs`，配套彩色表、帧图包与 OTS 校验模块见同目录
+`color.rs`、`assets.rs`、`ots.rs`）做的就是把这份私有轮廓数据**反编码回标准 `glyf` 表**，
+并顺手修复一堆因魔改导致的“不合规”之处，让你拿到一份干净、可直接被 OTS（OpenType Sanitizer，Chromium 校验依赖它）接受的 TTF。
 
 ---
 
@@ -211,8 +213,11 @@ let final_pts = pts.map(|(x, y)| (x + X_OFF, Y_OFF - y));
 | `maxp` | 回填 `maxPoints`/`maxContours`；`maxCompositePoints/Contours` 归 0 |
 | `cmap` | **重建** format 4 子表，修“多个 0xFFFF 终止段”问题（见 §7） |
 | `vhea` / `vmtx` | 版本强制 `0x00010000`；`vmtx` 重建到覆盖全部字形，缺失 side bearing 用最后已知值补齐 |
+| `hdmx` | 按 `numGlyphs + 2` 重新做 4 字节对齐，修 DeviceRecord padding 超过 3 的问题 |
+| `LTSH` | 将表头 `numGlyphs` 改写为真实字形数，按需截断或用末项补齐 |
 | `post` | 降到 **3.0 版本**（不写字形名），规避 numGlyphs 不匹配 |
 | `gasp` | 版本强制为 1 |
+| `COLR` / `CPAL` | 开启彩色输出（`convertFont` 默认开启）时，由私有 `brsh` / `cglf` 编译为 `COLR` v1 + `CPAL` v0，并丢弃 13 张私有彩色/动画表 |
 | `FTFH`/`FTFG` 原表 | **全部丢弃** |
 | 任何空表 | 丢弃（OTS 不接受空表） |
 
@@ -234,6 +239,8 @@ let check_sum_adj = 0xB1B0AFBAu32.wrapping_sub(whole);
 - **`vmtx: Failed to read side bearing / Failed to parse table`**：OTS 要求 `vmtx` 长度精确等于 `numberOfVMetrics * 4 + (numGlyphs - numberOfVMetrics) * 2`，少了就读崩。重建到覆盖全部字形即可。
 - **`vhea: Unsupported table version`**：有魔改把 version 写成 `0x00010001`，强制设回 `0x00010000`。
 - **`Changed the version number to 1`（gasp）**：`gasp` 表版本不肯迁就，强制 1。
+- **`hdmx: Bad DeviceRecord padding N`**：QQ 将记录填充到 8 字节对齐，导致 `sizeDeviceRecord - (numGlyphs + 2)` 超过 OTS 允许的上限 3，会被直接拒收；按 4 字节对齐重建即可。
+- **`LTSH: Bad numGlyphs`**：魔改字体的 `LTSH` 计数常大于 `maxp.numGlyphs`，会导致 OTS 丢弃该表；改写为真实字形数并补齐/截断即可（`hdmx` 与 `LTSH` 修复对应 `FONT_PIPELINE_VERSION = 2`）。
 - **`post` 表 numGlyphs 不匹配**：字体名表条数和字形数对不上，直接降级成 3.0（纯数值、无 glyph 名），最省事也最稳。
 - **空表**：OTS 直接拒绝。`fix_normal_ttf` 也要删空表正是这个原因。
 - **`indexToLocFormat` / 全局 bbox**：重建后字形布局变了，旧值会误导渲染，必须重算。
@@ -245,18 +252,37 @@ let check_sum_adj = 0xB1B0AFBAu32.wrapping_sub(whole);
 ## 8. 调用方式
 
 ```rust
-// nt_helper 的公开入口（NAPI 导出名 convertFont）
+// nt_helper 的公开入口（NAPI 导出名 convertFont / convertFontAsync / getFontPipelineVersion）
 #[napi]
-pub fn convert_font(input_path: String, output_path: String) -> napi::Result<String>
+pub fn convert_font(
+    input_path: String,
+    output_path: String,
+    options: Option<ConvertFontOptions>,
+) -> napi::Result<String>
+
+#[napi]
+pub async fn convert_font_async(
+    input_path: String,
+    output_path: String,
+    options: Option<ConvertFontOptions>,
+) -> napi::Result<String>
+
+#[napi]
+pub fn get_font_pipeline_version() -> u32 // 当前为 2
 ```
 
-判断逻辑就三个分支：
+`options` 省略时默认同时开启三项能力：`color = true`（将 `brsh`/`cglf` 编译为 `COLR` v1 + `CPAL` v0）、
+`assetsDir = <输出名>_assets/`（导出 `eimg` 私有表里的 PNG 炫彩帧序列，传空串可关闭）、
+`checkOts = true`（落盘前调用本机 `ots-sanitize` 预检，未安装时跳过，被 OTS 拒绝则不写出产物）。
+宿主会将 `getFontPipelineVersion()` 写入缓存 sidecar，升级转换管线时自动触发旧缓存重解。
 
-1. 含 `FTFH`/`FTFG` → 走上面整套 FTF→TTF 重建；
+核心转换分支：
+
+1. 含 `FTFH`/`FTFG` → 走上面整套 FTF→TTF 重建（按需附带彩色表编译）；
 2. 普通 TTF 但带空表 → `fix_normal_ttf` 删空表 + 重算校验和；
 3. 什么都没动 → 直接 `fs::copy`，返回 “no issues found, copied as-is”。
 
-返回的字符串会说明到底修了哪类东西，方便上层（如 UI 预览）提示用户。
+返回的字符串会说明修了哪类问题，以及导出的 `eimg` 帧数与 OTS 校验结果，方便上层提示与诊断。
 
 ---
 
@@ -271,7 +297,7 @@ pub fn convert_font(input_path: String, output_path: String) -> napi::Result<Str
 
 ## 相关链接
 
-- 源码入口：`nt_helper/src/font_convert.rs`
-- 对外接口：`nt_helper.convertFont` — 见 [nt_helper.node 接口文档](../nt-helper-interface.md)
+- 源码入口：`nt_helper/src/font/convert.rs`（配套 `mod.rs`、`color.rs`、`assets.rs`、`ots.rs`）
+- 对外接口：`nt_helper.convertFont` / `convertFontAsync` / `getFontPipelineVersion` — 见 [nt_helper.node 接口文档](../nt-helper-interface.md)
 
 [← 返回原理总览](index.md)

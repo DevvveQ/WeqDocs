@@ -1,6 +1,6 @@
 # 空间
 
-状态：待实现设计。统一入口：`qzone.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入说说/互动与相册的正式归档写出（`archive_domain.ts`、`qzone_export.ts`、`qzone_albums.ts`）。统一入口：`qzone.schema.json`；basic/full 仅为导出内容范围。
 
 ## 基本内容字段
 
@@ -66,13 +66,17 @@ target 默认 `/data`。媒体的实际不同变体各有 Resource；下载后�
 
 ## 来源与示例
 
-`account/web/qzone.ts`、`qzone_interaction.ts`、`qzone_album.ts` 有正文、媒体、互动和相册
-模型；`account/export/qzone_export.ts` 的 nativeMedia、历史 rawPages 与解析 rows 存在信息
-重叠。新 full 需在 Web 解析前取得来源字段清单，再按映射拆残余，而非复制 nativeMedia。
-当前 JSON/TXT/HTML 和相册索引不符合本设计，JSONL 尚需业务接入。
+`account/web/qzone.ts`、`qzone_interaction.ts`、`qzone_album.ts` 提供正文、媒体、互动和相册
+模型；`account/export/qzone_export.ts` 已通过 `writeQzoneArchive`（`archive_domain.ts`）输出
+`weq-export/1.0` 的 JSON / JSONL / JSONL.GZ，相册导出 `account/export/qzone_albums.ts` 已通过
+`DomainArchive` 输出 `albums/index.{json,jsonl,jsonl.gz}`（保留分卷身份与媒体哈希复用）。
+全量解析前字段清单与按对象拆分分页残余仍需持续补齐，避免与 `qzone_export.ts` 的 `nativeMedia`
+或历史 rawPages 重叠。
 
-历史 blog/guestbook/share/favorite/visit 已有格式支持，但本轮未添加在线读取器。相册
-classid/className/lastuploadtime/modifytime 与照片 shootGeo/lbs 的附加映射见[历史字段表](historical.md#历史字段目录)。
+日志、留言板、分享（含独立 JSON 导出）与访客已有在线读取器（`account/web/index.ts`、
+`apps/desktop/src/main/ipc/routers/qzone.ts`），但尚未接入正式 `weq-export/1.0` 归档导出；
+空间收藏（`favorite`）尚无在线读取器。相册 `classid`/`className`/`lastuploadtime`/`modifytime`
+与照片 `shootGeo`/`lbs` 的附加映射见[历史字段表](historical.md#历史字段目录)。
 
 正例含 post→comment→reply 及 album→photo 关系，full 增加点赞名单。反例：photo 无
 parentId、负互动计数、将未取回评论填为空并声称 complete，分别由 schema/语义或未来

@@ -1,6 +1,6 @@
 # 共用数据契约
 
-状态：待实现设计。schema 是形状约束，跨记录语义由[验证工具](validation.md)及实现共同检查。
+状态：规范与生产读写（`packages/service/src/account/export/archive*.ts`）共同遵循。schema 是形状约束，跨记录语义由[验证工具](validation.md)及运行时读写实现共同检查。
 
 ## 归档封装
 
@@ -82,7 +82,7 @@ full 向 basic 投影删除 native、重算摘要，并合并投影后相同的�
 
 | type | 必填属性 | 用法 |
 | --- | --- | --- |
-| text | text | format 可为 plain/html/markdown/xml，缺省 plain；保留原正文而非清理后的展示副本 |
+| text | text | format 可为 plain/html/markdown/xml/ubb，缺省 plain；保留原正文而非清理后的展示副本 |
 | mention | actor | all 可标识 @全体，不靠显示名猜对象 |
 | media | mediaType、resourceIds | image/audio/video/file/sticker/live-photo；可含 caption、durationSeconds |
 | reference | target、status | 回复、复用转发子树；resolved/unavailable/cycle/depth-limited，quote 只保存来源实际独立引用文案 |

@@ -1,6 +1,6 @@
 # 联系人、群与成员
 
-状态：待实现设计。统一入口：`directory.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档写出（`archive_domain.ts`、`contacts_export.ts`）。统一入口：`directory.schema.json`；basic/full 仅为导出内容范围。
 
 | data 字段 | 必填 | 含义 |
 | --- | --- | --- |
@@ -31,7 +31,9 @@ full.native.attributes 的 target 默认 `/data`，按下列目录保存已知�
 真实没有提供的字段缺席；未知列及 BLOB 残余进入 residual。照片或头像元数据不是一份
 新联系人，不重复发出业务记录；实际资源使用独立 Resource。群目录不等于在线在群名单。
 
-来源：`account/export/contacts_export.ts` 的 FriendRow、MemberRow、GroupDirectoryRow；
-底层 `packages/db/src/profile/buddy.ts`、`group_info` 模块及资料服务需逐字段补接。现有表格格式化的
-地区、生日、特权不能替代原结构。正例包含 contact/group/member/category；反例：成员
-没有 parentId、UIN/UID 混用，以及重复 native.name 覆盖 data.name。
+来源：`account/export/contacts_export.ts` 已通过 `writeDirectoryArchive`（`archive_domain.ts`）
+输出 `weq-export/1.0` 的 JSON / JSONL / JSONL.GZ，并在导出好友与群成员时附带底层原始资料对象
+（`native`）；底层 `packages/db/src/profile/buddy.ts`、`group_info` 模块及资料服务的未读列与
+BLOB 残余仍需逐字段补接对账。现有表格格式化的地区、生日、特权不能替代原结构。正例包含
+contact/group/member/category；反例：成员没有 parentId、UIN/UID 混用，以及重复 native.name
+覆盖 data.name。

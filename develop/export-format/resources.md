@@ -1,6 +1,6 @@
 # 资源目录与文件清单
 
-状态：待实现设计。统一入口：`resource-directory.schema.json`；basic/full 仅为导出内容范围。
+状态：已接入正式归档写出（`archive_directory.ts`、`task_manager.ts`）。统一入口：`resource-directory.schema.json`；basic/full 仅为导出内容范围。
 历史附件绑定、SILK→WAV 等播放副本及 TAR/CAS 定位见[历史兼容契约](historical.md#资源与派生)。
 文件已 saved 不会把 candidate/unresolved 绑定自动升级为 verified。
 资源文件和取得回执的公共 schema 见 [common](common.md)。
@@ -32,9 +32,11 @@ full.native.attributes 默认 target=`/data`，目录登记如下。
 原文件的实际字节只在 media 中存一次。已存的预览/缩略图也是不同变体，full 不能只保留
 下载器挑中的“最佳地址”而丢弃其他缓存内容；是否复制实际文件仍由附件选项决定。
 
-来源：统一资源任务的 resource-results、群文件/相册服务、emoji_export、favorite_emoji_export、
-dress_export、qzone_albums、generated_resources 等。逐项接入状态见覆盖矩阵。报告与机器人
-部署包只映射已有文件清单及元数据，不承诺还原生成环境、不把运行认证加入通用附件清单。
+来源：`account/export/archive_directory.ts`（`writeResourceDirectoryArchive` /
+`selectedResourceEntries`，由 `task_manager.ts` 调用）已为资源类导出任务输出 `weq-export/1.0`
+正式清单（JSON / JSONL / JSONL.GZ），覆盖群文件/相册、`emoji_export`、`favorite_emoji_export`、
+`dress_export`、`qzone_albums`、`generated_resources` 等；各来源字段与残余补齐进度见覆盖矩阵。
+报告与机器人部署包只映射已有文件清单及元数据，不承诺还原生成环境、不把运行认证加入通用附件清单。
 
 正例含父目录、文件、表情包、装扮和失败资源引用；反例：saved 没有 hash、包外路径、
 同一内容 hash 指向不同文件字节。最后一种需真实文件校验，schema 不会读取文件。
