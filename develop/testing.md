@@ -84,8 +84,8 @@ desktop 的自定义 sequencer 按文件成本从高到低，把文件放入当�
 可单独复现某片：
 
 ```bash
-pnpm --filter @weq/desktop test --shard=1/6 --maxWorkers=2 --minWorkers=1
-pnpm --filter @weq/service test --shard=1/2 --maxWorkers=2 --minWorkers=1
+pnpm --filter @weq/desktop test --shard=1/6 --maxWorkers=2
+pnpm --filter @weq/service test --shard=1/2 --maxWorkers=2
 node --test scripts/test-ci.test.mjs
 ```
 
@@ -109,7 +109,7 @@ desktop 分片的 `test-timings.json` 中的 `files`，不能只取某一片当�
 ```bash
 mkdir -p tmp
 WEQ_TEST_TIMINGS="$PWD/tmp/desktop-timings.json" pnpm --filter @weq/desktop test \
-  --maxWorkers=2 --minWorkers=1 --reporter=default \
+  --maxWorkers=2 --reporter=default \
   --reporter=../../scripts/test-timing-reporter.mjs
 ```
 
