@@ -10,16 +10,16 @@
 | 值 | Android / iOS | 桌面端 |
 | --- | --- | --- |
 | 文件布局 | 页前有 1024 字节私有头 | 同样有 |
-| 密钥 | `md5(md5(uid) + rand)`，可从文件头推 | 由 QQ 进程内存里的会话物料得到 |
-| 算法组合 | 与消息库一致 | 页 / KDF HMAC 都要探测 |
+| 密钥 | 固定预登录密钥 `LOGIN_DB_KEY` | 同左（全局固定预登录密钥，无需扫内存） |
+| 算法组合 | 页 / KDF HMAC 需按文件探测 | 页 / KDF HMAC 需按文件探测 |
 
 ## 在 WeQ 里读
 
-针对本机的 `login.db`，直接走原生模块就行，不用自己解密：
+针对本机的 `login.db`，直接用固定预登录密钥 `LOGIN_DB_KEY` 探测算法后走原生模块即可，不用自己解密：
 
 ```ts
-// nt_helper 导出，返回值就是账号列表，不落临时明文文件
-const algo = await nt.testDatabaseKey(loginDbPath, key); // 先探测算法组合
+// LOGIN_DB_KEY 由 @weq/service 导出，为 login.db 固定预登录密钥
+const algo = await nt.testDatabaseKey(loginDbPath, LOGIN_DB_KEY); // 先探测算法组合
 if (algo.success) {
   const accounts = nt.decryptLoginDb(loginDbPath, {
     pageHmacAlgorithm: algo.pageHmacAlgorithm,

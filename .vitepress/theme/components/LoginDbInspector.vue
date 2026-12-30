@@ -11,21 +11,12 @@
       <input id="login-db-file" type="file" @change="onFile" />
     </div>
 
-    <div class="weq-tool-grid" style="margin-top: 12px">
-      <div class="weq-tool-field">
-        <label for="login-db-uid">nt_uid（可选）</label>
-        <input id="login-db-uid" v-model="uid" spellcheck="false" placeholder="u_..." @input="computeKeys" />
-      </div>
-      <div class="weq-tool-field">
-        <label for="login-db-rand">rand（可选，8 位）</label>
-        <input id="login-db-rand" v-model="rand" spellcheck="false" placeholder="6tPaJ9GP" @input="computeKeys" />
-      </div>
-    </div>
-
     <p class="weq-tool-hint">
       库布局：Windows 是 <code>&lt;数据根&gt;/nt_qq/global/nt_db/login.db</code>；
       Linux / macOS 主库在 <code>&lt;数据根&gt;/global/nt_db/login.db</code>，
       另有一份较小的副本在 <code>&lt;数据根&gt;/nt_qq/global/nt_db/login.db</code>，两份都要读。
+      <code>login.db</code> 使用全局固定预登录密钥，不属于单个账号，因此无需从内存扫描密钥，也不按
+      <code>md5(md5(uid) + rand)</code> 派生。
     </p>
 
     <p v-if="error" class="weq-tool-error">{{ error }}</p>
@@ -36,44 +27,18 @@
         <span class="weq-tool-val">{{ row.value }}</span>
       </div>
     </div>
-
-    <div v-if="keys.length" class="weq-tool-out">
-      <p class="weq-tool-desc" style="margin-bottom: 8px">
-        候选密钥（按手机 QQ 的离线公式算的，本机桌面库大概率不适用，只用于判断这份库是不是从手机拷来的）：
-      </p>
-      <div v-for="item in keys" :key="item.label" class="weq-tool-row">
-        <span class="weq-tool-key">{{ item.label }}</span>
-        <span class="weq-tool-val">{{ item.value }}</span>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { md5Hex } from '../utils/digest.ts';
 
 const rows = ref([]);
-const keys = ref([]);
 const error = ref('');
-const uid = ref('');
-const rand = ref('');
 
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(' ');
 const ascii = (bytes) =>
   Array.from(bytes, (b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.')).join('');
-
-function computeKeys() {
-  keys.value = [];
-  const id = uid.value.trim();
-  const r = rand.value.trim();
-  if (!id || r.length !== 8) return;
-  const uidHash = md5Hex(id);
-  keys.value = [
-    { label: 'QQ_path_hash', value: md5Hex(`${uidHash}nt_kernel`) },
-    { label: '数据库密钥', value: md5Hex(`${uidHash}${r}`) },
-  ];
-}
 
 async function onFile(event) {
   rows.value = [];
@@ -106,17 +71,9 @@ async function onFile(event) {
     {
       key: '下一步',
       value: qqLayout
-        ? '用 WeQ「密钥扫描 / 数据库修复」取 raw key，或用 decryptLoginDb 读账号列表'
+        ? '使用固定预登录密钥 LOGIN_DB_KEY 调 testDatabaseKey 探测页 / KDF HMAC 算法后，用 decryptLoginDb 读取账号列表'
         : '这份已经是明文库，任何 SQLite 工具都能直接打开',
     },
   ];
-
-  if (printable && uid.value.trim()) {
-    rows.value.push({
-      key: '提示',
-      value:
-        '前 16 字节是可打印字符，说明它更像手机库的 rand 段；如果是手机拷来的，填 uid 和这段字符再算一次。',
-    });
-  }
 }
 </script>

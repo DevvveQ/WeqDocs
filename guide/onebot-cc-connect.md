@@ -42,8 +42,7 @@ group_require_mention = true
 | HTTP 服务端 | WeQ 监听 | 标准 OneBot v11 HTTP API，可选同端口接受 WS |
 | HTTP 上报 | WeQ 主动 POST | 把事件推到客户端的地址 |
 
-每条都有独立开关、令牌、`messageFormat`（`array` / CQ 码 `string`）与角色
-（`Universal` / `Api` / `Event`）。
+每条都有独立开关、令牌与 `messageFormat`（`array` / CQ 码 `string`）；其中正向与反向 WebSocket 还支持按连接设置角色（`Universal` / `Api` / `Event`）。
 
 HTTP 服务端可以单独开启「允许跨域」，用于从其他网站通过浏览器调用时的预检和响应。
 新建监听时默认关闭。开启后，实际接口请求仍使用该监听的令牌。
@@ -52,6 +51,10 @@ HTTP 服务端可以单独开启「允许跨域」，用于从其他网站通过
 
 配置里写多少就是多少。端口被占用时会**直接报错**并指出是哪一条网络，不会悄悄换
 到附近的空闲端口 —— 客户端里写死的地址如果被换掉，用户只会看到「运行中」却连不上。
+
+### 独立签名宿主与动态签名表
+
+桌面版拉起 `weqbot daemon` 时使用固定的独立签名宿主进程，不继承外部 `NODE_OPTIONS`、`WEQ_NATIVE_DIR` 等注入环境变量，将原生签名模块与普通运行时隔离。daemon 与 WeQ 共用本地动态签名策略缓存（`sign-policy-cache.json`），会按当前本机 QQ 的 `wrapper.node` 同步需要签名的命令表；扫描不可用或尚未就绪时自动回退到内置签名命令表。
 
 ## 事件与 action 的可用性
 

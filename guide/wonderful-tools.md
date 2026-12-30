@@ -205,7 +205,7 @@ Restart Manager、Linux 走 fcntl 写锁）。
 
 ::: info
 
-MCP 的 `decode_blob` / `decode_db_blob` 也是同一套输出：纯 JSON `fields` 树（嵌套自动展开）
+外部 MCP 的 `decode_blob` 与 WeQ 助手任意权限模式下的 `decode_db_blob` 也是同一套输出：纯 JSON `fields` 树（嵌套自动展开）
 外加一个 `names` 图例，把树里出现过的 `tag ≥ 1001` 字段名单独列出来，避免字段名把数据树撑长。
 
 :::

@@ -28,7 +28,7 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 静态备份只提供「不授权」和「只读」。「读取和操作」适用于已登记的 QQ 操作，宿主命令、凭据、SQL 写入与支付操作没有接入该授权。
 
-两种读取授权都允许通过 `execute_sql` 查询当前账号库中的原始数据。先用 `list_databases` 选择 `kind` 为 `account` 的库，再传入 `dbName` 和 `sql`，例如 `{"dbName":"nt_msg.db","sql":"SELECT name FROM sqlite_master LIMIT 10"}`。精简连接通过 `call_capability` 调用同名能力。只接受单条只读 `SELECT` 或 `WITH` 查询，分号只能出现在末尾。最多返回 1000 行，不开放全局 `login.db`。
+两种读取授权都允许通过 `execute_sql` 查询当前账号库中的原始数据。先用 `list_databases` 选择 `kind` 为 `account` 的库，再传入 `dbName` 和 `sql`，例如 `{"dbName":"nt_msg.db","sql":"SELECT name FROM sqlite_master LIMIT 10"}`。精简连接通过 `call_capability` 调用同名能力。只接受单条只读 `SELECT` 或 `WITH` 查询，分号只能出现在末尾。默认返回 1000 行（可通过 `maxRows` 调大至 50000 行），不开放全局 `login.db`。
 
 为默认令牌设置账号权限后，从「连接信息」复制默认令牌或客户端配置。默认令牌生成后会显示「创建令牌」，可为不同客户端设置各自的权限。客户端使用有会话的 Streamable HTTP。
 
@@ -97,7 +97,7 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 使用 `list_features` 按名称、别名、拼音、稳定 ID、领域或类别搜索，再用 `get_feature` 查稳定 ID 的详情。两者同时返回结构化数据与 JSON 文本。
 已收录的能力、导航和各模式注册情况见[功能参考与工具索引](./features.md#工具索引)。
-列表默认每页 20 项，最多 50 项，按返回的 `nextOffset` 继续翻页。
+列表默认每页 20 项，最多 500 项，按返回的 `nextOffset` 继续翻页。
 已知用户使用哪个客户端时，可以指定 `desktop`、`web` 或 `remote`。
 
 例如先查询「默认聊天模型」，再查询 `setting:llm-default-model`，可分别看到设置位置和当前默认模型是否可用。
@@ -115,9 +115,9 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 新接入的通用助手可以点设置页的「复制精简地址」，已有自动化仍可使用原地址。使用流程如下。
 
 1. 连接并选择账号。仅授权一个数据源时可直接查询，多账号按 `configId` 选择。
-2. 调用 `list_capabilities`。传 `source: "weq"`（默认）查看应用能力，传 `source: "onebot"` 查看当前账号在线的 OneBot 动作。可用 `group` 或 `query` 缩小范围。默认每页 15 项，最多 50 项，使用 `nextOffset` 续页。列表只返回名称、简述、领域和操作级别。
+2. 调用 `list_capabilities`。传 `source: "weq"`（默认）查看应用能力，传 `source: "onebot"` 查看当前账号在线的 OneBot 动作。可用 `group` 或 `query` 缩小范围。默认每页 15 项，最多 2000 项，使用 `nextOffset` 续页。列表只返回名称、简述、领域和操作级别。
 3. 调用 `get_capability`，传相同的 `source` 和所选 `name`，取得单项说明与 `inputSchema`。
-4. 调用 `call_capability`，传相同的 `source`、`name` 及对象 `arguments`。每次返回最多 128 KiB，可通过缩小范围和翻页控制上下文。
+4. 调用 `call_capability`，传相同的 `source`、`name` 及对象 `arguments`。单次内联响应预算默认 240,000 字符（可通过 `WEQ_MCP_MAX_RESPONSE_CHARS` 调整）；超出时完整 JSON 自动落盘到仅当前用户可读的本机临时文件，返回 `_spilled: true`、`filePath`、裁剪预览与分页游标，本机客户端可直接读取或继续翻页。
 
 例如可按关键词 `search_global_content` 查找当前账号的应用搜索，再按类别查找 `file`、`qzone` 或 `mailMessage`。传 `sources: ["assistant"]` 与 `category: "chatRecord"` 可查助手记录。搜索使用 WeQ 的现有索引和当前数据源范围。
 

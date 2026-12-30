@@ -152,14 +152,14 @@
 
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
-| 个性装扮（[说明](./emoji-resources.md)） | `appearance.catalog` | 桌面、Web、Remote | 主导航；手机更多；全局搜索；需启用开发装扮入口 | `get_dress_mall`、`get_dress_resource_url` |
-| 气泡商城 | `appearance.bubble` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | `get_dress_mall` |
-| 字体商城 | `appearance.font` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | `get_dress_mall`、`convert_font` |
-| 头像挂件 | `appearance.avatar-widget` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | `get_dress_mall` |
-| 通话背景 | `appearance.call-background` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | — |
-| QQ 聊天背景 | `appearance.chat-background` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | — |
-| 商城表情 | `appearance.emoji-market` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | `search_market_emoji`、`get_market_pack_detail`、`get_market_pack_key`、`get_market_pack_image` |
-| 红包封面 | `appearance.red-packet-cover` | 桌面、Web、Remote | 全局搜索；需启用开发装扮入口 | — |
+| 个性装扮（[说明](./emoji-resources.md)） | `appearance.catalog` | 桌面、Web、Remote | 主导航；手机更多；全局搜索 | `get_dress_mall`、`get_dress_resource_url` |
+| 气泡商城 | `appearance.bubble` | 桌面、Web、Remote | 全局搜索 | `get_dress_mall` |
+| 字体商城 | `appearance.font` | 桌面、Web、Remote | 全局搜索 | `get_dress_mall`、`convert_font` |
+| 头像挂件 | `appearance.avatar-widget` | 桌面、Web、Remote | 全局搜索 | `get_dress_mall` |
+| 通话背景 | `appearance.call-background` | 桌面、Web、Remote | 全局搜索 | — |
+| QQ 聊天背景 | `appearance.chat-background` | 桌面、Web、Remote | 全局搜索 | — |
+| 商城表情 | `appearance.emoji-market` | 桌面、Web、Remote | 全局搜索 | `search_market_emoji`、`get_market_pack_detail`、`get_market_pack_key`、`get_market_pack_image` |
+| 红包封面 | `appearance.red-packet-cover` | 桌面、Web、Remote | 全局搜索 | — |
 | 聊天收藏表情：从聊天的表情面板将收藏表情加入草稿。（[说明](./emoji-resources.md#feature-appearance.emoji.favorites)） | `appearance.emoji.favorites` | — | 从对应工作区打开；需要账号与数据源、会话 | — |
 
 ## 导出与任务

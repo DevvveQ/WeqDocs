@@ -58,7 +58,7 @@ WeQ 是一个**完全自主**的 NTQQ 本地数据库解密、解析与导出工
 | 文档 | 内容 |
 | --- | --- |
 | [联系人排序与分组](contact-directory.md) | 最近联系、能量值、AI 好感度、学校、添加来源及群聊扩展依据 |
-| [资料历史](contact-history.md) | 日常自动留存、字段变化、群成员历史与离线查看 |
+| [资料历史](contact-history.md) | QQ 原生签名历史、本人头像历史，以及自建资料历史的当前状态与数据保留 |
 | [个人资料扩展](profile-extras.md) | 历史签名、QQ 能量值、标签相册、匿问我答只读浏览 |
 | [群交集图谱](relation-graph.md) | 群友圈子、群聊网络、和弦与重叠矩阵、紧凑布局与视角调整 |
 | [我的名片与资料页](self-profile.md) | 自己的名片、资料查看与编辑入口、对外展示设置 |
@@ -73,6 +73,7 @@ WeQ 是一个**完全自主**的 NTQQ 本地数据库解密、解析与导出工
 | 文档 | 内容 |
 | --- | --- |
 | [统一导出](export.md) | 各类内容的对象、范围、保存方式及任务管理 |
+| [报告、精确选择与资源导出](saved-reports-and-content-export.md) | 已保存分析报告、精确选择导出与配套资源保存 |
 | [收藏](collection.md) | 收藏查看、搜索筛选、导出 |
 | [表情与装扮资源](emoji-resources.md) | 系统表情 / 商城表情 / 自定义表情 / 关联表情、商城表情浏览器 |
 
@@ -95,7 +96,7 @@ QQ 空间的另一种入口和 QQ 邮箱。
 | [MCP 服务器](mcp-server.md) | 让外部 AI 客户端读取当前账号数据 |
 | [OneBot](onebot-cc-connect.md) | 用内置 weqbot kernel 提供完整的 OneBot v11 接口，包含 cc-connect 接入示例 |
 | [语音转文字](voice-transcribe.md) | 离线语音模型下载与选择、聊天内转文字 |
-| [模型设置](model-resources.md) | API 服务商、语音合成、API 用量 |
+| [增强功能](model-resources.md) | AI 模型与功能入口、本地识别 / 转写 / 意图 / 装扮增强包管理 |
 
 ## 工具与设置
 
@@ -109,7 +110,9 @@ QQ 空间的另一种入口和 QQ 邮箱。
 | [Web 服务与手机连接](remote-web.md) | 内置 Web、WeQ Remote 客户端下载与扫码配对、Tailscale 跨网连接、离线缓存与跨端文件 / 报告 |
 | [QQ NT 外观预设](qqnt-appearance.md) | 组件风格预设、浅色 / 深色表面 |
 | [跨端设置与草稿](cross-device-settings.md) | 应用级设置、跨端同步与自动草稿协调 |
-| [设置总览](settings.md) | 常规、基础功能、增强功能、凭据与数据、WeQ 服务、关于 WeQ |
+| [设置总览](settings.md) | 总览、通用、外观、聊天、QQ、AI 配置、AI 功能、服务、应用、关于 |
+| [设置项参考](settings-reference.md) | 全量设置项稳定 ID、搜索别名与页面恢复范围 |
+| [功能参考](features.md) | 全量功能入口、支持端与关联工具索引 |
 
 ## 导航与版本
 

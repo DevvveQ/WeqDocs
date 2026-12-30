@@ -61,6 +61,7 @@ export const guideSidebar = [
       { text: '消息编辑与删除', link: '/guide/message-edit' },
       { text: '防撤回', link: '/guide/anti-recall' },
       { text: '意图感知', link: '/guide/intent-sense' },
+      { text: '群聊事件整理与群友漫画', link: '/guide/group-events' },
     ],
   },
   {
@@ -239,6 +240,7 @@ export const developSidebar = [
       { text: '统一会话页与助手运行', link: '/develop/conversation-page' },
       { text: '未读计数来源', link: '/develop/unread-count-sources' },
       { text: '本地文字识别模型', link: '/develop/ocr-models' },
+      { text: '空间分页限流', link: '/develop/qzone-pagination-rate-limit' },
     ],
   },
   {
