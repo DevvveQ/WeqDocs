@@ -440,5 +440,5 @@
 | 群 Web (`group-web`) | 7 | 6 | 2 |
 | 账号 Web (`account-web`) | 14 | 0 | 1 |
 | 收藏 (`collection`) | 1 | 0 | 0 |
-| 自定义扩展 (`custom`) | 3 | 3 | 3 |
+| 自定义扩展 (`custom`) | 3 | 3 | 5 |
 | QQ 空间 (`qzone`) | 12 | 18 | 0 |
