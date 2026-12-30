@@ -51,7 +51,7 @@ const nt = requireFn('native/linux/x64/nt_helper.node');
 | `resolveAppidFromMajor(majorPath)` | `majorPath: string` | `AppidInfo` | 从 QQ NT 的 `resources/app/major.node` 直接扫描出 `appid` / `qua` / `version` / `build`，所见即所得，无静态版本表。**同步**。 |
 | `resolveQqRuntimeModules(pid)` | `pid: number` | `QqRuntimeModules \| null` | 从运行中的 QQ 进程解析出 `wrapper.node` / `major.node` 等运行时模块路径。`null` = 模块没找到或不适用。给了 `pid` 就不用猜安装路径。 |
 | `convertFont(inputPath, outputPath, options?)` | 俩字符串路径 + 可选 `ConvertFontOptions` | `string` | FTF → 标准 TTF 转换（**同步**版）；本来就是 TTF 则直接拷贝。耗时场景用 `convertFontAsync`（语义、返回值相同，丢到阻塞线程池）。默认还会把 `brsh`/`cglf` 编译成彩色字体（`COLR` v1 + `CPAL` v0）、把 `eimg` 炫彩帧导到 `<输出名>_assets/`（`frame_<槽位>.png`）、并用本机 `ots-sanitize` 预检产物。返回说明消息，如 `converted FTF to TTF; exported 109 eimg frame(s) (350x141) to …; OTS ok`。 |
-| `getFontPipelineVersion()` | — | `number` | native 侧字体转换链的版本号（`font::FONT_PIPELINE_VERSION`）：改 `src/font/**` 的产物字节就 +1。宿主把产出 `fonts/<id>.ttf` 时的这个号写进 sidecar，读缓存时对不上就地重解 —— 这样「native 修了字体的表处理」不必再等宿主手改版本号（`hdmx`/`LTSH` 那次就是漏在这里）。 |
+| `getFontPipelineVersion()` | — | `number` | native 侧字体转换链的版本号（`font::FONT_PIPELINE_VERSION`）：改 `src/font/**` 的产物字节就 +1。宿主把产出 `fonts/<id>.ttf` 时的这个号写进 sidecar，读缓存时对不上就地重解，native 修复字体表处理后无需宿主手工 bump 版本号。 |
 | `getMarketFaceKey(packetId)` | `packetId: string` | `Promise<MarketFaceKey \| null>` | 恢复商城表情包 QQTEA 密钥（自包含：抓 android.json 提示 → xydata 快路径 → 采样爆破）。返回 `null` 表示拿不到。 |
 | `queryDressResourceUrl(dtype, itemId, name)` | 三个字符串 | `DressResourceUrl \| null` | 纯本地查装扮资源下载 URL（font/bubble/widget × 部件名），不联网、不依赖协议。`null` = 本地索引缺失、密钥不匹配或未命中；索引下载与在线协议补全由共享服务层编排。 |
 
@@ -204,7 +204,7 @@ OIDB 失败不会回退到 pt_login。邮箱登录仍使用 QQ 客户端专用 d
 
 对 QQ NT 加密库（SQLCipher v4 + 1024 字节 wrapper 头）的读写与导出。全部走自定义 **offset VFS** 透明跳过文件头，**连接默认缓存**：每条连接只在创建时初始化解密，后续借用复用句柄。`better-sqlite3` 在 running code 里零引用，读库统一走这里。
 
-SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`，标准 SQLite 保留 `262145`。nt_helper 从文件头自动识别布局，同一进程可以同时打开两类库与解密产物，不再需要子进程。详见 QQ 数据库布局：按文件设置保留页。
+SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`，标准 SQLite 保留 `262145`。nt_helper 从文件头自动识别布局，同一进程可以同时打开两类库与解密产物，不再需要子进程。
 
 多连接入口的 `timing` 分别返回 `nativeQueueMs`（阻塞线程池等待）、`connectionWaitMs`（读取池等待）、`connectionOpenMs`（开库与解密初始化）和 `executionMs`（准备语句及读取行）。不能把 native Promise 总等待冒称 SQL 执行。`budgetMs` 为 1–50 毫秒，仅在 SQL 开始后计时；请求另有 120 秒期限。严格与宽容连接不混用，但共同计入同库上限；进程只读连接最多 32 条，空闲一分钟后由周期回收器释放。每次原生调用持有一个独占借用，分块扫描内的多步读取保持在该连接内，返回后清理查询钩子和遗留事务。JS 对旧 native 保持单路调度。普通写入独占同库队列。独立连接建索引时可并行处理新到的短读取，其他写入仍需等待。
 
@@ -238,7 +238,7 @@ SQLite 的保留页按**文件**设置：QQ 库因 1024 字节头保留 `262144`
 | `executeSqlSalvageScan(dbPath, sql, params, options, level?)` | + `SalvageScanOptions` | `Promise<SalvageScanOutcome>` | 分块容错扫描（L2/L3）：读不出来的块先换访问路径、再二分到 `minSpan`，仍坏就记成“跳过区间”；`ok:false`（超预算 / 未授权 L2 / 表被隔离）时行集被清空，不许把部分数据当完整数据用。 |
 | `executeSqlSalvageScanWithKey(...)` | 同上 + key + algo | 同上 | 带密钥版本。 |
 | `closeSalvageDb(dbPath)` | 路径 | `number` | **只**释放该库的 salvage 只读连接（严格连接一律不动），并清掉该库的 L3 隔离记录。用户把宽容级别调回严格时用它。 |
-| `scanBadPages(dbPath, key, algo, onProgress?)` | 路径 + key + algo + 可选进度回调 | `Promise<BadPageScanResult>` | 逐页复算页 HMAC，产出物理坏页清单（“坏页地图”）。回调包含实际已处理页数、总页数及累计坏页／全零页数。⚠ `usedHmac=false` 时 `badPages` 必为空 —— 那不是“库是好的”，而是“这个库没开页 HMAC（或压根是明文库，见 `plaintext`），地图没有意义”。只读密文。 |
+| `scanBadPages(dbPath, key, algo, onProgress?)` | 路径 + key + algo + 可选进度回调 | `Promise<BadPageScanResult>` | 逐页复算页 HMAC，产出物理坏页清单（“坏页地图”）。回调包含实际已处理页数、总页数及累计坏页／全零页数。⚠ `usedHmac=false` 时 `badPages` 必为空，这仅表示该库未开页 HMAC（或为明文库，见 `plaintext`），不代表库健康，坏页清单无参考意义。只读密文。 |
 | `scanBadPagesFrom(dbPath, key, algo, firstPage, onProgress, onCheckpoint)`（可选） | 路径 + key + algo + 起始页 + 进度与检查点回调 | `Promise<BadPageScanResult>` | 从指定的 1-based 页继续到文件末尾。每批回报连续页区间 `[firstPage, nextPage)` 及新增坏页和全零页。返回整库页数及本次扫描区间的异常页，调用方核对原库身份后合并前缀。 |
 | `listQuarantinedTables()` | — | `QuarantinedTable[]` | 当前被 L3（整表放弃）隔离的表。**进程内**状态，条目默认 300 秒自动失效（到点自动再试）。 |
 | `clearQuarantinedTables(dbPath?, table?)` | 可选两级过滤 | `number` | 清掉隔离记录让那些表立刻再试。只给 `dbPath` → 清该库；再加 `table` → 只清那一张；都不给 → 全清。 |
@@ -318,7 +318,7 @@ executeSqlWithKey 返回行示例：
 
 #### 5.4.1 能救什么、救不了什么（2026-09-20 真实损坏库实测）
 
-阈值与代价都是量出来的，不是估的；写在这里以免界面或文档再一次把能力写宽：
+以下边界来自真实损坏库实测：
 
 * **聚合查询救不了，级别再高也一样**。SQLite 没有“跳过坏页继续执行”的开关 —— 任何语句
   一旦碰到坏页就整条以 `SQLITE_CORRUPT` 中止。实测同一条 `GROUP BY` 聚合在级别 0 / 1 / 2 / 3
@@ -365,7 +365,7 @@ executeSqlWithKey 返回行示例：
 
 ::: warning 登录取密钥不走这条链路
 
-（NineBird 已删）：装号 / 取密钥走**纯协议** `quickLogin` / `qrLogin`（`wtlogin` 快登或扫码），从 `login.db` 取缓存的 a1 + 设备 guid 直连登录服务器换 a2/d2/d2key，再顺带发 OIDB `0xcde_2` 取 dbKey；不读内存、不注入、不提权。这条 attach 链路仍服务于**在线实例**功能（图片 rkey / 装扮 / 红包 / 抓包等）：`prepareInstanceAttach`（读内存拿 a2/d2/d2key + 登记原生 SSO 会话）→ `fetchKeyFromInstance`（发包 OIDB 0xcde_2 取 dbKey）。**登记是必备的一步** —— `sendOidbPacket` / `sendPacket` 只认已登记的 pid，`setSsoSession` 之前第一包必然报「还没有登记 SSO 会话」。登记用的 uid 从 `login.db` 解析、guid 从 QQ 数据根离线算（都无需额外权限）。
+装号 / 取密钥走**纯协议** `quickLogin` / `qrLogin`（`wtlogin` 快登或扫码），从 `login.db` 取缓存的 a1 + 设备 guid 直连登录服务器换 a2/d2/d2key，再顺带发 OIDB `0xcde_2` 取 dbKey；不读内存、不注入、不提权。这条 attach 链路仍服务于**在线实例**功能（图片 rkey / 装扮 / 红包 / 抓包等）：`prepareInstanceAttach`（读内存拿 a2/d2/d2key + 登记原生 SSO 会话）→ `fetchKeyFromInstance`（发包 OIDB 0xcde_2 取 dbKey）。**登记是必备的一步** —— `sendOidbPacket` / `sendPacket` 只认已登记的 pid，`setSsoSession` 之前第一包必然报「还没有登记 SSO 会话」。登记用的 uid 从 `login.db` 解析、guid 从 QQ 数据根离线算（都无需额外权限）。
 
 :::
 
@@ -411,7 +411,7 @@ Linux 宿主**总是先试免密直连**：`yama ptrace_scope=0`（或 `CAP_SYS_
 
 ::: info 刻意不做上线注册与心跳
 
-（对照 `../LagrangeV2`）：那是个纯协议框架，机器上只有它一个客户端，所以它必须自己发 `SsoInfoSync` 上线、自己心跳。我们不是 —— a2/d2/d2key 就是从同机 QQ 进程内存里读的，那条会话的在线状态与心跳由 QQ 本体维持；再注册一次只会让服务端看到「同设备 guid + 同一份 d2 的第二个客户端」。这里只借凭据发包，其余交给 QQ。
+纯协议框架（如 Lagrange）作为单机唯一客户端运行，必须自行发 `SsoInfoSync` 上线并维持心跳。WeQ 的 a2/d2/d2key 取自同机 QQ 进程内存，在线状态与心跳由 QQ 本体维持；再注册一次会让服务端看到「同设备 guid + 同一份 d2 的第二个客户端」。这里只借凭据发包，其余交给 QQ。
 
 :::
 
@@ -577,7 +577,7 @@ UDP 复用上面的 start / take / stop，只多一个选项：
 UDP 模式下 `cmd` / `body` / `plain` 恒为空，`raw` 是完整 IP 包。**不解析任何业务
 协议** —— 载荷原样交给调用方。
 
-**两个内核行为必须知道**（2026-10-30 真机验证）：
+**两个内核行为约束**：
 
 1. **socket 必须在目标 cgroup 内创建**。`cgroup/sendmsg` 只对属于被 attach 的
    cgroup 的 socket 生效，而 socket 归属创建它时进程所在的 cgroup —— 事后移动进程
@@ -656,7 +656,7 @@ listProcessesWithModule(moduleHint: string): ProcessScanEntry[]
 
 ## 11. 相关链接
 
-- 源码：`../nt_helper/src/`（Rust / napi-rs），入口 `lib.rs`
+- 源码：私有仓 `DevvveQ/nt_helper`（Rust / napi-rs），入口 `src/lib.rs`
 - 使用示例：`apps/desktop/src/main/attach_worker.ts`（加载 + 初始化 + 调用）
 - 数据库层封装：`packages/db`（基于 `executeSqlWithKey` 等）
 - 纯协议登录（装号 / 取密钥）：`packages/service/src/bootstrap/key.ts` + `nt_helper` 的 `quickLogin` / `qrLogin`

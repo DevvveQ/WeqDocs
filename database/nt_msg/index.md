@@ -67,7 +67,7 @@ QQ 给两张消息表建的复合索引**全部以会话键打头**（`(40027,40
 `CREATE INDEX` 的普通 B-tree，**SQLite 自己维护**，QQ 写入时自动更新，WeQ 没有任何
 同步逻辑。
 
-与 QQ 共存的实测结论：schema 只多出两个 index 对象、表结构不动，`PRAGMA
+与 QQ 共存时，schema 只多出两个 index 对象、表结构不动，`PRAGMA
 integrity_check` 照常 `ok`，QQ 运行中 INSERT / UPDATE / DELETE 后索引即时一致；
 `PRAGMA schema_version` 会 +1，但那是 SQLite 每次 DDL 的正常行为，不是 QQ 的校验
 指纹（QQ 自己也在持续改它）。代价是每次写入的一点写放大（30 万行插入 1.12s → 1.25s）

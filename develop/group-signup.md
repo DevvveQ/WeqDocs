@@ -3,7 +3,7 @@
 当前 WeQ 已停用群报名卡片发送，并移除对应 MCP 工具。下文记录停用前的协议与实测。
 
 在群里发一张「群报名」卡片（也叫「群收集表」）：标题 + 详情，可带**报名截止时间**、
-**报名方式**、**附带图片**、**报名人数上限**。真机抓包核对（2026-10-03）。
+**报名方式**、**附带图片**、**报名人数上限**（字段基于真机抓包核对）。
 
 - 协议实现：`packages/protocol/src/oidb/send-group-signup.ts`（`SendGroupSignup`）
 - 服务封装：`InteractionService.sendGroupSignup`（`packages/service/src/account/interaction.ts`）
@@ -92,11 +92,11 @@ md5 是 **32 位小写 hex 字符串**，加上像素宽高。抓包里 url 落�
   （服务端只对 Android 端登记的 appId/场景放行），不是字段拼错。`isUid=true/false`、
   `subCommand 0/1/2/3` 都试过，全是同样的拒绝（或 `150 no privilege`）。
   对照验证：同一账号同一条写通道发 `send_poke`（0xED3_1）能成功，排除注入/在线问题。
-  要继续推进需要：抓一次 **PC 端自身成功发出的** 群报名（若 PC 端压根不走 0x921b，
-  就走它的真实命令），比对 appId/场景字段。
+  要继续推进需要抓一次 **PC 端自身成功发出的** 群报名（若 PC 端不走 0x921b，
+  则改用其真实命令），比对 appId/场景字段。
 - **native 丢掉了失败详情**：`run_oidb_ex` 在 `reply.status != 0` 时直接返回
   `Reply status error: <status> (<msg>)`，原始 body 被丢弃，所以 TS 侧拿不到结构化
-  `errorCode`/body。当前服务层只做错误翻译（把 319 讲成人话），没有原始 body 可附。
+  `errorCode`/body。当前服务层只将 319 转为可读提示，没有原始 body 可附。
 - **成功回包结构尚未抓到**：成功时按空 ack 处理（`deserialize` 返回 void）。发出后无法
   从回执确认是否上屏；如需撤回/编辑/查列表，要另抓 0x921b 的响应或相关查询命令。
 - **字段布局已校对、发送未通过**：`packages/protocol/test/send-group-signup.test.ts` 用抓包

@@ -32,7 +32,7 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 为默认令牌设置账号权限后，从「连接信息」复制默认令牌或客户端配置。默认令牌生成后会显示「创建令牌」，可为不同客户端设置各自的权限。客户端使用有会话的 Streamable HTTP。
 
-会话按空闲时间自动回收：超过 30 分钟没有请求的会话会结束；网关最多保留 128 个会话，每个令牌最多保留 32 个。达到上限时，先回收同一令牌、再回收全局最久未活动的空闲会话。仅当会话都在处理请求、没有可回收的空位时，新的初始化请求才返回 HTTP 429 与 `error.data.code = "MCP_SESSION_LIMIT"`。被回收的旧会话再次请求时返回 HTTP 404 与 `MCP_SESSION_EXPIRED`，客户端按 Streamable HTTP 重新初始化即可。客户端应复用会话，并在结束时发送 `DELETE` 关闭会话。
+会话按空闲时间自动回收：超过 30 分钟没有请求的会话会结束；网关最多保留 128 个会话，每个令牌最多保留 32 个。达到上限时，先回收同一令牌、再回收全局最久未活动的空闲会话。所有会话都在处理请求、没有可回收的空位时，新的初始化请求才返回 HTTP 429 与 `error.data.code = "MCP_SESSION_LIMIT"`。被回收的旧会话再次请求时返回 HTTP 404 与 `MCP_SESSION_EXPIRED`，客户端按 Streamable HTTP 重新初始化即可。客户端应复用会话，并在结束时发送 `DELETE` 关闭会话。
 
 创建新令牌后，WeQ 会定位到对应的授权子卡片。点击「复制令牌」保存，然后在卡片内设置各账号权限。
 新令牌默认未授权任何账号，收起创建提示或离开设置页后无法再次查看该令牌的原文。
@@ -61,14 +61,13 @@ WeQ 内置一个 **MCP（Model Context Protocol）服务器**，让外部 AI 客
 
 ### 连接排障
 
-401 响应的 JSON-RPC `error.data.reason` 会说明具体原因：`auth_header_missing` 表示请求缺少或为空的 `Authorization` 请求头，`auth_header_invalid` 表示它不是 `Bearer <令牌>` 形式，`token_unknown` 表示令牌不匹配或已重新生成。按原因修正后，再从 **设置 → 服务 → MCP 服务器 → 连接信息** 复制当前令牌并更新客户端配置。401 同时带有 `WWW-Authenticate: Bearer`。
+401 响应的 JSON-RPC `error.data.reason` 区分三类错误：`auth_header_missing` 表示请求缺少或为空的 `Authorization` 请求头，`auth_header_invalid` 表示它不是 `Bearer <令牌>` 形式，`token_unknown` 表示令牌不匹配或已重新生成。按原因修正后，再从 **设置 → 服务 → MCP 服务器 → 连接信息** 复制当前令牌并更新客户端配置。401 同时带有 `WWW-Authenticate: Bearer`。
 
 带旧会话 ID 的请求收到 404 且 `error.data.code` 为 `MCP_SESSION_EXPIRED` 时，说明会话因空闲或名额回收已结束，重新初始化即可。初始化收到 429 且 `error.data.code` 为 `MCP_SESSION_LIMIT` 时，说明当前令牌或网关的会话都在处理请求；按错误提示关闭闲置的 MCP 客户端，等待当前请求结束后重试，空闲会话也会自动回收。
 
 ::: info
 
-拿到令牌就能读取该令牌已授权账号的聊天数据和可访问的邮箱，请像对待密码一样保管令牌，不要把地址和令牌暴露到
-公网。
+持有令牌即可读取已授权账号的聊天数据与可访问邮箱。请妥善保管令牌，不要把监听地址和令牌暴露到公网。
 
 :::
 
@@ -149,7 +148,7 @@ OneBot 来源需要当前在线账号已经启用 [OneBot](./onebot-cc-connect.m
 - 读取私聊或群聊消息时设 `includeIds: true`，把同一个 `kind`、`conv` 和 `msgId` 传给 `download_chat_file`（普通附件）、`download_chat_voice`（WAV）或 `download_chat_video`（视频原片）。同一消息有多个同类元素时，用从 0 开始的 `fileIndex`、`voiceIndex` 或 `videoIndex`，默认取第一个。本地缺文件时复用 WeQ 已有的在线链路。
 - 用同一个 MCP 服务地址和 Bearer 令牌对返回的 `downloadPath` 发起 `GET`。路径在 5 分钟内有效，切换账号后失效。每个文件上限 64 MiB；视频不可用时不会用封面代替原片。
 - `transcribe_voice_message` 默认优先复用消息内已有转写（`refresh: true` 时跳过），再按 WeQ 设置顺序在 QQ 官方在线转写（需 QQ 在线且已连接同步代理或具备免提权抓包权限）与本地模型间回退；走本地通道且本机缓存缺失时，自动按 rkey/OIDB 补拉语音。也可用 `engine` 指定 `online` 或 `local`。结果只返回本次调用，不写回 QQ 聊天记录。
-- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（普通图片在线优先、本地 PP-OCR 兜底；文件图片仅用已验证的缩略图走本地 OCR，缺失时可按原消息场景补取，复用独立识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
+- `ocr_image_text` 对指定聊天消息中的图片执行文字识别（普通图片在线优先，不可用时回退本地 PP-OCR；文件图片仅用已验证的缩略图走本地 OCR，缺失时可按原消息场景补取，复用独立识别缓存）；外部 MCP 仅支持按聊天消息定位，不接受本机任意文件路径。
 - `get_forward_messages` 优先读取本地合并转发缓存。传入 `kind`、`msgId` 和对应的 `conv` 后，在没有缓存时可从该消息在线补拉；只传 `kind` 和 `msgId` 仍只查本地。
 
 ---

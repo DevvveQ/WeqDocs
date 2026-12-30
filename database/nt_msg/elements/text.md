@@ -17,7 +17,7 @@ const kind = wire.bubbleId ? 'at' : 'text';
 
 即：**`45105` 有值就是 @，没值就是普通文本**。
 
-@ 元素上三个字段的实际用途（注意字段名是历史遗留，与聊天「气泡」无关）：
+@ 元素上三个字段的实际用途（`bubbleId` / `textEncodingFlag` 为沿用旧名，与气泡和编码无关）：
 
 | tag | 字段名 | @ 元素中装的东西 |
 | --- | ------ | ---------------- |
@@ -29,8 +29,8 @@ const kind = wire.bubbleId ? 'at' : 'text';
 
 ## 二、subType — 是链接安全分级，不是文字样式
 
-`45003 (subType)` 在文本上的语义容易误解：它**不表示字体或样式**，而是 QQ 对链接的安全分类。
-全表扫描的结论是：`subType > 0` 只出现在内容是 / 含 URL 的消息上。
+`45003 (subType)` 表示 QQ 对链接的安全分类，与字体或样式无关。
+全表扫描表明，`subType > 0` 只出现在含 URL 的消息上。
 
 | 值 | 名称 | 说明 |
 | -- | ---- | ---- |
@@ -40,7 +40,7 @@ const kind = wire.bubbleId ? 'at' : 'text';
 
 ## 三、45112 — QQ 自己抓好的链接元数据
 
-`45112 (urlVerifyFlag)` 不是一坨不透明的校验负载，而是一段嵌套 protobuf：QQ 服务端
+`45112 (urlVerifyFlag)` 是一段嵌套 protobuf：QQ 服务端
 扫描链接时顺手抓了页面，标题 / 描述 / 封面图都在里面。解析实现见
 `packages/codec/src/element/url_verify.ts`（`decodeUrlVerify`）。
 

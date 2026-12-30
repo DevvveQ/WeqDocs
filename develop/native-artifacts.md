@@ -23,9 +23,6 @@ native 从 [`DevvveQ/nt_helper_release`](https://github.com/DevvveQ/nt_helper_re
 | `resources/dress/screen/**`、`ranking-*.json` | 是 | 手工整理的静态素材 | 正常提交 |
 | `resources/dress/*_resources` | 否 | `scripts/fetch_dress_resources.ts` 抓取 | 本地生成，喂给 native 构建 |
 
-NineBird 注入链、`packages/ninebird` 与旧 `native/**/ninebird` 已移除，不再手工同步或执行
-`build:ninebird`。
-
 ## 两条硬约束
 
 1. **`.node` 与 `.dat` 必须同源。** `.dat` 的 AES key 由 nt_helper 的构建 commit 派生
@@ -105,7 +102,7 @@ pnpm native:fetch --from-dir ./dist   # 从本地目录装（离线 / 镜像；�
 | `HTTPS_PROXY` / `HTTP_PROXY` | 出网代理（另支持 `NO_PROXY`）。脚本自己读这几个变量走 CONNECT 隧道 —— Node 内置 `fetch` 不认它们，Clash 之类只开 HTTP 代理又没开 TUN 时直连 GitHub 会超时 |
 
 GitHub Releases 的 `github.com/.../releases/download/...` 会 302 到 CDN，这条链路会间歇性
-返回 504（2026-11-09 发布 v2.5.2 时连续挂了三次，本地也能复现单轮 10/10 失败）。脚本因此把
+返回 504。脚本因此把
 manifest 与每个资产都按「整次尝试」重试：5xx / 429 / 408 / 网络超时按指数退避（2s 起、30s
 封顶、带抖动），404 / 401 这类不重试。重试日志会打在 stderr，不影响 `--quiet` 之外的输出。
 
@@ -215,8 +212,8 @@ CI 的 Web 构建冒烟仍执行 `--require-fresh --verify`，不等同于桌面
 桌面打包另在 `afterPack` / `afterSign` 校验实际包内双产物，详见[长期授权集成](long-term-authorization.md)。
 
 每个 runner 只取自己平台那一份 native 与所需助手，不下载三份 `.dat`（**按 `native/pinned.json` 锚定的 tag**，
-不是 latest）。`--require-fresh` 在剩余有效期不足 1/5 时失败 —— 也就是说锚点太旧时，发布会在
-打包之前就失败，而不是发出一个起不来的安装包；`--verify` 在 runner 上真的 `require()` 一次
+不是 latest）。`--require-fresh` 在剩余有效期不足 1/5 时失败，锚点过旧时会在
+打包前终止，避免产出无法启动的安装包；`--verify` 在 runner 上真的 `require()` 一次
 并跑 `getInitStatus()`，二进制有问题当场失败，而不是等用户装上才发现。
 
 桌面发布还用包内组件在合成数据库上验证页检查续作、快修资格核验、流式重建和重建进度。

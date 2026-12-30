@@ -79,8 +79,8 @@ SQLCipher v4 有两个独立的 HMAC 用途，容易混：
 2. 之后同一 `dbPath` 直接用 `executeSql(dbPath, sql)`，不必再传密钥；
 3. 登出或释放句柄时 `closeDb(dbPath)`。
 
-密钥**只消费一次**，连接复用是默认行为。这也是 `better-sqlite3` 在运行时代码里
-零引用的原因：所有读库都走 native 这一条路，避免两套连接管理。
+密钥**只消费一次**，连接复用是默认行为。因此运行时代码不引入 `better-sqlite3`，
+所有读库统一走 native，避免维护两套连接管理。
 
 ## 五、解密落盘
 

@@ -84,8 +84,8 @@ decodeMessage(bytes, CollectionContentColumn).content  // → CollectionContent
 ## 四、表可能不存在
 
 **QQ 只在这台机器上打开过一次收藏面板后才会建 `collection.db` 和这张表**。
-此前文件缺失或为空 —— 语义是「没有收藏」，不是错误。
-所以读取前先查 `sqlite_master`，表不存在时 `count`/`listAll` 返回 0/空数组而非抛错。
+文件缺失或为空表示没有收藏，不视为错误。
+读取前先查 `sqlite_master`，表不存在时 `count`/`listAll` 返回 0 或空数组，不抛错。
 
 常见查询（WeQ 的读法）：
 

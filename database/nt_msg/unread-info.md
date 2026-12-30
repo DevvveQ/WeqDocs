@@ -185,9 +185,9 @@ interface UnreadHighlight {
 重试不会跟随新消息扩大已读范围。`addHighlight` 同样使用比较更新和有限重试，
 且不补写已读水位以内的晚到提醒。
 
-**关键：写回走 wire 级编辑树，不能用 schema 重编码。** `48902` 里有大量 WeQ 还没
-逆向的字段（例如 `50006`/`50007`），历史版本用不完整 schema 重编码时，
-用 `ProtoMsg(UnreadInfo).encode()` 重新序列化会把它们全丢掉（实测 405 字节 → 335 字节）。
+**写回必须走 wire 级编辑树，不能用 schema 重编码。** `48902` 里有大量 WeQ 还没
+逆向的字段（例如 `50006`/`50007`），直接用不完整的 schema（`ProtoMsg(UnreadInfo).encode()`）
+重编码会把它们全丢掉（实测 405 字节 → 335 字节）。
 所以 `markRead` 用 `@weq/codec/raw` 的 `buildEditTree` / `updateNode` / `removeNode` /
 `encodeEditTree`：只修改阅读、手动标记及范围内高亮路径，其余节点**逐字节照抄原文**，
 未解析字段原样保留（回归见 `packages/db/test/unread_info.test.ts`）。
@@ -199,7 +199,7 @@ interface UnreadHighlight {
 
 `getUnreadInfos(targets)` 每批最多 256 个会话，一条 SQL 同时取已读 BLOB 和最近会话
 最新序号。目标去重，缺行返回空水位，单行解码失败用 `readError` 标记，不清除其旧状态，
-也不阻塞同批正常会话。临时会话等无法按标准类型关联最新序号时，前端保留最近会话列表水位兜底。
+也不阻塞同批正常会话。临时会话等无法按标准类型关联最新序号时，前端改用最近会话列表水位。
 
 账号服务用 `getAllUnreadInfos()` 共享两张小表的快照；文件变更合并为 50ms 刷新窗口，
 有订阅者时再共享每 1.5 秒补查。前端首批统一交付，不维护精算队列。

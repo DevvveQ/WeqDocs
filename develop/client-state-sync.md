@@ -51,7 +51,7 @@ Web HTTP RPC 单请求正文上限为 16 MiB，按流式字节计数，超限返
 
 - service 的 client_state、settings_changes、backup_accounts、backup_client、backup_restore 测试覆盖持久化、失败通知、外部草稿变化、并发版本、旧备份和恢复事务。
 - desktop 的 client_preferences_sync、client_state_router 及 composer_draft_recovery 测试覆盖独立存储共用设置、桌面补缺、手机旧差异不生效、账号隔离、离线显式重试及旧快照迁移。
-- `node apps/desktop/test/browser/run-client-sync.mjs` 使用真实 Electron 渲染器与两个独立浏览器上下文，复用产品路由、HTTP／WebSocket 与合成账号，不访问真实 QQ。Electron 场景使用测试 HTTP 适配，不将它冒称 IPC 全链路验收。
+- `node apps/desktop/test/browser/run-client-sync.mjs` 使用真实 Electron 渲染器与两个独立浏览器上下文，复用产品路由、HTTP／WebSocket 与合成账号，不访问真实 QQ。Electron 场景使用测试 HTTP 适配，不等同于完整 IPC 验收。
 - 浏览器依赖可通过 `WEQ_PLAYWRIGHT_IMPORT`、`WEQ_BROWSER_EXECUTABLE` 复用；截图位置由 `WEQ_SYNC_ARTIFACTS` 指定。测试关闭自己创建的进程和浏览器。
 
 合成测试、类型检查与截图不等于已安装版本、真机 QQ、手机素材上传或长期性能验收。

@@ -1,13 +1,12 @@
 # 本地文字识别（OCR）模型
 
-> 现状：**本地引擎已经接上灯箱和 MCP 了** —— 聊天图片的「OCR」按钮在线优先
-> （OIDB 0xe07_0）、在线不可用或失败时回退本地模型（见第四节）；MCP / 内置助手那边
-> 是同一个策略，两个工具 `get_ocr_status` / `ocr_image_text`，返回值里标明这次用的
-> 是哪条腿。**导出侧的批量自动 OCR 也已经接上**（筛图 → 在线优先 → 本地兜底 →
-> 回写消息文件），三个入口的识别结果**共用一份按图片 md5 寻址的本机缓存**
-> （见第六节）。
+> 现状：**本地引擎已接入图片灯箱、MCP 与批量导出**。聊天图片的「OCR」按钮在线优先
+> （OIDB 0xe07_0），在线不可用或失败时回退本地模型（见第四节）；MCP / 内置助手采用
+> 同一策略，提供 `get_ocr_status` / `ocr_image_text`，返回值标明本次使用的引擎。
+> 导出侧的批量自动 OCR 按「筛图 → 在线优先 → 本地回退 → 回写消息文件」执行，三个入口
+> 共用一份按图片 md5 寻址的本机缓存（见第六节）。
 >
-> 模型侧这一轮的落地：注册表 [`packages/service/src/common/ocr_models.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/ocr_models.ts)、
+> 相关实现：注册表 [`packages/service/src/common/ocr_models.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/ocr_models.ts)、
 > 通用仓库 [`model_store.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/model_store.ts)、
 > 设置页 `apps/desktop/src/renderer/src/components/settings/OcrModelsSection.tsx`。
 
@@ -200,7 +199,7 @@ promise），筛好一张就发一张 —— 以前是「整批 56 张筛完才�
 - **在线从新到旧试，连败 10 张就放弃**（`OCR_ONLINE_FAILURE_LIMIT`）：服务端取不到图
   往往是整批一起过期，继续试只是白等；放弃后剩下的全部回退本地（有模型的话）。
   **单张「超时」不算连败**（`runBatchWithFailureLimit` 的 `isFatal`）：某张图的回包没按时
-  解出来不代表整条腿挂了（2026-10-16 那次 8 张超时就把后面 35 张一起判了死刑），
+  解出来不代表整条在线链路不可用，避免偶发超时拖累整批任务。
   失败类型见 `OcrFailureKind`（`timeout` / `download_error` / `credential` / `other`）。
 - **在线认过但一个字都没识别出来的图不再送本地**：图能取到、服务端也认过一遍了，本地
   多半同样是空。这种既不算成功也不算失败（`text: ''` 留在 `ocr.json` 里）。
@@ -230,12 +229,9 @@ promise），筛好一张就发一张 —— 以前是「整批 56 张筛完才�
 结论的图；在线阶段每 10 s 一条 `在线识别进行中：已定 x/y（成功 a、失败 b、超时 c、在飞 d）`。
 回包最慢要等 native 的 30 s 应答截止时间，没有这两样的话界面上就是一个不动的 0%。
 
-**坑：应答体被压 zlib（`dataFlag=1`）**。服务端在应答体较大（几 KB 以上）时会把 SSO 层的
-body 压成 zlib，native 层原先解不开就把整帧丢掉 —— 表现为「字越多的图越容易失败」，而且每个
-请求要干等 30 s 才报超时（`client.rs` 的 `REPLY_TIMEOUT`）。native 侧已接上解压（`packer.rs`
-的 `inflate_body`，不校验校验和，带 zlib 头 / 裸 deflate 都认）；导出侧另加了 45 s 单张兜底
-（`main/ocr/online.ts`）并把这类失败单列成 `timeouts`，免得下次再从「没有可用的本地识别模型」
-这种转译过的文案去猜。
+**应答体 zlib 压缩（`dataFlag=1`）**：服务端在应答体较大（几 KB 以上）时会用 zlib 压缩 SSO 层的
+body。native 侧 `packer.rs` 的 `inflate_body` 已兼容带 zlib 头与裸 deflate 载荷（不校验校验和）；
+导出侧另设 45 s 单张超时（`main/ocr/online.ts`）并将超时单列为 `timeouts`，便于与本地模型不可用区分。
 
 **尚未接入的范围**：服务层定时导出模板（`scheduler.ts` 的 `ScheduleOptions`）没有 OCR 选项，
 群相册等独立资源导出也不因此获得 OCR。普通聊天与频道私聊的消息导出已接入同一 OCR 管线。
@@ -264,7 +260,7 @@ body 压成 zlib，native 层原先解不开就把整帧丢掉 —— 表现为�
 | v5 det（识别模型的检测头）框 > 0 | 134 张「有文字」，6 张「没有」 |
 | 两者一致 | **133 / 140（95%）** |
 
-不一致的 7 张很说明问题：
+不一致的 7 张分布如下：
 
 - tiny 说「有」、v5 说「没有」6 张 —— 其中 4 张是 240-420px 的正方形头像 / 表情类小图，
   tiny 给出**整图大小的框**（面积占比 60-100%）。这些是误报，靠「框面积占比上限」
@@ -282,8 +278,7 @@ body 压成 zlib，native 层原先解不开就把整帧丢掉 —— 表现为�
 
 同一张图在三个入口被反复识别是纯浪费（本地推理秒级、在线还有 9 天寿命与风控），所以
 识别结果按**图片内容 md5** 存一份到 `<缓存根>/ocr/<md5 前两位>/<md5>.json`：谁先跑出来
-谁写，后面所有人直接命中 —— 在线请求、本地推理、连筛图那一趟检测都省掉。设计取舍与
-完整字段说明见规划文档，实现是
+谁写，后面直接命中，省去重复的在线请求、本地推理与筛图检测。实现见
 [`packages/service/src/common/ocr_cache.ts`](https://github.com/DevvveQ/WeQ/blob/dev/packages/service/src/common/ocr_cache.ts)。
 
 - **键**：元素 45424 / 45406（渲染视图里就是 `pic.md5`，`mapPic` 顺带把它归一成小写 hex）。

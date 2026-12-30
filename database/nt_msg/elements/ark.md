@@ -22,8 +22,8 @@ wire 层极其简单——**只有三个字段**，真正的内容全在一段 J
 
 ## 二、`arkData` 的 JSON 结构
 
-顶层形状固定（`ArkPayload`），但 `meta` 的内部结构**随 `view` 而变**——
-这是解析 ARK 的关键：先看 `view`，再决定怎么读 `meta`。
+顶层形状固定（`ArkPayload`），但 `meta` 的内部结构**随 `view` 而变**。
+解析 ARK 时先看 `view`，再决定怎么读 `meta`。
 
 ```ts
 interface ArkPayload {
@@ -98,8 +98,8 @@ WeQ 的判别式是 `app`（如 `com.tencent.structmsg`）而不是 `view`——
 
 ::: info 资源包不入库
 
-原始资源包约 25MB，提取完成后已从仓库删除，只保留脚本与生成的 JSON。
-需要重新生成时得先把 ark 包放回 `resources/arks_resource/` 再跑
+原始资源包约 25MB，不入仓库，仓库仅保留脚本与生成的 JSON。
+需要重新生成时，先把 ark 包放回 `resources/arks_resource/` 再运行
 `node scripts/extract-ark-cards.mjs`。
 
 :::

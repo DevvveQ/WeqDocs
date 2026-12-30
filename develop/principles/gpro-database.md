@@ -45,7 +45,7 @@ db_key      = md5( header_seed + user_seed )
 | KDF 算法 | `PBKDF2_HMAC_SHA512` | `PBKDF2_HMAC_SHA512` |
 | **页 HMAC** | **`HMAC_SHA1`** | **`HMAC_SHA512`** |
 
-这就是「密钥算对了还是打不开」的典型原因：口令对了，但页 HMAC 用了默认的 SHA1。
+若口令正确仍无法打开库，通常是页 HMAC 误用了默认的 SHA1。
 WeQ 的 `testDatabaseKey` 会穷举 12 种组合，`getGuildDbKey(dbPath, uin)` 直接给出这个库的密钥。
 
 ::: warning

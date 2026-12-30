@@ -54,7 +54,7 @@ fn is_normal_ttf(raw: &[u8]) -> bool {
 
 ## 4. 坐标的两种编码模式
 
-`FTFG` 里的坐标不是定长编码，而是按「组」在**两种模式**间切换，这是压缩的关键：
+`FTFG` 里的坐标采用可变宽编码，按「组」在 1 字节和 2 字节**两种模式**间切换以压缩体积：
 
 ```rust
 fn read_coord(r: &[u8], pos: &mut usize, mode: u8) -> Result<i32> {
@@ -78,7 +78,7 @@ fn read_coord(r: &[u8], pos: &mut usize, mode: u8) -> Result<i32> {
 
 正交组合，让整体可以把数值小、分布集中的那类坐标压成 1 字节，既灵活又能显著省字节。
 
-> 顺带一提：组件里有两个变换元素（dx / dy 平移）固定用 `mode2`，其余用 `mode1`——见 §5.2 的表。
+> 组件里两个平移变换元素（dx / dy）固定用 `mode2`，其余用 `mode1`，见 §5.2 的表。
 
 ---
 
@@ -228,7 +228,7 @@ let check_sum_adj = 0xB1B0AFBAu32.wrapping_sub(whole);
 
 ## 7. 踩过的那些坑（全是 OTS 的脾气）
 
-转换最烦的不是格式解析，而是输出能否过 Chromium 内置的 OTS 校验。代码里每条“修复”背后都有一次真实报错：
+转换的主要难点在于输出能否通过 Chromium 内置的 OTS 校验，代码中的各项“修复”均对应具体报错：
 
 - **`cmap: multiple 0xffff terminators found`**：魔改字体常把 format 4 写得好几个 0xFFFF 终止段。解法是把子表**解码成 `(码点 → glyph)` 映射，再重新编码**——连续码点且 glyph 连续的自然段合并成 `idDelta` 段（`idRangeOffset=0`），最后**始终追加恰好一个**纯 `[0xFFFF, 0xFFFF, 1]` 终止段。（顺带做了子表内容去重，防止多个编码记录引用同一份子表造成体积翻倍。）
 - **`vmtx: Failed to read side bearing / Failed to parse table`**：OTS 要求 `vmtx` 长度精确等于 `numberOfVMetrics * 4 + (numGlyphs - numberOfVMetrics) * 2`，少了就读崩。重建到覆盖全部字形即可。

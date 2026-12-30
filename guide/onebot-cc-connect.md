@@ -4,7 +4,7 @@ WeQ 通过内置的 **weqbot kernel** 提供完整的 OneBot v11 接口，可以
 cc-connect、NapCat 生态的客户端、Koishi、NoneBot 等。QQ 收发由 WeQ 完成，
 Agent 与会话仍由客户端自己管理，不需要额外启动 NapCat。
 
-::: tip 和以前不一样的地方
+::: tip 按账号保存与旧配置迁移
 
 OneBot 现在由独立的 **weqbot daemon** 进程提供，配置按 QQ 账号保存。
 如果 WeQ 只有一个已保存的 QQ 账号，打开它时会接续旧版的监听端口、令牌、启用状态和 HTTP 跨域设置。

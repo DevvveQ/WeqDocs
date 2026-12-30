@@ -26,7 +26,7 @@
 | 我的设备文本 | `trans0x211.{toUin: 本人QQ号, ccCmd: 7, uid: 本人真实UID}` | `{ type: 1, subType: 0 }` | 文本在 `messageBody.msgContent`，带 `ctrl.msgFlag`，不走好友 `c2c` 路由 |
 | 我的设备文件 | `trans0x211.{ccCmd: 7, devices, uid: 本人真实UID}` | `{ type: 1, subType: 0, c2cCmd: 0 }`（零值显式编码） | FTN 通知在 `msgContent`，不带 `ctrl`；`devices` 分别描述目的和本机终端 |
 
-群临时会话那两格是按真机抓包对齐的（2026-09-29，QQ NT 在群里发起临时会话）：同一份请求里
+群临时会话参数按 QQ NT 真机抓包对齐：同一份请求里
 `grpTmp` 的字段号是 **3 / 4**（不是网上常见的 1 / 2）、`contentHead` 把 `subType=0` 与
 `c2cCmd=0` 都写出来、时间戳落在 **field 6**（内容是 `08 <varint 秒>` 这么一小段 `{ msgFlag }`）。
 有 UID 的纯文本私聊同样显式写出两个零值，时间戳也放在 field 6。实现见
@@ -71,7 +71,7 @@ Playwright 入口和截图目录分别沿用 `WEQ_PLAYWRIGHT_IMPORT`、`WEQ_COMP
 [发送实现](https://github.com/SnowLuma/SnowLuma/blob/db142db9e6398c779283eab9afc3552da1e2c361/packages/core/src/bridge/apis/message.ts)、
 [数据线编码](https://github.com/SnowLuma/SnowLuma/blob/db142db9e6398c779283eab9afc3552da1e2c361/packages/protocol/src/dataline/codec.ts)
 和[字段定义](https://github.com/SnowLuma/SnowLuma/blob/db142db9e6398c779283eab9afc3552da1e2c361/packages/proto-defs/src/dataline.ts)。
-上述参考实现的设备伪 UID 路由已被真机反例推翻：2026-11-06，同一条手机文本仅替换
+上述参考实现的设备伪 UID 路由已被真机反例推翻：同一条手机文本仅替换
 `trans0x211.uid`，设备伪 UID 返回 `result=15`，本人真实 UID 返回 `result=0`，
 并经本地数据线同步及手机实际接收确认。离线回归覆盖正文黄金字节、本人真实 UID 路由、
 三种目的终端、本人 UID 缺失和非文本拒绝；电脑／平板目的终端尚未做真实接收验收。
@@ -125,9 +125,9 @@ Web／Remote 的发送圈在完整请求尚未收到电脑回执时含小电脑�
 乐观消息、发送缓存与正式记录同轮交接时复用样式节点和已加载字体，不重启动画。
 真实消息读回按原有对账链路替换整条记录，不保留请求字体覆盖读回字体。
 
-2026-10-24 已确认群聊显式携带当前字体原值的请求在接收端显示正确字形；不带字段和指定
-其他款的服务器历史也会回填当前字体，但用户反馈普通发送仍显示默认字形。**历史回读
-不能代替实时收端验收**，因此不能仅依赖服务端回填，也不能只补本地回显。2026-12-08~09 实测私聊服务端不接收个性字体，WeQ 不再发送该字段。
+实测确认群聊显式携带当前字体原值时接收端显示正确字形；不带字段和指定
+其他款的服务器历史也会回填当前字体，但实时收端仍显示默认字形。**历史回读
+不能代替实时收端验收**，因此不能仅依赖服务端回填，也不能只补本地回显。实测私聊服务端不接收个性字体，WeQ 不发送该字段。
 
 桌面两个账号初始化路径均注入 `accountConfig.homeDress.fontId`。`MessageSendService` 在群聊
 先从当前群最近 50 条中找本人、且 41531 解出的 itemId 与当前字体一致的原值；没有时
@@ -250,10 +250,10 @@ pnpm --filter @weq/desktop exec vitest run test/qq_live_messages.test.ts test/ar
 - **`compatQmsgSceneType`**：图片 / 语音是 `群 2 / 私聊 1`（旧版兼容元素分场景），
   视频**固定 2**（连私聊也是 —— 老 `videoFile` 元素没有场景之分，给 1 会让旧客户端
   显示「视频已过期」）。
-- **语音的 `bytesReserve` 分场景，形状不同**（真机抓包 2026-09-24）：
+- **语音的 `bytesReserve` 分场景，形状不同**（基于真机抓包）：
   - 群聊：4 字节 `08 00 38 00`，并带 `bytesGeneralFlags`（照抄 NapCat）。
   - 私聊：**33 字节容器**（见下）。
-- **私聊的 `bytesGeneralFlags` 一个字节都不能带**（2026-09-30 单变量 A/B 定位）：带上 NapCat
+- **私聊的 `bytesGeneralFlags` 一个字节都不能带**（单变量 A/B 实测定位）：带上 NapCat
   的 14 字节 private 那条，收端 QQ 就不画波形；去掉即恢复，与 `bytesReserve` 的形状无关。
   详见「私聊语音波形」。
 - **视频尺寸**：群聊必须带真实宽高（0×0 会让 QQ-NT 安卓端显示「文件已过期」），
@@ -283,8 +283,7 @@ pnpm --filter @weq/desktop exec vitest run test/qq_live_messages.test.ts test/ar
 
 现象：我们自己发的**群聊语音** QQ 端有波形，**私聊语音**是平的。
 
-**结论（2026-09-30 更新）：私聊不能带 `extBizInfo.ptt.bytesGeneralFlags`。** 在另一份实现上
-把「同一段音频、同一版本、只有这一个字段不同」的四种组合都跑了一遍：
+**私聊不能带 `extBizInfo.ptt.bytesGeneralFlags`。** 对同一段音频做四种单变量组合实测：
 
 | 私聊 `bytesGeneralFlags` | `bytesReserve` | 收端波形 |
 | --- | --- | --- |
@@ -293,12 +292,11 @@ pnpm --filter @weq/desktop exec vitest run test/qq_live_messages.test.ts test/ar
 | 缺席 | 33 字节容器 | 有波形 |
 | 缺席 | 裸 4 字节 | **有波形** |
 
-也就是说 `bytesReserve` 的**形状不是决定因素**（发裸 4 字节照样能画），`commonElem.businessType`
+`bytesReserve` 的形状不是决定因素（发裸 4 字节照样能画），`commonElem.businessType`
 的 12 / 22 也不是（flags 在场时两种都平、去掉后两种都有波形）。群聊那条 10 字节 flags 一直
 照发，群聊波形一直正常。
 
-历史结论（2026-09-24）：用安卓真机抓包（`0x126d_100`）逐字段对出来，私聊的 reserve 是
-33 字节容器：
+按安卓真机抓包（`0x126d_100`），私聊的 reserve 为 33 字节容器：
 
 ```
 05 02 00 01 00                       ← 固定头
@@ -342,7 +340,7 @@ extBizInfo.ptt.bytesReserve (tag 12) 原声：08 00 38 00      变声：08 01 38
 没有 uKey = 不用传字节，`pbElem` 直接用响应回的 msgInfo（与 NapCat / Lagrange 的处理完全相同，
 两边也都是靠「无 uKey 就不传」来判定的）。
 
-真机验证（2026-09-24）——结论是**秒传本身可靠，不会把失败掩盖成永久 404**：
+真机验证表明，**秒传本身可靠，不会把失败掩盖成永久 404**：
 
 | 动作 | native 日志 | CDN 探针 |
 | --- | --- | --- |
@@ -350,8 +348,8 @@ extBizInfo.ptt.bytesReserve (tag 12) 原声：08 00 38 00      变声：08 01 38
 | 修好后再发那份文件（内容没变） | 同样申请了会话（**没有**因为「见过这个 md5」而跳过） | **200 + 字节与本地逐字节一致** |
 | 紧接着再发一次同一份文件 | `0x11c4` 之后**直接** `MessageSvc.PbSendMsg`，没有会话申请 | **200 + 字节一致**（秒传的 msgInfo 是可用的） |
 
-也就是说：上传失败表现为「给了 uKey 但字节没落盘」，不会在服务端留下一个假的「已有」索引，
-所以「下次遇到还是 404」的情形并没有出现。
+上传失败表现为「给了 uKey 但字节没落盘」，不会在服务端留下假的「已有」索引，
+不会导致后续重发继续 404。
 
 要看某一条到底传没传字节，不用再靠推断：
 
@@ -380,8 +378,8 @@ appid 与 rkey 都是「场景 × 媒体类型」绑定的：**群 1407 / 私聊
 
 ## 三之二、文件（群文件 / 私聊文件）
 
-文件**不是**富媒体那条 NTV2 管线的分支，而是「老 OIDB 申请 + highway 裸帧 PUT +
-发布/发送」，两条场景各不相同：
+文件走独立的「老 OIDB 申请 + highway 裸帧 PUT +
+发布/发送」管线（不走富媒体 NTV2），两条场景各不相同：
 
 | 步骤 | 群文件 | 私聊文件 |
 | --- | --- | --- |
@@ -420,7 +418,7 @@ schema 在 `src/oidb/file-upload-schemas.ts`，highway 扩展在 `src/highway/fi
 | 私聊文件首发 | `boolFileExist=false` | `3639_1700` → 会话 → `3639_800` → `PbSendMsg` | 真传字节 |
 | 私聊文件重发同一份 | `boolFileExist=false` | 同上（又申请了一次会话） | **未命中**，又真传了一遍 |
 
-也就是说：**群文件会按 md5 去重，私聊（离线文件）不会** —— 服务端每次都发一个新 `uuid`。
+**群文件会按 md5 去重，私聊（离线文件）不会** —— 服务端每次都发一个新 `uuid`。
 两个分支的代码是同一条（都只看 `boolFileExist`），所以这是服务端行为，不是我们漏做了什么。
 
 （群文件那张表的 `1750` = `0x6D6`、`1753` = `0x6D9`，`is_uid=true` 只有群文件申请是；
@@ -479,8 +477,8 @@ body 里只有 `downloadPath` / `resId`）。这说明服务端已按 md5 持有
   补上去会让服务端当成畸形 protobuf **直接不回包**：真机实测 100% 卡满
   `REPLY_TIMEOUT`（30s）后报 `sso_request_outcome_unknown_timeout`；去掉后稳定
   500~600ms 回 515 字节。
-- **`NotOnlineImage` 的 tag 8 是高、tag 9 是宽**。早先的记录写反过；2026-10-28 用
-  JPEG SOF 核对真实像素（1080×505）确认：`picHeight`(8)=505、`picWidth`(9)=1080。
+- **`NotOnlineImage` 的 tag 8 是高、tag 9 是宽**。经 JPEG SOF 真实像素（1080×505）核对确认：
+  `picHeight`(8)=505、`picWidth`(9)=1080。
 - **OffPicUp 请求里的 0 值字段要显式写**（field10 / 13 / 22），抓包是 `50 00` /
   `68 00` / `b0 01 00`，靠 schema 上的 `force`。
 - **请求里的 uin / selfUid 必须是当前登录账号**。拿抓包账号的参数发到别的账号上，
@@ -490,7 +488,6 @@ body 里只有 `downloadPath` / `resId`）。这说明服务端已按 md5 持有
 
 `pbRes.md5Str`(31) 这个值**两跳响应里都没有**，本地也推不出（不是文件 md5、不是它
 的再哈希、也不是响应里的 field27）。目前退回文件 md5 大写，收端是否忽略它未验证。
-抓包：`qqhook-20261028-051613.txt` + `v6.htdata.qq.com_2026_10_28_05_14_53.har`。
 
 ## 三之四、合并转发（SsoSendLongMsg）
 
@@ -545,7 +542,7 @@ body 里只有 `downloadPath` / `resId`）。这说明服务端已按 md5 持有
   上传是把字节原样存下来的**，收端解码走的是常规 msg-push 路径，所以合并转发里的节点装扮
   更可能保住（尚未真机验证）。
 
-**尚未真机验证**：收发两个方向都做过离线单测（黄金字节 + 全链路 + 嵌套 uniseq 对齐），
+**尚未真机验证**：收发两个方向都做过离线单测（黄金字节 + 完整编解码链路 + 嵌套 uniseq 对齐），
 但没有真机实发过。
 
 ## 四、服务层与 MCP
@@ -572,8 +569,8 @@ uid 的宽松度分两档：**纯文本私聊不强制 uid**（陌生人也能�
 
 | 入口 | 临时会话 | 说明 |
 | --- | --- | --- |
-| 输入框文本 / @ / 表情 / 图片 / 视频（`sendElements`） | ✅ grpTmp | 本次接线 |
-| 语音（`sendVoice` → `sendMedia`） | ✅ grpTmp | 本次接线（录音与 TTS 同一入口） |
+| 输入框文本 / @ / 表情 / 图片 / 视频（`sendElements`） | ✅ grpTmp | 已接入 |
+| 语音（`sendVoice` → `sendMedia`） | ✅ grpTmp | 已接入（录音与 TTS 同一入口） |
 | 文件（`sendFile`）/ 闪传 | ❌ 直接提示不支持 | 私聊文件走 `trans0x211`，临时会话的对应管线未知 |
 | 合并转发 / Ark 卡片 / 推荐卡片 / 位置卡片 | ❌ 仍走 c2c | 这些入口没传 `tempGroupCode`（要接就把参数透到各自的 `sendElements`） |
 
@@ -647,7 +644,7 @@ MCP **没有**开这条工具，要知道一条消息当前有哪些回应、各
 ## 五之二、引用回复的指针：两个 seq 空间（2026-10-17 真机对账）
 
 引用回复是「`elem.replyElement`（老 wire `srcMsg`）+ 正文」的组合，指针落在 `origSeqs[0]`。
-**这个格子群聊和私聊要填的不是同一套编号**，而这正是 WeQ 私聊引用一直定位不到原消息的原因：
+群聊与私聊在此字段使用不同的编号空间，误填会导致收端无法定位原消息：
 
 | 场景 | 填什么 | 列 | wire |
 | --- | --- | --- | --- |
@@ -702,7 +699,7 @@ id（实测 = 原消息行的 `40006`，形如 `1<<56 | 40002`），同样不是
 
 ### 私聊的三套编号（2026-09-27 实测）
 
-2026-10-16 补充：须区分 wire `contentHead.sequence`（tag 5，发送方序号）与 `contentHead.ntMsgSeq`（tag 11，NT 会话序号）。当前 `decodeMessage` 在私聊优先 tag 11；已有近期私聊样本在 random、发送者、时间及本地 `40003` 上完成对账。下表是旧回执口径，不据其“服务端 seq 不同”推断当前 tag 11 也与本地不同，更不能直接拿 tag 5 判定漫游窗口。研究原件已移至仓库外，当前产品边界见 统一 SSO 说明。
+须区分 wire `contentHead.sequence`（tag 5，发送方序号）与 `contentHead.ntMsgSeq`（tag 11，NT 会话序号）。当前 `decodeMessage` 在私聊优先 tag 11；已有近期私聊样本在 random、发送者、时间及本地 `40003` 上完成对账。下表是旧回执口径，不据其“服务端 seq 不同”推断当前 tag 11 也与本地不同，更不能直接拿 tag 5 判定漫游窗口。
 
 同一个私聊会话（对方 uid `u_EXAMPLEFRIEND...` / `u_EXAMPLESELF...`）里，同一个「序号」概念有三个来源：
 
@@ -731,7 +728,7 @@ id（实测 = 原消息行的 `40006`，形如 `1<<56 | 40002`），同样不是
 
 前置：QQ 在线（非完全离线模式）、WeQ 与 MCP 都在跑、能对一个**自己的**会话发消息。
 
-**结论：四步全部通过，`random` 作为对账键成立。** 原始记录：
+**四步全部通过，`random` 作为对账键成立**，实测记录如下：
 
 | 场景 | 回执 `random` | 回执 seq | 本地库 40002 | 服务端历史 `msg_id` |
 | --- | --- | --- | --- | --- |

@@ -159,7 +159,6 @@ pnpm browser:check webkit        # 只检查本次需要的引擎
 `WEQ_PLAYWRIGHT_IMPORT`、`WEQ_*_EXECUTABLE` 路径覆盖。启动日志包含实际版本、引擎路径，
 环境检查失败带有 `[browser:environment]` 标签。其余旧脚本默认同样解析项目依赖，
 但仍保留各自的路径覆盖兼容逻辑，运行前应取消历史手工设置的路径变量。
-这次接入不代表全部旧脚本已迁移或全部浏览器用例已验证。
 
 `WEQ_STYLE_ARTIFACTS` 可指定样式检查的截图目录。
 脚本结束后关闭自己创建的浏览器和测试服务，不使用真实 QQ 数据。
@@ -210,7 +209,7 @@ HTML 导出图片比例可运行 `node apps/desktop/test/browser/run-export-imag
 - 配置持久化夹具复用 `packages/service/test/support/user_config.ts`：每个测试创建独立临时目录，结束后清理；旧配置通过原始 JSON 输入，不调用规范化函数生成预期值。
 - 保留协议黄金样本、真实 SQLite 查询、迁移反例和失败恢复等独立价值；清理重复或仅锁定实现的断言按前述维护规则处理，不以缩短超时、放宽断言或跳过失败掩盖问题。
 
-写的时候注意两件事，都是真踩过的坑：
+编写单测时注意两条边界：
 
 - **断言别复制常量的字面量**。`scupdate.test.ts` 曾把 QQ 版本号写死成 `'8.8.17.5770'`，
   src 里升到 `9.3.5.37250` 后测试就成了假警报。要断言就 import 那个常量。
