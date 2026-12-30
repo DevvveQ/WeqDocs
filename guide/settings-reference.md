@@ -175,6 +175,7 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
+| 语音转文字按钮 | `voice-transcribe-button` | 显示转文字按钮、转文字按钮 | 语音转文字按钮（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
 | 头像随滚动贴边跟随 | `sticky-message-avatar` | 仿 TG 头像、TG 头像、吸顶头像、头像恒显示、头像跟随、固定头像 | 头像随滚动贴边跟随（全局） |
