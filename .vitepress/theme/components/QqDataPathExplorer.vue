@@ -92,7 +92,10 @@ const rows = computed(() => {
     { key: '头像缓存', value: join('nt_data', 'avatar') },
     { key: '商城表情', value: join('nt_data', 'Emoji', 'marketface') },
     { key: '收藏表情 / 自定义表情', value: join('nt_data', 'Emoji', 'personal_emoji') },
-    { key: '内置表情资源', value: join('nt_data', 'Emoji', 'BaseEmojiSyastems', 'EmojiSystermResource') },
+    {
+      key: '内置表情资源',
+      value: join('nt_data', 'Emoji', 'BaseEmojiSyastems', 'EmojiSystermResource'),
+    },
     { key: '图片', value: join('nt_data', 'Pic') },
     { key: '语音', value: join('nt_data', 'Ptt') },
     { key: '视频', value: join('nt_data', 'Video') },
