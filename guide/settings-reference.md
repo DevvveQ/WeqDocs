@@ -132,6 +132,7 @@
 | 问候语 | `home-greeting` | 主页问候 |  |
 | 一言 | `home-hitokoto` | hitokoto |  |
 | 那年今日 | `home-on-this-day` | 那年今日、往年今日、同日回顾、历史今日 |  |
+| 主页天气 | `home-weather` | 天气、日期天气、主页天气、显示天气 |  |
 | 一言屏蔽词 | `home-blocked-words` | 屏蔽词、过滤句子 |  |
 
 ### 主导航
@@ -657,6 +658,7 @@
 | 解锁方式 | `unlock-method` | Touch ID、Windows Hello、验证器 | 解锁方式（全局） |
 | 空闲自动锁定 | `auto-lock` | 无操作自动上锁 | 空闲自动锁定（全局） |
 | 隐私模式 | `privacy-mode` | 隐藏个人信息 | 隐私模式（全局） |
+| 天气定位 | `weather-location` | 位置授权、取消授权、天气位置、定位天气、使用当前位置查询天气、读取位置查询天气、天气定位、读取位置 |  |
 | 在菜单中截图瞬间临时启用隐私模式 | `privacy-menu-capture` | 截图隐私 | 截图临时隐私模式（全局） |
 
 ### WeQ 存储管理
