@@ -13,7 +13,7 @@
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
 | 使用统计 | `overview-statistics` | 累计运行、消息收发统计 |  |
-| 设置预设 | `overview-presets` | 极客、亲切 |  |
+| 设置预设 | `overview-presets` | 实用平衡、还原 QQ、还原 TG、展示最大信息量 |  |
 
 ## 通用
 
@@ -131,12 +131,15 @@
 | 优先展示 QQ 秀 | `home-prefer-qqshow` |  |  |
 | 问候语 | `home-greeting` | 主页问候 |  |
 | 一言 | `home-hitokoto` | hitokoto |  |
+| 那年今日 | `home-on-this-day` | 那年今日、回忆胶囊、时光胶囊、历史今日 |  |
 | 一言屏蔽词 | `home-blocked-words` | 屏蔽词、过滤句子 |  |
 
 ### 主导航
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
+| 主导航与菜单布局 | `main-navigation-layout` | 左栏自定义、置顶、置底、菜单工具区、隐藏入口、任务栏形态、主导航排序 | 主导航与菜单布局（全局） |
+| 显示全局搜索 | `show-global-search` | 全局搜索开关、顶部搜索框、隐藏搜索框、Cmd+K、Ctrl+K | 显示全局搜索（全局） |
 | 增强包更新 | `update-badge` |  | 增强包更新（全局） |
 | 软件更新 | `software-update-badge` |  | 软件更新（全局） |
 | 进行中任务 | `task-running-badge` |  | 进行中任务（全局） |
@@ -174,6 +177,7 @@
 
 | 设置或入口 | 稳定 ID | 搜索别名 | 页面恢复字段 |
 | --- | --- | --- | --- |
+| 显示秒 | `message-time-seconds` | 消息时间显示秒、时间精度、精确到秒、HH:mm:ss | 消息时间显示秒（全局） |
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
 | 语音转文字按钮 | `voice-transcribe-button` | 显示转文字按钮、转文字按钮 | 语音转文字按钮（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
