@@ -20,7 +20,7 @@
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
 | 消息：浏览会话、定位未读并打开聊天记录。（[说明](./chat-view.md#feature-messages.inbox)） | `messages.inbox` | 桌面、Web、Remote | 主导航；手机标签栏；全局搜索 | `list_conversations`、`get_messages` |
-| 会话日历：按当前会话视图统计本地消息，选择日期可定位原记录。（[说明](./chat-view.md#feature-messages.calendar)） | `messages.calendar` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
+| 时光日历：按日期与对象查看每日会话与历年同日记忆，支持定位原消息与进入时光机。（[说明](./chat-view.md#feature-messages.calendar)） | `messages.calendar` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
 | 合成（[说明](./chat-view.md)） | `messages.composition` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
 | 拉取漫游消息（[说明](./chat-view.md)） | `messages.history-backfill` | 桌面、Web、Remote | 全局搜索 | — |
 | 定位原消息：用当前数据源的会话与消息身份打开原消息。 | `messages.locate` | — | 从对应工作区打开；需要账号与数据源、消息 | `get_message_details` |
