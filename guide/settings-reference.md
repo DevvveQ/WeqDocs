@@ -131,7 +131,7 @@
 | 优先展示 QQ 秀 | `home-prefer-qqshow` |  |  |
 | 问候语 | `home-greeting` | 主页问候 |  |
 | 一言 | `home-hitokoto` | hitokoto |  |
-| 那年今日 | `home-on-this-day` | 那年今日、回忆胶囊、时光胶囊、历史今日 |  |
+| 那年今日 | `home-on-this-day` | 那年今日、往年今日、同日回顾、历史今日 |  |
 | 一言屏蔽词 | `home-blocked-words` | 屏蔽词、过滤句子 |  |
 
 ### 主导航
@@ -179,7 +179,7 @@
 | --- | --- | --- | --- |
 | 显示秒 | `message-time-seconds` | 消息时间显示秒、时间精度、精确到秒、HH:mm:ss | 消息时间显示秒（全局） |
 | 语音消息自动转文字 | `auto-transcribe-voice` | 语音自动识别 | 语音自动转文字（全局） |
-| 语音转文字按钮 | `voice-transcribe-button` | 显示转文字按钮、转文字按钮 | 语音转文字按钮（全局） |
+| 消息悬停工具栏 | `message-hover-actions` | 消息快捷操作、悬停快捷条、悬停工具栏、气泡工具栏、语音转文字按钮 | 消息悬停工具栏（全局） |
 | 消息样式与预览 | `custom-message-display` | 内容显示、自定义消息显示 |  |
 | 合并连续发言 | `group-consecutive-messages` | 连续发言分组、消息分组 | 合并连续发言（全局） |
 | 头像随滚动贴边跟随 | `sticky-message-avatar` | 仿 TG 头像、TG 头像、吸顶头像、头像恒显示、头像跟随、固定头像 | 头像随滚动贴边跟随（全局） |
