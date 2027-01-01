@@ -20,11 +20,11 @@
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
 | 消息：浏览会话、定位未读并打开聊天记录。（[说明](./chat-view.md#feature-messages.inbox)） | `messages.inbox` | 桌面、Web、Remote | 主导航；手机标签栏；全局搜索 | `list_conversations`、`get_messages` |
+| 会话日历：按当前会话视图统计本地消息，选择日期可定位原记录。（[说明](./chat-view.md#feature-messages.calendar)） | `messages.calendar` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
 | 合成（[说明](./chat-view.md)） | `messages.composition` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
-| 拉取漫游消息（[说明](./chat-view.md)） | `messages.history-backfill` | 桌面、Web、Remote | 工作区；全局搜索 | — |
+| 拉取漫游消息（[说明](./chat-view.md)） | `messages.history-backfill` | 桌面、Web、Remote | 全局搜索 | — |
 | 定位原消息：用当前数据源的会话与消息身份打开原消息。 | `messages.locate` | — | 从对应工作区打开；需要账号与数据源、消息 | `get_message_details` |
 | 预览聊天图片：打开消息中的图片，可以使用已经缓存的原图。（[说明](./chat-view.md)、[说明 2](./mcp-server.md)） | `messages.image.preview` | — | 从对应工作区打开；需要账号与数据源、消息 | `get_chat_image_file` |
-| 会话日历：按当前会话视图统计本地消息，选择日期可定位原记录。（[说明](./chat-view.md#feature-messages.calendar)） | `messages.calendar` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
 | 全部会话：平铺各来源的会话，范围跟随隐藏和删除会话设置。 | `messages.directory.all` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
 | 群助手：查看 QQ 已归入群助手的群。 | `messages.directory.group-assistant` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
 | 公众号：打开公众号的具体会话并阅读本地消息。 | `messages.directory.official` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
@@ -167,7 +167,7 @@
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
 | 任务 | `export.tasks` | 桌面、Web、Remote | 手机更多；全局搜索；需要账号与数据源 | — |
-| 导出（[说明](./export.md)） | `export.workspace` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
+| 归档与导出（[说明](./export.md)） | `export.workspace` | 桌面、Web、Remote | 手机更多；工作区；全局搜索；需要账号与数据源 | — |
 | 导出查看器（[说明](./export.md)） | `export.viewer` | 桌面、Web、Remote | 全局搜索 | — |
 | 聊天消息导出：从要导出的会话和范围开始，生成聊天记录文件。（[说明](./export.md#feature-export.chat-history)） | `export.chat-history` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | `export_conversation` |
 | 定时导出 | `export.schedule` | 桌面、Web、Remote | 全局搜索；需要账号与数据源 | — |
@@ -211,7 +211,7 @@
 
 | 功能 | 稳定 ID | 支持端 | 入口或条件 | 关联工具 |
 | --- | --- | --- | --- | --- |
-| WeQ 助手（[说明](./assistant.md)） | `assistant.chat` | 桌面、Web、Remote | 工作区；全局搜索 | — |
+| WeQ 助手（[说明](./assistant.md)） | `assistant.chat` | 桌面、Web、Remote | 手机更多；工作区；全局搜索 | — |
 | 好友克隆（[说明](./agentlab.md)） | `assistant.clones` | 桌面、Web、Remote | 全局搜索 | — |
 | 新建好友克隆 | `assistant.clones.create` | 桌面、Web、Remote | 全局搜索 | — |
 | 新建克隆体群聊 | `assistant.clone-groups.create` | 桌面、Web、Remote | 全局搜索 | — |
