@@ -49,7 +49,7 @@
 
 ## 定向回归
 
-- `group_member_preview.test.ts`：有界候选、好友优先、去重、失败保留、重试、并发与缓存。
+- `group_member.test.ts`：有界候选、好友优先、去重、失败保留、重试、并发与缓存。
 - `group_profile_router.test.ts`：当前账号及数据源绑定、迟到响应隔离。
 - `group_card_refactor.test.ts`：名片正文分工、父子名片返回、共享目录与活动状态、在途操作阻止离开。
 - `group_card_query.test.ts`：读取按活动状态启动、查询复用、同号切换数据源隔离。
